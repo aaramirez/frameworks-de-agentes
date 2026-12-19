@@ -1,0 +1,827 @@
+<!doctype html>
+<html lang="es">
+<head>
+<!-- Google Tag Manager -->
+<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+})(window,document,'script','dataLayer','GTM-KX76XF8R');</script>
+<!-- End Google Tag Manager -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Lo que todos tienen · Frameworks de agentes · Frameworks de agentes</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="Cómo elegir el framework con que se construyen los agentes de una empresa sin quedar atado a él: las capas que se confunden (framework, harness, runtime y plataforma), las dos filosofías (decide el modelo o decide el grafo), los patrones multiagente, ocho frameworks del mercado con sus fortalezas y riesgos, lo que ninguno trae, la matriz ponderada, la prueba de concepto reproducible y el contrato común que permite cambiar de runtime.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=JetBrains+Mono:wght@400;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400;1,8..60,600&display=swap">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<!-- Google Tag Manager (noscript) -->
+<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-KX76XF8R"
+height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+<!-- End Google Tag Manager (noscript) -->
+<div class="wrap" data-page="anatomia-comun">
+<header class="topbar"><a class="brand" href="index.html">Frameworks de <b>agentes</b></a><span class="eyebrow">Curso visual e interactivo · Datos e inteligencia artificial</span><a class="al-sitio" href="https://aaramirez.github.io/">← Todos los cursos</a></header>
+<div class="layout">
+<nav class="toc" id="toc" aria-label="Ruta de aprendizaje"></nav>
+<main>
+<header class="page-head"><span class="num">CAPÍTULO 02 DE 14</span><h1>Lo que todos los frameworks tienen en común</h1><p class="lede">Detrás de nombres distintos, todos los frameworks de agentes repiten las mismas piezas: un modelo, unas instrucciones, herramientas con esquema, un bucle, un estado, ganchos para intervenir y trazas para ver qué pasó. Este capítulo las define una vez y deja un diccionario para traducir entre frameworks.</p><p class="descargas"><a href="02-anatomia-comun.md" download>Descargar en Markdown (.md)</a><a href="curso-completo.md" download>El curso completo (.md)</a></p></header>
+<section><h2>El modelo y el proveedor: por qué ningún agente debería conocer la clave original</h2><div class="prose"><p>Un agente empieza por un <b>modelo de lenguaje</b> (<i>LLM</i>, <i>large language model</i>): el servicio que recibe texto y devuelve texto, o la propuesta de usar una herramienta. Todos los frameworks lo reciben como un parámetro del agente, con un nombre que depende del producto (<code>model</code>, <code>llm</code>, <code>client</code>), y todos lo llaman a través de un <b>proveedor</b> (<i>provider</i>): la empresa que lo aloja, con su dirección de red, su formato de petición y su clave.</p><p>La pregunta de arquitectura no es qué modelo usar, sino <b>quién conoce la clave del proveedor</b>. Si cada agente guarda la clave, cada agente nuevo es una clave más que rotar, vigilar y perder. La empresa ficticia lo resolvió antes de elegir framework: pone una <b>puerta de modelos</b> (<i>model gateway</i>) delante de todos los proveedores. La puerta tiene una sola dirección, <code>https://llm.empresa.ejemplo/v1</code>, habla el formato de la <b>API</b> de OpenAI (<i>Application Programming Interface</i>, interfaz de programación: la forma en que un programa le pide algo a otro; casi todos los frameworks entienden ese formato) y ofrece tres <b>alias</b> (<i>aliases</i>), nombres estables que la empresa reasigna cuando cambia de modelo:</p><div class="tbl"><table><thead><tr><th>Alias</th><th>Para qué se usa</th><th>Quién lo usa en este curso</th></tr></thead><tbody><tr><td><code>enterprise-fast</code></td><td>Tareas simples, resúmenes, clasificación</td><td>Pruebas rápidas y agentes de atención</td></tr><tr><td><code>enterprise-code</code></td><td>Agentes que programan o editan</td><td><code>agente-pagina-ayuda</code></td></tr><tr><td><code>enterprise-reasoning</code></td><td>Análisis y razonamiento</td><td><code>agente-indicadores</code></td></tr></tbody></table></div><p>El agente no recibe la clave del proveedor: recibe una <b>clave virtual</b> de la puerta, que identifica a la persona o al servicio, lleva su presupuesto y se puede revocar al instante. Cuando el modelo de razonamiento cambia de proveedor, el código de los agentes no cambia, porque el alias es el mismo. Cómo se construye esa puerta (LiteLLM, claves virtuales, presupuestos) se cuenta en el curso <a href="https://aaramirez.github.io/plataforma-agentica-empresarial/05-puerta-a-los-modelos.html" target="_blank" rel="noopener">Plataforma agéntica empresarial</a>; aquí basta saber que <b>cualquier framework que acepte una dirección base y un nombre de modelo puede usarla</b>.</p></div><div class="analogia"><b>Imagínalo así</b><p>Un empleado que paga con la tarjeta de la empresa no conoce el número de la cuenta del banco: usa una tarjeta propia, con tope, que el área de finanzas puede cancelar sin cambiar la cuenta. La puerta de modelos es esa tarjeta: el agente tiene su clave virtual, no la cuenta del proveedor.</p></div><figure class="fig fig-arquitectura" id="02-diagrama-1"><div class="lienzo"><svg viewBox="0 0 860 400" role="img" aria-label="Tres agentes escritos con frameworks distintos llaman a la misma dirección de la puerta de modelos con un alias y una clave virtual. La puerta valida la clave, aplica el presupuesto, registra el uso y reenvía la petición al proveedor que respalda el alias. A la derecha, dos proveedores intercambiables">
+  <defs>
+    <marker id="d21-t" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-apl"/></marker>
+    <marker id="d21-e" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-enl"/></marker>
+  </defs>
+  <text x="20" y="22" class="t t-xs t-b t-m">AGENTES</text>
+  <text x="330" y="22" class="t t-xs t-b k-enl">PUERTA DE MODELOS</text>
+  <text x="660" y="22" class="t t-xs t-b t-m">PROVEEDORES</text>
+
+  <g class="t t-s">
+    <rect x="20" y="40" width="230" height="64" rx="10" class="c-apl"/><text x="34" y="66" class="t-b k-apl">Agente · framework A</text><text x="34" y="86" class="t-mono">enterprise-reasoning</text>
+    <rect x="20" y="130" width="230" height="64" rx="10" class="c-apl"/><text x="34" y="156" class="t-b k-apl">Agente · framework B</text><text x="34" y="176" class="t-mono">enterprise-code</text>
+    <rect x="20" y="220" width="230" height="64" rx="10" class="c-apl"/><text x="34" y="246" class="t-b k-apl">Agente · TypeScript</text><text x="34" y="266" class="t-mono">enterprise-fast</text>
+  </g>
+
+  <line x1="252" y1="72" x2="326" y2="112" class="ln s-apl" style="stroke-width:2" marker-end="url(#d21-t)"/>
+  <line x1="252" y1="162" x2="326" y2="162" class="ln s-apl" style="stroke-width:2" marker-end="url(#d21-t)"/>
+  <line x1="252" y1="252" x2="326" y2="212" class="ln s-apl" style="stroke-width:2" marker-end="url(#d21-t)"/>
+
+  <rect x="330" y="40" width="300" height="244" rx="12" class="c-enl" style="stroke-width:2"/>
+  <g class="t t-s">
+    <text x="346" y="66" class="t-b t-mono">llm.empresa.ejemplo/v1</text>
+    <text x="346" y="96" class="t-b">1 · Valida la clave virtual</text>
+    <text x="346" y="116" class="t-m">¿quién es y a qué grupo pertenece?</text>
+    <text x="346" y="146" class="t-b">2 · Aplica el presupuesto</text>
+    <text x="346" y="166" class="t-m">tope mensual por persona o servicio</text>
+    <text x="346" y="196" class="t-b">3 · Resuelve el alias</text>
+    <text x="346" y="216" class="t-m">enterprise-reasoning → modelo de hoy</text>
+    <text x="346" y="246" class="t-b">4 · Registra el uso</text>
+    <text x="346" y="266" class="t-m">tokens, costo, agente y resultado</text>
+  </g>
+
+  <line x1="632" y1="100" x2="696" y2="76" class="ln s-enl" style="stroke-width:2" marker-end="url(#d21-e)"/>
+  <line x1="632" y1="224" x2="696" y2="248" class="ln s-enl" style="stroke-width:2" marker-end="url(#d21-e)"/>
+  <rect x="700" y="40" width="140" height="64" rx="10" class="d-inet"/><text x="770" y="68" class="t t-b k-inet" text-anchor="middle">Proveedor 1</text><text x="770" y="88" class="t t-s t-m" text-anchor="middle">hoy, el alias</text>
+  <rect x="700" y="220" width="140" height="64" rx="10" class="d-inet"/><text x="770" y="248" class="t t-b k-inet" text-anchor="middle">Proveedor 2</text><text x="770" y="268" class="t t-s t-m" text-anchor="middle">mañana, el alias</text>
+
+  <text x="20" y="326" class="t t-s">Cada agente lleva su clave virtual; ninguno conoce la clave del proveedor.</text>
+  <text x="20" y="348" class="t t-s">Cambiar de proveedor se hace en la puerta: los agentes siguen llamando al mismo alias.</text>
+  <text x="20" y="370" class="t t-s t-m">Los alias y las direcciones son los de la empresa ficticia; los proveedores son genéricos.</text>
+</svg></div><figcaption><b>El modelo llega por una puerta, no por una clave.</b> A la izquierda, tres agentes escritos con frameworks distintos. Todos llaman a la misma dirección con un alias. La puerta de modelos valida la clave virtual, aplica el presupuesto, registra el uso (los <b>tokens</b> de la llamada, es decir, la unidad de texto en que el modelo cuenta lo que lee y escribe y por la que se cobra, y su costo) y reenvía la petición al proveedor que hoy respalda ese alias. A la derecha, dos proveedores: cambiar uno por otro es un cambio en la puerta, no en los agentes.</figcaption></figure><div class="prose"><p>El recorrido de una sola llamada, de ida y de vuelta, es un proceso con orden. La figura siguiente lo sigue con un agente, la puerta y un proveedor.</p></div><figure class="fig fig-flujo" id="02-diagrama-2"><div class="lienzo"><svg viewBox="0 0 860 390" role="img" aria-label="Diagrama de secuencia del recorrido de una llamada al modelo por la puerta de modelos: el agente envía una petición con el alias y su clave virtual; la puerta valida la clave y el presupuesto; reenvía la petición al proveedor que respalda el alias; el proveedor responde con el texto y los tokens usados; la puerta registra los tokens y el costo y devuelve la respuesta al agente">
+  <defs>
+    <marker id="d2f-t" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-apl"/></marker>
+    <marker id="d2f-e" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-enl"/></marker>
+    <marker id="d2f-i" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-tra"/></marker>
+  </defs>
+  <g class="t t-b t-s" text-anchor="middle">
+    <rect x="15" y="14" width="150" height="38" rx="10" class="c-apl"/><text x="90" y="38">Agente</text>
+    <rect x="235" y="14" width="150" height="38" rx="10" class="c-enl"/><text x="310" y="38">Puerta de modelos</text>
+    <rect x="455" y="14" width="150" height="38" rx="10" class="d-inet"/><text x="530" y="38">Proveedor</text>
+  </g>
+  <line x1="90" y1="52" x2="90" y2="340" class="vida"/>
+  <line x1="310" y1="52" x2="310" y2="340" class="vida"/>
+  <line x1="530" y1="52" x2="530" y2="340" class="vida"/>
+
+  <g class="t t-s">
+    <line x1="92" y1="82" x2="308" y2="82" class="ln s-apl" style="stroke-width:2" marker-end="url(#d2f-t)"/>
+    <text x="102" y="74" class="t-b k-apl">① petición + clave virtual</text>
+
+    <rect x="205" y="100" width="210" height="28" rx="6" class="caja"/>
+    <text x="310" y="119" class="t-b" text-anchor="middle">② valida clave y presupuesto</text>
+
+    <line x1="312" y1="164" x2="528" y2="164" class="ln s-enl" style="stroke-width:2" marker-end="url(#d2f-e)"/>
+    <text x="322" y="156" class="t-b k-enl">③ reenvía al modelo de hoy</text>
+
+    <line x1="528" y1="198" x2="312" y2="198" class="ln s-tra" style="stroke-width:2" marker-end="url(#d2f-i)"/>
+    <text x="322" y="190" class="t-b k-tra">④ texto + tokens usados</text>
+
+    <rect x="205" y="222" width="210" height="28" rx="6" class="caja"/>
+    <text x="310" y="241" class="t-b" text-anchor="middle">⑤ registra tokens y costo</text>
+
+    <line x1="308" y1="288" x2="92" y2="288" class="ln s-enl" style="stroke-width:2" marker-end="url(#d2f-e)"/>
+    <text x="102" y="280" class="t-b k-enl">⑥ respuesta</text>
+  </g>
+
+  <g class="t t-s">
+    <rect x="640" y="62" width="210" height="80" rx="10" class="caja"/>
+    <text x="654" y="86" class="t-b">Entrada</text>
+    <text x="654" y="106">la puerta decide si deja pasar</text>
+    <text x="654" y="124">la petición (pasos ① y ②)</text>
+    <rect x="640" y="148" width="210" height="64" rx="10" class="caja"/>
+    <text x="654" y="172" class="t-b">Modelo</text>
+    <text x="654" y="192">el proveedor trabaja (③ y ④)</text>
+    <rect x="640" y="218" width="210" height="84" rx="10" class="caja"/>
+    <text x="654" y="242" class="t-b">Salida</text>
+    <text x="654" y="262">la puerta anota el uso y</text>
+    <text x="654" y="280">responde (pasos ⑤ y ⑥)</text>
+  </g>
+  <text x="15" y="366" class="t t-s t-m">El tiempo corre hacia abajo. Cambiar de proveedor es un cambio en el paso ③, no en el agente.</text>
+</svg></div><figcaption><b>Una llamada al modelo por la puerta, paso a paso.</b> Tres participantes y el tiempo hacia abajo. El agente envía su petición con la clave virtual (①); la puerta valida la clave y el presupuesto (②), reenvía la petición al proveedor que hoy respalda el alias (③) y recibe el texto con los tokens usados (④); anota tokens y costo (⑤) y devuelve la respuesta al agente (⑥). A la derecha, las tres fases: entrada, modelo y salida.</figcaption></figure><div class="prose"><p>Hay una consecuencia para la elección del framework: uno que <b>solo</b> funcione con su proveedor propio compite en desventaja, porque obliga a saltarse la puerta. Los ocho frameworks del curso aceptan varios proveedores, aunque con distinta paridad: las funciones más nuevas de un proveedor suelen llegar primero a su propio SDK (capítulo 10).</p></div></section>
+<section><h2>Instrucciones de sistema (<i>system prompt</i>) y skills: identidad y procedimientos</h2><div class="prose"><p>Las <b>instrucciones de sistema</b> (<i>system prompt</i>) son el texto fijo que el agente recibe antes de cualquier pedido: quién es, para quién trabaja, qué tono usa, qué no hace. Cada framework las llama distinto: <code>system_prompt</code> en Strands y LangChain; <code>instructions</code> en el OpenAI Agents SDK, Microsoft Agent Framework, Pydantic AI (que también acepta <code>system_prompt</code>) y Mastra; <code>instruction</code> (en singular) en Google ADK (<i>Agent Development Kit</i>, kit de desarrollo de agentes); y en CrewAI se reparten en tres campos, <code>role</code>, <code>goal</code> y <code>backstory</code>.</p><p>Las del <code>agente-indicadores</code> caben en pocas líneas:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">Eres el analista de indicadores del centro de atención de la empresa.</span>
+<span class="ln">Responde en español, para una supervisora que no es técnica.</span>
+<span class="ln">Nunca calcules porcentajes de cabeza: consulta las herramientas.</span>
+<span class="ln">Explica el motivo del cambio con cifras de antes y después, y di qué descartaste.</span>
+<span class="ln">Si una herramienta falla o no hay datos, dilo; no inventes cifras.</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>Fíjate en que la tercera línea es una <b>sugerencia</b>, no un control: un modelo puede ignorarla. Que las cifras las calcule el código es una regla que se cumple porque la herramienta devuelve el porcentaje ya calculado (el capítulo 3 trata esa división). Las instrucciones dicen cómo ser; los controles se escriben en el código.</p><p>Las instrucciones sirven para la identidad. Los <b>procedimientos</b> largos («cómo revisar una página de ayuda», «cómo conciliar una factura») no caben bien allí, porque ocupan espacio en cada llamada aunque la tarea sea otra. Para eso existen los <b>skills</b> (<i>skills</i>, habilidades): paquetes con un nombre, una descripción corta y las instrucciones completas, que el agente <b>carga a demanda</b> cuando el pedido las necesita. La descripción corta siempre está a la vista; el procedimiento entero solo se lee si hace falta. Varios frameworks ya los traen: Strands tiene un plugin <code>AgentSkills</code>, Deep Agents carga skills a demanda, y Microsoft Agent Framework y Google ADK incluyen módulos de skills en sus paquetes. Cómo se publican, versionan y aprueban los skills de toda la empresa es trabajo de la plataforma (<a href="https://aaramirez.github.io/plataforma-agentica-empresarial/09-skills-como-codigo.html" target="_blank" rel="noopener">capítulo 9 del curso de plataforma</a>).</p></div><div class="analogia"><b>Imagínalo así</b><p>Las instrucciones de sistema son el cargo de un empleado: «analista de indicadores, escribe para supervisores». Los skills son los manuales de procedimiento en el estante: el empleado conoce los títulos y abre el manual completo solo cuando la tarea lo pide.</p></div></section>
+<section><h2>Herramientas (<i>tools</i>): la función, su descripción y su esquema</h2><div class="prose"><p>Una <b>herramienta</b> (<i>tool</i>) es una función de código que el agente puede pedir que se ejecute. El modelo nunca ve el código de la función: ve una <b>especificación</b> con tres partes. El <b>nombre</b> (<code>leer_indicador</code>), la <b>descripción</b> (el texto con que el modelo decide si la necesita) y el <b>esquema</b> (<i>schema</i>) de los argumentos, casi siempre un <b>JSON Schema</b> (<i>JSON Schema</i>, un formato estándar para describir la forma de unos datos: qué campos existen, de qué tipo y cuáles son obligatorios).</p><p>Los frameworks se diferencian en cómo construyen esa especificación. Casi todos la generan a partir de la función de Python: el <b>nombre</b> sale del nombre de la función, la <b>descripción</b> del texto entre comillas triples que la abre (<i>docstring</i>) y el <b>esquema</b> de las anotaciones de tipo de los parámetros. Por eso escribir bien el docstring no es documentación para humanos: es lo que el modelo lee para elegir.</p></div><figure class="fig fig-esquema" id="02-diagrama-3"><div class="lienzo"><svg viewBox="0 0 860 470" role="img" aria-label="Una función de Python con docstring y anotaciones de tipo se convierte en la especificación que ve el modelo: el nombre sale del nombre de la función, la descripción del docstring y el esquema JSON de las anotaciones de tipo. El código nunca viaja. Abajo, el modelo escribe una llamada con argumentos, el framework la valida contra el esquema y ejecuta la función">
+  <defs>
+    <marker id="d22-t" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-tra"/></marker>
+    <marker id="d22-m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker>
+  </defs>
+  <text x="20" y="22" class="t t-xs t-b t-m">LO QUE ESCRIBE EL DESARROLLADOR</text>
+  <text x="520" y="22" class="t t-xs t-b k-tra">LO QUE VE EL MODELO</text>
+
+  <rect x="20" y="36" width="440" height="150" rx="10" class="caja"/>
+  <g class="t t-s t-mono">
+    <text x="36" y="64"><tspan class="k-tra t-b">def leer_indicador(</tspan><tspan class="k-apl t-b">mes: str</tspan><tspan class="k-tra t-b">) -&gt; dict:</tspan></text>
+    <text x="52" y="94" class="k-enl t-b">"""Tasa de resolución en el primer</text>
+    <text x="52" y="112" class="k-enl t-b">contacto (%) de un mes, con sus totales."""</text>
+    <text x="52" y="142" class="t-m">contactos = sum(c for c, _ in …)</text>
+    <text x="52" y="160" class="t-m">return {"mes": mes, …}   # el código no viaja</text>
+  </g>
+
+  <rect x="520" y="36" width="320" height="150" rx="10" class="c-tra"/>
+  <g class="t t-s t-mono">
+    <text x="534" y="62"><tspan class="k-tra t-b">name:</tspan> "leer_indicador"</text>
+    <text x="534" y="84" class="k-enl t-b">description:</text>
+    <text x="544" y="102">"Tasa de resolución en el</text>
+    <text x="544" y="118">primer contacto (%) de un mes…"</text>
+    <text x="534" y="140" class="k-apl t-b">input_schema:</text>
+    <text x="544" y="158">{"mes": {"type": "string"}}</text>
+    <text x="544" y="174">required: ["mes"]</text>
+  </g>
+
+  <line x1="462" y1="64" x2="518" y2="62" class="ln s-tra" style="stroke-width:2" marker-end="url(#d22-t)"/>
+  <line x1="462" y1="100" x2="518" y2="96" class="ln s-enl" style="stroke-width:2" marker-end="url(#d22-t)"/>
+  <line x1="462" y1="150" x2="518" y2="150" class="ln s-apl" style="stroke-width:2" marker-end="url(#d22-t)"/>
+
+  <g class="t t-s">
+    <text x="20" y="214" class="t-b k-tra">① El nombre</text><text x="120" y="214">sale del nombre de la función.</text>
+    <text x="20" y="236" class="t-b k-enl">② La descripción</text><text x="140" y="236">sale del docstring: es lo que el modelo lee para elegir.</text>
+    <text x="20" y="258" class="t-b k-apl">③ El esquema</text><text x="120" y="258">sale de las anotaciones de tipo de los parámetros.</text>
+  </g>
+
+  <text x="20" y="298" class="t t-xs t-b t-m">DE REGRESO: LA LLAMADA</text>
+  <rect x="20" y="312" width="250" height="60" rx="10" class="d-oper"/>
+  <text x="34" y="336" class="t t-b t-s k-oper">Modelo escribe la llamada</text>
+  <text x="34" y="356" class="t t-s t-mono">leer_indicador({"mes": "2026-11"})</text>
+  <line x1="272" y1="342" x2="318" y2="342" class="ln" style="stroke-width:2" marker-end="url(#d22-m)"/>
+  <rect x="320" y="312" width="250" height="60" rx="10" class="c-red"/>
+  <text x="334" y="336" class="t t-b t-s k-red">Framework valida</text>
+  <text x="334" y="356" class="t t-s">¿«mes» existe y es texto?</text>
+  <line x1="572" y1="342" x2="618" y2="342" class="ln" style="stroke-width:2" marker-end="url(#d22-m)"/>
+  <rect x="620" y="312" width="220" height="60" rx="10" class="c-enl"/>
+  <text x="634" y="336" class="t t-b t-s k-enl">Ejecuta la función</text>
+  <text x="634" y="356" class="t t-s">y devuelve el resultado</text>
+  <text x="20" y="412" class="t t-s t-m">Si los argumentos no cumplen el esquema, el framework no ejecuta nada y le devuelve el error al modelo.</text>
+  <text x="20" y="434" class="t t-s t-m">Un docstring vago produce una descripción vaga: el modelo usará mal la herramienta o no la usará.</text>
+</svg></div><figcaption><b>Una función, tres partes, una especificación.</b> A la izquierda, la función de Python tal como la escribe un desarrollador. Las flechas muestran de dónde saca el framework cada parte: el nombre del nombre, la descripción del docstring, el esquema de las anotaciones de tipo. A la derecha, la especificación que ve el modelo; el código nunca viaja. Abajo, el camino de regreso: el modelo escribe una llamada con argumentos, el framework los valida contra el esquema y recién entonces ejecuta la función.</figcaption></figure><div class="prose"><p>La empresa ficticia tiene seis herramientas simuladas para sus dos tareas: tres leen el indicador del centro de atención y tres leen, revisan y escriben una página de ayuda. Viven en un solo archivo, <code>herramientas_empresa.py</code>, <b>sin red y sin disco</b>: los datos y el «sitio» son diccionarios en memoria. Es el archivo común del curso: desde el capítulo 5, cada práctica lo guarda junto a su script («el archivo del capítulo 2») y envuelve <b>estas mismas funciones</b> como herramientas de su framework. Así los frameworks se comparan con las mismas herramientas y los mismos datos.</p><p>Este es el archivo completo. Guárdalo con ese nombre exacto, en una carpeta de trabajo nueva:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">"""Herramientas simuladas de la empresa ficticia (curso «Frameworks de agentes», capítulo 2).</span>
+<span class="ln"></span>
+<span class="ln">Todo vive en memoria: nada se conecta a un sistema real ni escribe en el disco.</span>
+<span class="ln">Cada framework del curso envuelve estas mismas funciones como herramientas.</span>
+<span class="ln">"""</span>
+<span class="ln"></span>
+<span class="ln"># Tarea 1: el indicador de resolución en el primer contacto del centro de atención.</span>
+<span class="ln">CONTACTOS = {  # mes -&gt; motivo -&gt; (contactos, resueltos en el primer contacto)</span>
+<span class="ln">    "2026-10": {"facturacion": (10000, 7000), "otros": (30000, 21800)},</span>
+<span class="ln">    "2026-11": {"facturacion": (14000, 7000), "otros": (28000, 20720)},</span>
+<span class="ln">}</span>
+<span class="ln">CAMBIOS = {</span>
+<span class="ln">    "2026-10": ["2026-10-20: nueva versión de la app de clientes"],</span>
+<span class="ln">    "2026-11": [</span>
+<span class="ln">        "2026-11-01: nuevo formato de la factura",</span>
+<span class="ln">        "2026-11-15: el chat atiende hasta las 22:00",</span>
+<span class="ln">    ],</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">def _tasa(resueltos, contactos):</span>
+<span class="ln">    return round(100 * resueltos / contactos, 1)</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">def leer_indicador(mes: str) -&gt; dict:</span>
+<span class="ln">    """Tasa de resolución en el primer contacto (%) de un mes, con sus totales."""</span>
+<span class="ln">    contactos = sum(c for c, _ in CONTACTOS[mes].values())</span>
+<span class="ln">    resueltos = sum(r for _, r in CONTACTOS[mes].values())</span>
+<span class="ln">    return {"mes": mes, "contactos": contactos, "resueltos": resueltos,</span>
+<span class="ln">            "tasa": _tasa(resueltos, contactos)}</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">def desglose_por_motivo(mes: str) -&gt; list:</span>
+<span class="ln">    """La misma tasa, separada por motivo de contacto."""</span>
+<span class="ln">    return [{"motivo": m, "contactos": c, "resueltos": r, "tasa": _tasa(r, c)}</span>
+<span class="ln">            for m, (c, r) in CONTACTOS[mes].items()]</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">def cambios_del_mes(mes: str) -&gt; list:</span>
+<span class="ln">    """Cambios registrados en el mes (productos, procesos, horarios)."""</span>
+<span class="ln">    return CAMBIOS.get(mes, [])</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln"># Tarea 2: la página de ayuda sobre la factura nueva, con tres defectos.</span>
+<span class="ln">SITIO = {</span>
+<span class="ln">    "ayuda/factura-nueva.html": (</span>
+<span class="ln">        "&lt;!DOCTYPE html&gt;\n&lt;html&gt;\n&lt;head&gt;&lt;meta charset=\"utf-8\"&gt;"</span>
+<span class="ln">        "&lt;title&gt;Tu factura nueva&lt;/title&gt;&lt;/head&gt;\n&lt;body&gt;\n"</span>
+<span class="ln">        "&lt;h1&gt;Tu factura nueva&lt;/h1&gt;\n"</span>
+<span class="ln">        "&lt;img src=\"factura-ejemplo.png\"&gt;\n"</span>
+<span class="ln">        "&lt;p&gt;Desde noviembre la factura muestra primero el total a pagar.&lt;/p&gt;\n"</span>
+<span class="ln">        "&lt;p&gt;&lt;a href=\"formato-anterior.html\"&gt;Compárala con el formato anterior&lt;/a&gt;&lt;/p&gt;\n"</span>
+<span class="ln">        "&lt;/body&gt;\n&lt;/html&gt;\n"</span>
+<span class="ln">    ),</span>
+<span class="ln">    "ayuda/factura-ejemplo.png": "(imagen)",</span>
+<span class="ln">    "ayuda/index.html": "&lt;!DOCTYPE html&gt;\n&lt;html lang=\"es\"&gt;&lt;body&gt;&lt;h1&gt;Ayuda&lt;/h1&gt;&lt;/body&gt;&lt;/html&gt;\n",</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">def leer_archivo(ruta: str) -&gt; str:</span>
+<span class="ln">    """Devuelve el texto de un archivo del sitio de ayuda."""</span>
+<span class="ln">    return SITIO[ruta]</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">def revisar_html(ruta: str) -&gt; list:</span>
+<span class="ln">    """Hallazgos de una revisión simple: idioma, texto alternativo y enlaces rotos."""</span>
+<span class="ln">    import re</span>
+<span class="ln">    html, hallazgos = SITIO[ruta], []</span>
+<span class="ln">    if not re.search(r"&lt;html[^&gt;]*\blang=", html):</span>
+<span class="ln">        hallazgos.append("falta el atributo lang en &lt;html&gt;")</span>
+<span class="ln">    for img in re.findall(r"&lt;img\b[^&gt;]*&gt;", html):</span>
+<span class="ln">        if "alt=" not in img:</span>
+<span class="ln">            hallazgos.append(f"imagen sin texto alternativo: {img}")</span>
+<span class="ln">    carpeta = ruta.rsplit("/", 1)[0]</span>
+<span class="ln">    for destino in re.findall(r"href=\"([^\"#:]+)\"", html):</span>
+<span class="ln">        if f"{carpeta}/{destino}" not in SITIO:</span>
+<span class="ln">            hallazgos.append(f"enlace roto: {destino}")</span>
+<span class="ln">    return hallazgos</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">def escribir_archivo(ruta: str, texto: str) -&gt; str:</span>
+<span class="ln">    """Guarda el texto en la copia en memoria del sitio (nunca en el disco)."""</span>
+<span class="ln">    SITIO[ruta] = texto</span>
+<span class="ln">    return f"guardado {ruta} ({len(texto)} caracteres)"</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">if __name__ == "__main__":</span>
+<span class="ln">    print(leer_indicador("2026-10"), leer_indicador("2026-11"))</span>
+<span class="ln">    print(desglose_por_motivo("2026-11"))</span>
+<span class="ln">    print(cambios_del_mes("2026-11"))</span>
+<span class="ln">    print(revisar_html("ayuda/factura-nueva.html"))</span></code></pre><button type="button" class="ver-todo" aria-expanded="false">Ver las 91 líneas</button><button type="button" class="copiar copiar-todo">Copiar</button></div><p>Mira cómo está escrito, porque cada decisión se repite en los frameworks. Las funciones de la tarea 1 <b>calculan</b> la tasa con <code>_tasa</code>: el modelo nunca divide. Las de la tarea 2 devuelven <b>hallazgos</b> como una lista de textos, fáciles de leer para un modelo y fáciles de comparar con una lista vacía. <code>escribir_archivo</code> es la única que cambia algo, y lo cambia solo en la copia en memoria. Y un mes que no existe, como <code>"2026-12"</code>, produce un error de Python: lo que hace cada framework con ese error es parte de lo que se compara.</p></div><div class="practica"><div class="practica-title"><span class="tag">En la terminal</span><h3>Ejecuta las herramientas de la empresa ficticia</h3></div><p>Vas a guardar el archivo anterior y correrlo. No necesita instalar nada más que Python 3 (el curso se probó con Python 3.12) y no se conecta a ninguna red. Crea una carpeta de trabajo, guarda allí <code>herramientas_empresa.py</code> y ejecútalo desde esa carpeta:</p><div class="cmds"><div class="cmd-tabs" role="tablist" aria-label="Sistema operativo"><button type="button" role="tab" data-so="win">Windows</button><button type="button" role="tab" data-so="mac linux">macOS y Linux</button></div><div class="cmd-panel" role="tabpanel" data-so="win"><div class="cmd-l"><code>python herramientas_empresa.py</code><button type="button" class="copiar">Copiar</button></div></div><div class="cmd-panel" role="tabpanel" data-so="mac linux"><div class="cmd-l"><code>python3 herramientas_empresa.py</code><button type="button" class="copiar">Copiar</button></div></div></div><p>Si en Windows ves signos raros en lugar de las tildes, vuelve a correrlo con <code>python -X utf8 herramientas_empresa.py</code>. Después, abre un intérprete (<code>python</code> o <code>python3</code>) en la misma carpeta y prueba las funciones una por una:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">import herramientas_empresa as he</span>
+<span class="ln">he.leer_indicador("2026-11")</span>
+<span class="ln">he.desglose_por_motivo("2026-10")</span>
+<span class="ln">he.cambios_del_mes("2026-12")</span>
+<span class="ln">he.leer_indicador("2026-12")</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><ol class="steps"><li><span>Compara la salida con la tabla del capítulo 1: las tasas son 72,0 y 66,0, el desglose de noviembre da 50,0 para facturación y 74,0 para el resto, hay dos cambios en noviembre y tres hallazgos en la página.</span></li><li><span><code>cambios_del_mes("2026-12")</code> devuelve una lista vacía y <code>leer_indicador("2026-12")</code> lanza un <code>KeyError</code>. Anota la diferencia: una función devuelve «no hay nada» y otra falla.</span></li><li><span>Llama a <code>he.escribir_archivo("ayuda/prueba.html", "&lt;p&gt;hola&lt;/p&gt;")</code> y luego a <code>he.leer_archivo("ayuda/prueba.html")</code>. Cierra el intérprete y vuelve a abrirlo: ¿sigue ahí el archivo?</span></li></ol><p><b>Qué observar:</b> las cifras salen de funciones, no de un modelo. El archivo guardado desaparece al cerrar el intérprete porque «el sitio» es un diccionario en memoria. Y el <code>KeyError</code> del paso 2 es justo el tipo de falla que un agente tiene que recibir como dato y no como un choque (la sección del bucle, más abajo).</p></div><div class="prose"><p>Ahora mira lo que un framework hace por ti con cada una. Esta segunda práctica construye, solo con la biblioteca estándar de Python, la especificación que vería el modelo.</p></div><div class="practica"><div class="practica-title"><span class="tag">En la terminal</span><h3>Construye la especificación de una herramienta a partir de su función</h3></div><p>Guarda este script como <code>esquema.py</code> en la misma carpeta que <code>herramientas_empresa.py</code>. Usa <code>inspect</code>, que lee la firma y el docstring de una función, y no instala nada:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln"># esquema.py: lo que ve el modelo de una herramienta, construido solo con la biblioteca estándar</span>
+<span class="ln">import inspect</span>
+<span class="ln">import json</span>
+<span class="ln">import sys</span>
+<span class="ln"></span>
+<span class="ln">import herramientas_empresa as he</span>
+<span class="ln"></span>
+<span class="ln">sys.stdout.reconfigure(encoding="utf-8")  # que Windows muestre bien las tildes</span>
+<span class="ln"></span>
+<span class="ln">TIPOS = {str: "string", int: "integer", float: "number", bool: "boolean"}</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">def especificacion(funcion):</span>
+<span class="ln">    """Nombre + descripción + esquema JSON de los argumentos, a partir de la firma de la función."""</span>
+<span class="ln">    parametros = inspect.signature(funcion).parameters</span>
+<span class="ln">    return {</span>
+<span class="ln">        "name": funcion.__name__,</span>
+<span class="ln">        "description": inspect.getdoc(funcion),</span>
+<span class="ln">        "input_schema": {</span>
+<span class="ln">            "type": "object",</span>
+<span class="ln">            "properties": {n: {"type": TIPOS.get(p.annotation, "string")} for n, p in parametros.items()},</span>
+<span class="ln">            "required": list(parametros),</span>
+<span class="ln">        },</span>
+<span class="ln">    }</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">for f in (he.leer_indicador, he.desglose_por_motivo, he.cambios_del_mes,</span>
+<span class="ln">          he.leer_archivo, he.revisar_html, he.escribir_archivo):</span>
+<span class="ln">    print(json.dumps(especificacion(f), ensure_ascii=False))</span></code></pre><button type="button" class="ver-todo" aria-expanded="false">Ver las 29 líneas</button><button type="button" class="copiar copiar-todo">Copiar</button></div><p>Córrelo:</p><div class="cmds"><div class="cmd-tabs" role="tablist" aria-label="Sistema operativo"><button type="button" role="tab" data-so="win">Windows</button><button type="button" role="tab" data-so="mac linux">macOS y Linux</button></div><div class="cmd-panel" role="tabpanel" data-so="win"><div class="cmd-l"><code>python esquema.py</code><button type="button" class="copiar">Copiar</button></div></div><div class="cmd-panel" role="tabpanel" data-so="mac linux"><div class="cmd-l"><code>python3 esquema.py</code><button type="button" class="copiar">Copiar</button></div></div></div><ol class="steps"><li><span>Busca <code>leer_indicador</code> en la salida. Identifica de dónde salió el <code>name</code>, el <code>description</code> y el <code>input_schema</code>.</span></li><li><span>Cambia el docstring de <code>leer_indicador</code> en <code>herramientas_empresa.py</code> por «Hace cosas con meses» y vuelve a correr <code>esquema.py</code>. ¿Qué entendería un modelo que solo lee la descripción?</span></li><li><span>Mira <code>escribir_archivo</code>: tiene dos parámetros y los dos son obligatorios (<code>required</code>).</span></li><li><span>Restaura el docstring original.</span></li></ol><p><b>Qué observar:</b> el modelo nunca recibe el código: recibe esta especificación. Un docstring vago es una herramienta que el modelo usará mal o no usará nunca. Los frameworks reales hacen lo mismo, con esquemas más completos (tipos anidados, valores permitidos, descripciones por parámetro); el formato de salida de aquí se parece al de la API de Anthropic y otros proveedores lo escriben con otros nombres de campo.</p></div><div class="prose"><p>Tres reglas de las herramientas se repiten en todos los frameworks. <b>Una herramienta, una cosa</b>: <code>leer_indicador</code> y <code>desglose_por_motivo</code> son dos funciones porque el modelo elige mejor entre pocas herramientas claras que con una que hace de todo. <b>Los errores son datos</b>: si la herramienta falla, el framework captura la excepción y se la devuelve al modelo como resultado para que corrija. <b>Lo que cambia algo afuera se distingue de lo que solo lee</b>: <code>escribir_archivo</code> merece un control (la sección de ganchos) que <code>leer_indicador</code> no necesita. En el curso <a href="https://aaramirez.github.io/arneses/03-herramientas.html" target="_blank" rel="noopener">Cómo construir un arnés</a> está el contrato completo de una herramienta; y la forma estándar de publicar herramientas para cualquier agente, MCP, se ve en <a href="https://aaramirez.github.io/aplicaciones-con-ia/10-mcp.html" target="_blank" rel="noopener">Aplicaciones con IA</a>. En la empresa ficticia, las herramientas de producción llegan por la puerta MCP (<code>https://mcp.empresa.ejemplo/mcp</code>), con permisos por grupo; las de este archivo son sus simulacros.</p></div></section>
+<section><h2>El bucle del agente (<i>agent loop</i>) en un diagrama: pensar, llamar, observar, repetir</h2><div class="prose"><p>Con modelo, instrucciones y herramientas, falta quien las conecte: el <b>bucle del agente</b> (<i>agent loop</i>). Es el mismo en todos los frameworks, aunque algunos lo escondan dentro de una sola llamada como <code>run</code> o <code>invoke</code>:</p><ol class="steps"><li><span><b>Pensar.</b> El framework arma lo que ve el modelo (instrucciones, definiciones de herramientas, historia) y lo llama.</span></li><li><span><b>Llamar.</b> Si el modelo responde con una o varias <b>llamadas a herramienta</b>, el framework las valida y las ejecuta.</span></li><li><span><b>Observar.</b> Los resultados (o los errores) se agregan a la historia como observaciones.</span></li><li><span><b>Repetir.</b> Se vuelve al paso 1, hasta que el modelo responde sin pedir herramientas o un límite (turnos, tiempo, dinero) lo detiene.</span></li></ol><p>Un detalle explica por qué los frameworks se parecen tanto: <b>el modelo no recuerda nada entre turnos</b>. Cada vuelta del bucle reenvía la historia completa, y la historia crece. Por eso el costo de un agente crece más rápido que el número de herramientas que usa. Cómo se escribe el bucle línea por línea, con sus estados y sus condiciones de parada, está en el curso <a href="https://aaramirez.github.io/arneses/02-el-bucle.html" target="_blank" rel="noopener">Cómo construir un arnés</a>; aquí interesa reconocerlo.</p></div><figure class="fig fig-flujo" id="02-diagrama-4"><div class="lienzo"><svg viewBox="0 0 860 560" role="img" aria-label="Diagrama de secuencia del bucle de la tarea 1 con tres participantes: el agente, el modelo y las herramientas. Cuatro turnos: dos llamadas a leer_indicador, dos a desglose_por_motivo, una a cambios_del_mes y una respuesta final sin llamadas, con los resultados reales de las funciones">
+  <defs>
+    <marker id="d23-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-apl"/></marker>
+    <marker id="d23-t" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-tra"/></marker>
+    <marker id="d23-e" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-enl"/></marker>
+  </defs>
+  <g class="t t-b t-s" text-anchor="middle">
+    <rect x="45" y="10" width="130" height="36" rx="10" class="c-apl"/><text x="110" y="33">Agente (bucle)</text>
+    <rect x="325" y="10" width="130" height="36" rx="10" class="c-tra"/><text x="390" y="33">Modelo</text>
+    <rect x="605" y="10" width="130" height="36" rx="10" class="c-enl"/><text x="670" y="33">Herramientas</text>
+  </g>
+  <line x1="110" y1="46" x2="110" y2="545" class="vida"/><line x1="390" y1="46" x2="390" y2="545" class="vida"/><line x1="670" y1="46" x2="670" y2="545" class="vida"/>
+  <text x="8" y="60" class="t t-xs t-b t-m">TURNO 1</text>
+  <line x1="112" y1="78" x2="388" y2="78" class="ln s-apl" style="stroke-width:2" marker-end="url(#d23-a)"/>
+  <text x="122" y="72" class="t t-s">pedido de Celia + 6 herramientas</text>
+  <line x1="388" y1="106" x2="112" y2="106" class="ln s-tra" style="stroke-width:2" marker-end="url(#d23-t)"/>
+  <text x="132" y="100" class="t t-s">leer_indicador(2026-10) y (2026-11)</text>
+  <line x1="112" y1="136" x2="668" y2="136" class="ln s-apl" style="stroke-width:2" marker-end="url(#d23-a)"/>
+  <text x="122" y="130" class="t t-s">ejecuta las dos llamadas</text>
+  <line x1="668" y1="166" x2="112" y2="166" class="ln s-enl" style="stroke-width:2" marker-end="url(#d23-e)"/>
+  <text x="132" y="160" class="t t-s">72,0 % y 66,0 %</text>
+  <text x="8" y="182" class="t t-xs t-b t-m">TURNO 2</text>
+  <line x1="112" y1="200" x2="388" y2="200" class="ln s-apl" style="stroke-width:2" marker-end="url(#d23-a)"/>
+  <text x="122" y="194" class="t t-s">historia + resultados</text>
+  <line x1="388" y1="228" x2="112" y2="228" class="ln s-tra" style="stroke-width:2" marker-end="url(#d23-t)"/>
+  <text x="132" y="222" class="t t-s">desglose_por_motivo de cada mes</text>
+  <line x1="112" y1="258" x2="668" y2="258" class="ln s-apl" style="stroke-width:2" marker-end="url(#d23-a)"/>
+  <text x="122" y="252" class="t t-s">ejecuta las dos llamadas</text>
+  <line x1="668" y1="288" x2="112" y2="288" class="ln s-enl" style="stroke-width:2" marker-end="url(#d23-e)"/>
+  <text x="132" y="282" class="t t-s">fact. 70,0→50,0 %; otros 72,7→74,0 %</text>
+  <text x="8" y="304" class="t t-xs t-b t-m">TURNO 3</text>
+  <line x1="112" y1="322" x2="388" y2="322" class="ln s-apl" style="stroke-width:2" marker-end="url(#d23-a)"/>
+  <text x="122" y="316" class="t t-s">historia + resultados</text>
+  <line x1="388" y1="350" x2="112" y2="350" class="ln s-tra" style="stroke-width:2" marker-end="url(#d23-t)"/>
+  <text x="132" y="344" class="t t-s">cambios_del_mes(2026-11)</text>
+  <line x1="112" y1="380" x2="668" y2="380" class="ln s-apl" style="stroke-width:2" marker-end="url(#d23-a)"/>
+  <text x="122" y="374" class="t t-s">ejecuta la llamada</text>
+  <line x1="668" y1="410" x2="112" y2="410" class="ln s-enl" style="stroke-width:2" marker-end="url(#d23-e)"/>
+  <text x="132" y="404" class="t t-s">2 cambios: factura nueva; chat a las 22:00</text>
+  <text x="8" y="426" class="t t-xs t-b t-m">TURNO 4</text>
+  <line x1="112" y1="444" x2="388" y2="444" class="ln s-apl" style="stroke-width:2" marker-end="url(#d23-a)"/>
+  <text x="122" y="438" class="t t-s">historia completa</text>
+  <line x1="388" y1="472" x2="112" y2="472" class="ln s-tra" style="stroke-width:2" marker-end="url(#d23-t)"/>
+  <text x="132" y="466" class="t t-s t-b">respuesta final, sin llamadas</text>
+  <rect x="440" y="448" width="400" height="56" rx="10" class="c-enl"/>
+  <text x="454" y="470" class="t t-s t-b k-enl">Fin del bucle</text>
+  <text x="454" y="490" class="t t-s">El modelo ya no pide herramientas: el agente responde.</text>
+</svg></div><figcaption><b>El bucle del agente con las llamadas reales de la tarea 1.</b> Tres participantes: el agente (el bucle), el modelo y las herramientas. El pedido de Celia entra; en el primer turno el modelo pide dos veces <code>leer_indicador</code>, una por mes; en el segundo pide el desglose por motivo de cada mes; en el tercero, los cambios de noviembre; en el cuarto responde sin pedir herramientas y el bucle termina. Cada flecha de regreso lleva resultados reales, calculados por las funciones del archivo común.</figcaption></figure><div class="prose"><p>Recorre el bucle paso a paso. El «modelo» es un guion fijo, pero las herramientas devuelven los resultados reales del archivo común. Quita una herramienta y mira qué hace el agente cuando le falta lo que necesita.</p></div><div class="lab" id="02-lab-1"><div class="lab-title"><span class="tag">Laboratorio</span><h3>Bucle simulado: elige la pregunta y las herramientas disponibles y sigue al agente paso a paso</h3></div><p class="hint">Elige una pregunta y activa o desactiva herramientas. Avanza con «Siguiente» y mira cada llamada, cada resultado y la conversación que crece. Prueba la pregunta de Celia sin <code>desglose_por_motivo</code> o sin <code>cambios_del_mes</code> y compara qué responde el agente.</p><style>
+[id="02-lab-1"] .c2l1-herr{display:flex;flex-wrap:wrap;gap:6px 14px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--paper)}
+[id="02-lab-1"] .c2l1-herr label{display:flex;gap:6px;align-items:center;font:600 .8rem var(--f-mono);cursor:pointer}
+[id="02-lab-1"] .c2l1-herr input{width:18px;height:18px;accent-color:var(--accent)}
+[id="02-lab-1"] .c2l1-herr .t1{color:var(--c-red)}
+[id="02-lab-1"] .c2l1-herr .t2{color:var(--c-tra)}
+[id="02-lab-1"] .c2l1-conv{list-style:none;margin:0;padding:10px;display:grid;gap:8px;background:var(--paper);border:1px solid var(--line);border-radius:8px;max-height:460px;overflow:auto}
+[id="02-lab-1"] .c2l1-msg{border:1px solid var(--line);border-radius:8px;background:var(--card);padding:8px 10px;display:grid;gap:6px;transition:box-shadow .3s}
+[id="02-lab-1"] .c2l1-msg.nuevo{box-shadow:0 0 0 3px var(--accent)}
+[id="02-lab-1"] .c2l1-cab{font:700 .7rem var(--f-display);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+[id="02-lab-1"] .c2l1-b{font:500 .78rem/1.45 var(--f-mono);padding:6px 8px;border-radius:6px;border-left:4px solid var(--muted);background:var(--paper);overflow-wrap:anywhere;white-space:pre-wrap}
+[id="02-lab-1"] .c2l1-b b{font-family:var(--f-display);font-size:.78rem;margin-right:6px}
+[id="02-lab-1"] .c2l1-b.llamada{border-color:var(--c-tra);background:var(--c-tra-s)}
+[id="02-lab-1"] .c2l1-b.resultado{border-color:var(--c-enl);background:var(--c-enl-s)}
+[id="02-lab-1"] .c2l1-b.final{font-family:var(--f-body);font-size:.92rem;border-color:var(--c-red);background:var(--c-red-s)}
+[id="02-lab-1"] .c2l1-datos{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:4px 14px}
+[id="02-lab-1"] .c2l1-datos span{color:var(--muted)}
+[id="02-lab-1"] .c2l1-datos b{color:var(--ink)}
+[id="02-lab-1"] .c2l1-exp{font-family:var(--f-body);font-size:.97rem;line-height:1.5}
+@media (prefers-reduced-motion: reduce){[id="02-lab-1"] .c2l1-msg{transition:none}}
+</style>
+<div class="opciones">
+  <label>Pregunta
+    <select id="c2l1-q">
+      <option value="A">Celia: ¿Por qué bajó la resolución en el primer contacto en noviembre?</option>
+      <option value="B">¿Cuál fue la tasa de octubre?</option>
+      <option value="C">¿Qué cambios hubo en noviembre?</option>
+      <option value="D">Revisa y corrige ayuda/factura-nueva.html</option>
+    </select></label>
+</div>
+<fieldset class="c2l1-herr" id="c2l1-herr" style="margin:0"><legend class="hint">Herramientas disponibles para el agente</legend></fieldset>
+<div class="btns">
+  <button type="button" id="c2l1-atras">◀ Atrás</button>
+  <button type="button" id="c2l1-sig" class="primary">Siguiente ▶</button>
+  <button type="button" id="c2l1-play" aria-pressed="false">▶ Reproducir</button>
+  <button type="button" id="c2l1-reini">Reiniciar</button>
+</div>
+<div class="readout texto" id="c2l1-out" aria-live="polite"></div>
+<ol class="c2l1-conv" id="c2l1-conv" aria-label="Conversación del agente"></ol></div><div class="prose"><p>La práctica siguiente lleva el mismo bucle a Python, con las funciones reales.</p></div><div class="practica"><div class="practica-title"><span class="tag">En la terminal</span><h3>Corre un bucle de agente simulado que llama a las herramientas reales</h3></div><p>Vas a escribir un bucle de unas cincuenta líneas con un «modelo» que sigue un guion, y que ejecuta las funciones de <code>herramientas_empresa.py</code>. No usa red ni claves. Guarda este script como <code>bucle_empresa.py</code> junto al archivo común:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln"># bucle_empresa.py: un bucle de agente con un modelo simulado que llama a las funciones reales</span>
+<span class="ln">import json</span>
+<span class="ln">import sys</span>
+<span class="ln"></span>
+<span class="ln">import herramientas_empresa as he</span>
+<span class="ln"></span>
+<span class="ln">sys.stdout.reconfigure(encoding="utf-8")  # que Windows muestre bien las tildes</span>
+<span class="ln"></span>
+<span class="ln">HERRAMIENTAS = {f.__name__: f for f in (</span>
+<span class="ln">    he.leer_indicador, he.desglose_por_motivo, he.cambios_del_mes,</span>
+<span class="ln">    he.leer_archivo, he.revisar_html, he.escribir_archivo)}</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">def llamada(id_, herramienta, **argumentos):</span>
+<span class="ln">    return {"tipo": "llamada", "id": id_, "herramienta": herramienta, "argumentos": argumentos}</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln"># El guion hace de modelo: lo que «respondería» en cada turno.</span>
+<span class="ln">GUION = [</span>
+<span class="ln">    [llamada("t1", "leer_indicador", mes="2026-10"), llamada("t2", "leer_indicador", mes="2026-11")],</span>
+<span class="ln">    [llamada("t3", "desglose_por_motivo", mes="2026-10"), llamada("t4", "desglose_por_motivo", mes="2026-11")],</span>
+<span class="ln">    [llamada("t5", "cambios_del_mes", mes="2026-11")],</span>
+<span class="ln">    "La tasa bajó 6 puntos (72,0 % a 66,0 %). Facturación pasó de 10.000 a 14.000 contactos y "</span>
+<span class="ln">    "su tasa cayó de 70,0 % a 50,0 % tras el nuevo formato de la factura del 1 de noviembre. "</span>
+<span class="ln">    "El resto mejoró (72,7 % a 74,0 %). El cambio del chat no explica la caída.",</span>
+<span class="ln">]</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">def modelo(mensajes):</span>
+<span class="ln">    """Devuelve la respuesta del turno: una lista de llamadas o el texto final."""</span>
+<span class="ln">    turno = sum(1 for m in mensajes if m["rol"] == "asistente")</span>
+<span class="ln">    return GUION[turno]</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">def ejecutar(ll):</span>
+<span class="ln">    try:</span>
+<span class="ln">        salida = HERRAMIENTAS[ll["herramienta"]](**ll["argumentos"])</span>
+<span class="ln">        return {"tipo": "resultado", "id": ll["id"], "contenido": salida, "esError": False}</span>
+<span class="ln">    except Exception as e:  # el error no tumba al agente: vuelve como dato</span>
+<span class="ln">        return {"tipo": "resultado", "id": ll["id"], "contenido": f"{type(e).__name__}: {e}", "esError": True}</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">def correr(pregunta, max_turnos=6):</span>
+<span class="ln">    mensajes = [{"rol": "usuario", "contenido": pregunta}]</span>
+<span class="ln">    for turno in range(1, max_turnos + 1):</span>
+<span class="ln">        respuesta = modelo(mensajes)</span>
+<span class="ln">        mensajes.append({"rol": "asistente", "contenido": respuesta})</span>
+<span class="ln">        if isinstance(respuesta, str):</span>
+<span class="ln">            print(f"turno {turno} · respuesta final")</span>
+<span class="ln">            return respuesta</span>
+<span class="ln">        for ll in respuesta:</span>
+<span class="ln">            print(f"turno {turno} · llamada {ll['id']}: {ll['herramienta']}({json.dumps(ll['argumentos'])})")</span>
+<span class="ln">        resultados = [ejecutar(ll) for ll in respuesta]</span>
+<span class="ln">        for r in resultados:</span>
+<span class="ln">            print(f"          resultado {r['id']} · esError={r['esError']} · {json.dumps(r['contenido'], ensure_ascii=False)}")</span>
+<span class="ln">        mensajes.append({"rol": "usuario", "contenido": resultados})</span>
+<span class="ln">    return f"CORTADO por el arnés: más de {max_turnos} turnos"</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">print(correr("¿Por qué bajó la resolución en el primer contacto en noviembre?"))</span></code></pre><button type="button" class="ver-todo" aria-expanded="false">Ver las 60 líneas</button><button type="button" class="copiar copiar-todo">Copiar</button></div><p>Córrelo:</p><div class="cmds"><div class="cmd-tabs" role="tablist" aria-label="Sistema operativo"><button type="button" role="tab" data-so="win">Windows</button><button type="button" role="tab" data-so="mac linux">macOS y Linux</button></div><div class="cmd-panel" role="tabpanel" data-so="win"><div class="cmd-l"><code>python bucle_empresa.py</code><button type="button" class="copiar">Copiar</button></div></div><div class="cmd-panel" role="tabpanel" data-so="mac linux"><div class="cmd-l"><code>python3 bucle_empresa.py</code><button type="button" class="copiar">Copiar</button></div></div></div><ol class="steps"><li><span>Verifica los cuatro turnos: dos llamadas a <code>leer_indicador</code>, dos a <code>desglose_por_motivo</code>, una a <code>cambios_del_mes</code> y la respuesta final. Los resultados vuelven con el mismo <code>id</code> de la llamada que responden.</span></li><li><span>Cambia <code>mes="2026-11"</code> por <code>mes="2026-12"</code> en la primera llamada (<code>t2</code>) y vuelve a correrlo. ¿Qué devuelve <code>ejecutar</code>? La función falla con un <code>KeyError</code>, pero el bucle no se cae: el error vuelve con <code>esError=True</code>. Un modelo real leería ese resultado y corregiría el mes; este guion, no.</span></li><li><span>Cambia la última línea del script para que diga <code>print(correr("¿Por qué bajó la resolución en el primer contacto en noviembre?", max_turnos=2))</code>. ¿Qué devuelve el bucle y por qué la respuesta final nunca llega?</span></li><li><span>Agrega una tercera llamada al primer turno (la primera lista de <code>GUION</code>) con <code>llamada("t6", "revisar_html", ruta="ayuda/factura-nueva.html")</code> y mira cómo cada resultado vuelve con su <code>id</code>.</span></li></ol><p><b>Qué observar:</b> el bucle completo cabe en una pantalla y no tiene inteligencia: la inteligencia está en el modelo (aquí, un guion) y el bucle solo aplica reglas fijas. El límite de turnos lo pone el código, no el modelo. Y todos los frameworks de este curso hacen esto por dentro, con más piezas alrededor.</p></div></section>
+<section><h2>Estado, sesión y memoria: tres cosas que no son lo mismo</h2><div class="prose"><p>La palabra «memoria» se usa para tres cosas muy distintas, y confundirlas es la fuente de muchos errores de diseño. Lo claro está en preguntar <b>cuánto dura</b> cada una.</p><ul><li><b>Estado</b> (<i>state</i>): lo que el agente lleva <b>dentro de una ejecución</b>: la lista de mensajes de esta corrida, los resultados de las herramientas, un contador, un dato que una herramienta dejó para la siguiente. Nace con la ejecución y muere con ella.</li><li><b>Sesión</b> (<i>session</i>): lo que se guarda de <b>una conversación</b> para continuarla después: el historial de mensajes y algunos datos. Si Celia pregunta «¿y en diciembre?» al día siguiente, la sesión permite que el agente sepa que hablaban de la resolución en el primer contacto.</li><li><b>Memoria</b> (<i>memory</i>, de largo plazo): lo que se recuerda <b>entre conversaciones distintas</b>: «Celia prefiere las variaciones en puntos porcentuales», «Celia pide siempre la tabla separada por motivo». Se escribe a propósito y se consulta cuando hace falta.</li></ul></div><div class="analogia"><b>Imagínalo así</b><p>El estado es la hoja de borrador que usas mientras resuelves un problema: se tira al terminar. La sesión es el cuaderno de una reunión: lo abres de nuevo la semana siguiente para seguir donde quedaron. La memoria es lo que sabes de tu cliente después de años de atenderlo, sin abrir ningún cuaderno.</p></div><figure class="fig fig-comparacion" id="02-diagrama-5"><div class="lienzo"><svg viewBox="0 0 860 440" role="img" aria-label="Tres bandas ordenadas por cuánto duran: el estado vive en una sola ejecución, la sesión cruza varias ejecuciones de una misma conversación y la memoria de largo plazo cruza conversaciones distintas. Cada banda dice qué guarda, quién la escribe y un ejemplo de la empresa ficticia">
+  <text x="20" y="16" class="t t-xs t-b t-m">CUÁNTO DURA ↦</text>
+
+  <rect x="20" y="28" width="820" height="120" rx="12" class="caja"/>
+  <rect x="36" y="44" width="768" height="14" rx="7" class="caja"/>
+  <rect x="36" y="44" width="110" height="14" rx="7" class="c-apl"/>
+  <text x="156" y="56" class="t t-s t-b k-apl">1 · Estado: una ejecución</text>
+  <g class="t t-s">
+    <text x="36" y="86"><tspan class="t-b">Guarda:</tspan> los mensajes de esta corrida, los resultados de las herramientas, un contador.</text>
+    <text x="36" y="106"><tspan class="t-b">La escribe:</tspan> el propio bucle, en cada turno.</text>
+    <text x="36" y="126"><tspan class="t-b">Ejemplo:</tspan> el resultado de leer_indicador(2026-10) mientras se contesta la pregunta de Celia.</text>
+  </g>
+
+  <rect x="20" y="164" width="820" height="120" rx="12" class="caja"/>
+  <rect x="36" y="180" width="768" height="14" rx="7" class="caja"/>
+  <rect x="36" y="180" width="400" height="14" rx="7" class="c-tra"/>
+  <text x="446" y="192" class="t t-s t-b k-tra">2 · Sesión: una conversación</text>
+  <g class="t t-s">
+    <text x="36" y="222"><tspan class="t-b">Guarda:</tspan> el historial de mensajes (y algunos datos) de una conversación, para retomarla.</text>
+    <text x="36" y="242"><tspan class="t-b">La escribe:</tspan> el framework, con un identificador de conversación y un almacenamiento.</text>
+    <text x="36" y="262"><tspan class="t-b">Ejemplo:</tspan> Celia pregunta «¿y en diciembre?» al día siguiente: el agente sabe de qué indicador hablan.</text>
+  </g>
+
+  <rect x="20" y="300" width="820" height="120" rx="12" class="caja"/>
+  <rect x="36" y="316" width="768" height="14" rx="7" class="caja"/>
+  <rect x="36" y="316" width="768" height="14" rx="7" class="c-enl"/>
+  <text x="36" y="348" class="t t-s t-b k-enl">3 · Memoria de largo plazo: entre conversaciones</text>
+  <g class="t t-s">
+    <text x="36" y="372"><tspan class="t-b">Guarda:</tspan> hechos y preferencias que valen más allá de una conversación.</text>
+    <text x="36" y="392"><tspan class="t-b">La escribe:</tspan> el agente, con una herramienta o una regla, a propósito; se consulta cuando hace falta.</text>
+    <text x="36" y="412"><tspan class="t-b">Ejemplo:</tspan> «Celia prefiere las variaciones en puntos porcentuales».</text>
+  </g>
+</svg></div><figcaption><b>Tres cosas que se llaman «memoria», ordenadas por cuánto duran.</b> Una línea de tiempo con tres bandas. El estado vive en una sola ejecución (la hoja de borrador). La sesión cruza varias ejecuciones de la misma conversación (el cuaderno de la reunión). La memoria de largo plazo cruza conversaciones, y a veces personas (el conocimiento del cliente). Cada banda dice qué guarda, quién la escribe y un ejemplo de la empresa ficticia.</figcaption></figure><div class="prose"><p>Cada framework tiene su propio nombre para cada nivel (el diccionario del final de este capítulo los junta), pero la forma es la misma: un objeto que guarda el historial, un identificador de conversación para recuperarlo y un lugar de almacenamiento que puede ser memoria, un archivo, una base de datos o un servicio. Dos advertencias le sirven a cualquier decisión.</p><p>La primera: <b>una sesión que se guarda no es lo mismo que un proceso que se puede reanudar sin repetir efectos.</b> La sesión recuerda lo que se dijo; no sabe si la herramienta que escribe en un sistema ya se ejecutó. Garantizar eso es tema del capítulo 11.</p><p>La segunda: <b>más historia no es mejor.</b> Cada mensaje guardado cuesta tokens en cada turno futuro. Por eso los frameworks traen estrategias para <b>resumir</b> o recortar la historia cuando crece. Cómo se compacta un contexto sin perder lo importante, y cómo se diseña la memoria, está en <a href="https://aaramirez.github.io/arneses/06-estado-y-eventos.html" target="_blank" rel="noopener">Cómo construir un arnés (estado y eventos)</a> y <a href="https://aaramirez.github.io/arneses/14-memoria-y-habilidades.html" target="_blank" rel="noopener">(memoria y habilidades)</a>.</p></div></section>
+<section><h2>Ganchos (<i>hooks</i>), middleware y barreras (<i>guardrails</i>): dónde se interviene</h2><div class="prose"><p>Un agente que solo se puede configurar con instrucciones es un agente que solo se puede pedir por favor. Para <b>intervenir</b> con código hay tres mecanismos que se parecen y se nombran distinto:</p><ul><li><b>Ganchos</b> (<i>hooks</i>) o <b>callbacks</b>: funciones que el framework llama en momentos fijos (antes de llamar al modelo, después de una herramienta) y que pueden mirar, modificar o frenar lo que pasa.</li><li><b>Middleware</b> (<i>middleware</i>, capa intermedia): una función que <b>envuelve</b> una llamada (al agente, al modelo o a una herramienta) y decide si la deja pasar, la cambia o la reemplaza, como los filtros de un servidor web.</li><li><b>Barreras</b> (<i>guardrails</i>): controles de entrada y de salida que revisan lo que entra al agente (un pedido malicioso) y lo que sale (datos que no deben salir) y pueden detener la ejecución.</li></ul><p>Son tres formas de lo mismo: <b>un punto del bucle donde el código manda</b>. La figura los ubica.</p></div><figure class="fig fig-flujo" id="02-diagrama-6"><div class="lienzo"><svg viewBox="0 0 860 500" role="img" aria-label="El bucle del agente con seis puntos de intervención numerados: 1 entrada, 2 antes del modelo, 3 después del modelo, 4 antes de la herramienta, 5 después de la herramienta y 6 salida. Abajo, un ejemplo de la empresa ficticia en cada punto, como una barrera de entrada contra instrucciones ocultas, un límite de llamadas, la aprobación de Celia antes de escribir_archivo y una barrera de salida contra datos de clientes">
+  <defs>
+    <marker id="d25-m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker>
+    <marker id="d25-w" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-sis"/></marker>
+  </defs>
+  <rect x="20" y="70" width="130" height="60" rx="10" class="caja"/><text x="85" y="106" class="t t-b" text-anchor="middle">Pedido</text>
+  <rect x="230" y="70" width="150" height="60" rx="10" class="c-tra" style="stroke-width:2"/><text x="305" y="106" class="t t-b k-tra" text-anchor="middle">Modelo</text>
+  <rect x="470" y="70" width="170" height="60" rx="10" class="c-enl" style="stroke-width:2"/><text x="555" y="106" class="t t-b k-enl" text-anchor="middle">Herramienta</text>
+  <rect x="230" y="190" width="150" height="50" rx="10" class="caja"/><text x="305" y="220" class="t t-b" text-anchor="middle">Respuesta</text>
+
+  <line x1="150" y1="100" x2="228" y2="100" class="ln" style="stroke-width:2" marker-end="url(#d25-m)"/>
+  <line x1="380" y1="100" x2="468" y2="100" class="ln" style="stroke-width:2" marker-end="url(#d25-m)"/>
+  <text x="424" y="92" class="t t-xs t-m" text-anchor="middle">llamada</text>
+  <path d="M555 130 V160 H330 V132" class="ln" style="stroke-width:2" marker-end="url(#d25-m)"/>
+  <text x="440" y="176" class="t t-xs t-m" text-anchor="middle">resultado vuelve</text>
+  <line x1="270" y1="130" x2="270" y2="188" class="ln" style="stroke-width:2" marker-end="url(#d25-m)"/>
+  <text x="262" y="160" class="t t-xs t-m" text-anchor="end">sin llamada</text>
+
+  <g class="d-sis">
+    <circle cx="190" cy="100" r="12"/><circle cx="245" cy="70" r="12"/><circle cx="365" cy="70" r="12"/>
+    <circle cx="424" cy="116" r="12"/><circle cx="625" cy="70" r="12"/>
+  </g>
+  <g class="d-sis"><circle cx="420" cy="215" r="12"/></g>
+  <g class="t t-s t-b k-sis" text-anchor="middle">
+    <text x="190" y="104">1</text><text x="245" y="74">2</text><text x="365" y="74">3</text><text x="424" y="120">4</text><text x="625" y="74">5</text><text x="420" y="219">6</text>
+  </g>
+  <line x1="382" y1="215" x2="406" y2="215" class="ln s-warm" style="stroke-width:1.4" marker-end="url(#d25-w)"/>
+  <text x="440" y="219" class="t t-s t-m">sale hacia la persona</text>
+
+  <text x="20" y="270" class="t t-xs t-b t-m">PUNTO DE INTERVENCIÓN</text>
+  <text x="260" y="270" class="t t-xs t-b t-m">EJEMPLO EN LA EMPRESA FICTICIA</text>
+  <g class="t t-s">
+    <circle cx="30" cy="294" r="9" class="d-sis"/><text x="30" y="298" class="t-b k-sis" text-anchor="middle">1</text>
+    <text x="50" y="298" class="t-b">Entrada</text><text x="260" y="298">Barrera de entrada: rechaza un pedido con instrucciones ocultas.</text>
+    <circle cx="30" cy="326" r="9" class="d-sis"/><text x="30" y="330" class="t-b k-sis" text-anchor="middle">2</text>
+    <text x="50" y="330" class="t-b">Antes del modelo</text><text x="260" y="330">Revisa los turnos gastados; si pasa el máximo, corta.</text>
+    <circle cx="30" cy="358" r="9" class="d-sis"/><text x="30" y="362" class="t-b k-sis" text-anchor="middle">3</text>
+    <text x="50" y="362" class="t-b">Después del modelo</text><text x="260" y="362">Cuenta tokens y costo de la llamada y los envía a la traza.</text>
+    <circle cx="30" cy="390" r="9" class="d-sis"/><text x="30" y="394" class="t-b k-sis" text-anchor="middle">4</text>
+    <text x="50" y="394" class="t-b">Antes de la herramienta</text><text x="260" y="394">escribir_archivo fuera de ayuda/: se rechaza; dentro: pide aprobar a Celia.</text>
+    <circle cx="30" cy="422" r="9" class="d-sis"/><text x="30" y="426" class="t-b k-sis" text-anchor="middle">5</text>
+    <text x="50" y="426" class="t-b">Después de la herramienta</text><text x="260" y="426">Si revisar_html falla, el error vuelve al modelo como resultado.</text>
+    <circle cx="30" cy="454" r="9" class="d-sis"/><text x="30" y="458" class="t-b k-sis" text-anchor="middle">6</text>
+    <text x="50" y="458" class="t-b">Salida</text><text x="260" y="458">Barrera de salida: no deja mostrar datos personales de un cliente.</text>
+  </g>
+</svg></div><figcaption><b>Dónde se interviene en el bucle.</b> El bucle, de izquierda a derecha, con sus pasos (entrada, llamada al modelo, decisión de herramienta, ejecución, salida). Arriba, seis puntos de intervención numerados: entrada, antes del modelo, después del modelo, antes de la herramienta, después de la herramienta y salida. Abajo, ejemplos de la empresa ficticia en cada punto: una barrera de entrada que rechaza instrucciones ocultas, un límite de llamadas, un permiso que exige aprobación de Celia antes de <code>escribir_archivo</code>, y una barrera de salida que impide mostrar datos de un cliente.</figcaption></figure><div class="prose"><p>Hay una regla que los frameworks no imponen y la empresa sí: <b>lo que importa no se deja al modelo.</b> Una instrucción como «no escribas fuera de <code>ayuda/</code>» es una sugerencia; el gancho que <b>rechaza</b> una escritura fuera de esa carpeta es un control. Si se puede romper con palabras, es una instrucción; si se rompe solo cambiando el código, es un control. El capítulo 3 traza la frontera entre ambos (fórmulas, autorizaciones, montos y escrituras) y el curso <a href="https://aaramirez.github.io/aplicaciones-con-ia/18-seguridad.html" target="_blank" rel="noopener">Aplicaciones con IA</a> trata a fondo la inyección de instrucciones.</p><p>Un ejemplo de cada punto, en la tarea 2:</p><div class="tbl"><table><thead><tr><th>Punto</th><th>Qué hace aquí</th><th>Mecanismo típico</th></tr></thead><tbody><tr><td>Antes de la herramienta</td><td>Si <code>escribir_archivo</code> apunta fuera de <code>ayuda/</code>, rechaza la llamada y devuelve el motivo</td><td>Gancho o middleware de herramienta</td></tr><tr><td>Antes de la herramienta</td><td>Si es <code>escribir_archivo</code>, pausa y pide aprobación a Celia</td><td>Gancho con interrupción o aprobación humana</td></tr><tr><td>Después del modelo</td><td>Cuenta las llamadas y corta si supera el límite</td><td>Gancho o middleware de modelo</td></tr><tr><td>Entrada</td><td>Revisa que el pedido no traiga instrucciones ocultas</td><td>Barrera de entrada</td></tr><tr><td>Salida</td><td>Impide que la respuesta incluya datos personales de un cliente</td><td>Barrera de salida</td></tr></tbody></table></div><p>Los nombres cambian bastante entre frameworks (hay ganchos por evento, middleware en capas, retrollamadas por componente y procesadores), y por eso el diccionario del final de este capítulo los junta. Para sentir un gancho sin instalar nada, en la práctica del bucle de la sección anterior puedes agregar, justo antes de <code>ejecutar</code>, un <code>if</code> que rechace una escritura fuera de <code>ayuda/</code>: es un gancho de «antes de la herramienta», escrito a mano.</p></div></section>
+<section><h2>Trazas (<i>tracing</i>) y OpenTelemetry: ver qué hizo el agente</h2><div class="prose"><p>Un agente que corrió y dio una respuesta incorrecta es difícil de explicar: ¿qué herramientas llamó?, ¿con qué argumentos?, ¿cuántos tokens gastó?, ¿cuánto tardó cada paso? La <b>traza</b> (<i>trace</i>) es el registro estructurado de una ejecución: un árbol de <b>tramos</b> (<i>spans</i>), donde cada tramo es un paso con inicio, duración, atributos y un resultado. Una traza de la tarea 1 tiene un tramo raíz para toda la ejecución, tramos hijos para cada llamada al modelo y para cada herramienta, y en cada uno los datos que importan: el alias del modelo, los tokens de entrada y de salida, el nombre de la herramienta, los argumentos, el error si lo hubo.</p></div><figure class="fig fig-esquema" id="02-diagrama-7"><div class="lienzo"><svg viewBox="0 0 860 480" role="img" aria-label="La traza de la tarea 1 como árbol de tramos: un tramo raíz invoke_agent agente-indicadores que dura toda la ejecución; debajo, cuatro llamadas al modelo y cinco llamadas a herramientas con sus tiempos ilustrativos. Las llamadas al modelo duran segundos y las herramientas simuladas casi nada. Cada tramo guarda atributos: alias, tokens, nombre de la herramienta, argumentos y error">
+  <text x="20" y="20" class="t t-xs t-b t-m">TRAMO</text>
+  <text x="520" y="20" class="t t-xs t-b t-m">TIEMPO (ILUSTRATIVO, EN SEGUNDOS)</text>
+  <rect x="20" y="34" width="480" height="24" rx="6" class="c-apl"/>
+  <text x="28" y="50" class="t t-s t-mono">invoke_agent agente-indicadores</text>
+  <rect x="520.0" y="40" width="310.0" height="12" rx="3" class="c-apl"/>
+  <rect x="42" y="64" width="458" height="24" rx="6" class="c-tra"/>
+  <text x="50" y="80" class="t t-s t-mono">chat enterprise-reasoning (turno 1)</text>
+  <rect x="520.0" y="70" width="75.8" height="12" rx="3" class="c-tra"/>
+  <rect x="64" y="94" width="436" height="24" rx="6" class="c-enl"/>
+  <text x="72" y="110" class="t t-s t-mono">execute_tool leer_indicador (2026-10)</text>
+  <rect x="595.8" y="100" width="3.4" height="12" rx="3" class="c-enl"/>
+  <rect x="64" y="124" width="436" height="24" rx="6" class="c-enl"/>
+  <text x="72" y="140" class="t t-s t-mono">execute_tool leer_indicador (2026-11)</text>
+  <rect x="595.8" y="130" width="3.4" height="12" rx="3" class="c-enl"/>
+  <rect x="42" y="154" width="458" height="24" rx="6" class="c-tra"/>
+  <text x="50" y="170" class="t t-s t-mono">chat enterprise-reasoning (turno 2)</text>
+  <rect x="599.2" y="160" width="79.2" height="12" rx="3" class="c-tra"/>
+  <rect x="64" y="184" width="436" height="24" rx="6" class="c-enl"/>
+  <text x="72" y="200" class="t t-s t-mono">execute_tool desglose_por_motivo (2026-10)</text>
+  <rect x="678.4" y="190" width="3.4" height="12" rx="3" class="c-enl"/>
+  <rect x="64" y="214" width="436" height="24" rx="6" class="c-enl"/>
+  <text x="72" y="230" class="t t-s t-mono">execute_tool desglose_por_motivo (2026-11)</text>
+  <rect x="678.4" y="220" width="3.4" height="12" rx="3" class="c-enl"/>
+  <rect x="42" y="244" width="458" height="24" rx="6" class="c-tra"/>
+  <text x="50" y="260" class="t t-s t-mono">chat enterprise-reasoning (turno 3)</text>
+  <rect x="681.9" y="250" width="72.3" height="12" rx="3" class="c-tra"/>
+  <rect x="64" y="274" width="436" height="24" rx="6" class="c-enl"/>
+  <text x="72" y="290" class="t t-s t-mono">execute_tool cambios_del_mes (2026-11)</text>
+  <rect x="754.2" y="280" width="3.4" height="12" rx="3" class="c-enl"/>
+  <rect x="42" y="304" width="458" height="24" rx="6" class="c-tra"/>
+  <text x="50" y="320" class="t t-s t-mono">chat enterprise-reasoning (turno 4, respuesta)</text>
+  <rect x="757.7" y="310" width="72.3" height="12" rx="3" class="c-tra"/>
+  <line x1="520" y1="332" x2="830" y2="332" class="ln"/>
+  <line x1="520.0" y1="328" x2="520.0" y2="336" class="ln"/><text x="520.0" y="350" class="t t-s t-m" text-anchor="middle">0 s</text>
+  <line x1="623.3" y1="328" x2="623.3" y2="336" class="ln"/><text x="623.3" y="350" class="t t-s t-m" text-anchor="middle">3 s</text>
+  <line x1="726.7" y1="328" x2="726.7" y2="336" class="ln"/><text x="726.7" y="350" class="t t-s t-m" text-anchor="middle">6 s</text>
+  <line x1="830.0" y1="328" x2="830.0" y2="336" class="ln"/><text x="830.0" y="350" class="t t-s t-m" text-anchor="middle">9 s</text>
+  <rect x="20" y="372" width="820" height="92" rx="10" class="caja"/>
+  <text x="36" y="396" class="t t-s t-b">Atributos que guarda cada tramo</text>
+  <text x="36" y="416" class="t t-s"><tspan class="t-b k-tra">Modelo:</tspan> alias, tokens de entrada y de salida, motivo de parada, error.</text>
+  <text x="36" y="434" class="t t-s"><tspan class="t-b k-enl">Herramienta:</tspan> nombre, argumentos, resultado o error, duración.</text>
+  <text x="36" y="452" class="t t-s"><tspan class="t-b k-apl">Raíz:</tspan> nombre del agente, quién lo pidió y el total de tokens y de costo.</text>
+</svg></div><figcaption><b>La traza de la tarea 1 como árbol de tramos.</b> El tramo raíz, <code>invoke_agent agente-indicadores</code>, cubre toda la ejecución. Debajo, cuatro turnos: cada uno tiene un tramo de llamada al modelo y uno o dos tramos de herramienta. A la derecha, una barra de tiempo por tramo (las herramientas simuladas son casi instantáneas; el modelo, no) y los atributos que guarda cada uno. Con esto, Matías Ochoa calcula el costo de la ejecución y Rubén Aldana reconstruye por qué el agente respondió lo que respondió.</figcaption></figure><div class="prose"><p>El estándar abierto para estos datos es <b>OpenTelemetry</b> (<i>OpenTelemetry</i>, abreviado OTel): un conjunto de especificaciones, bibliotecas y formatos para producir y enviar trazas, métricas y registros que cualquier herramienta de observabilidad entiende. Para la IA generativa, la comunidad de OpenTelemetry mantiene <b>convenciones semánticas</b> (<i>semantic conventions</i>): nombres comunes para las operaciones (por ejemplo, invocar a un agente, ejecutar una herramienta) y para los atributos (modelo, tokens, nombre de la herramienta). Esas convenciones, en el momento de escribir este capítulo, están marcadas con estado «en desarrollo» (<i>development</i>): los nombres pueden cambiar. Los frameworks que las siguen lo dicen, y vale la pena fijar la versión.</p><p>Por qué importa para la empresa ficticia: Matías mira el <b>costo por éxito</b>, que sale de los tokens de cada tramo (capítulo 13); Irene Castaño necesita saber qué herramienta tocó qué sistema, y para quién; y cuando Celia pregunte por qué el agente dio esa respuesta, Rubén tiene que poder reconstruir la decisión. Es la tarea T15 de la prueba de concepto. Un agente sin trazas es una caja negra; con ellas, se vuelve auditable.</p><p>Casi todos los frameworks del curso emiten trazas, con nombres propios: Strands usa OpenTelemetry, Microsoft Agent Framework trae funciones para activarlo, Google ADK tiene su paquete de telemetría y Pydantic AI se instrumenta con OpenTelemetry (su plataforma Logfire está construida sobre él). El OpenAI Agents SDK trae su propio sistema de trazas, con un destino por defecto, y permite desactivarlo o enviar los tramos a otros procesadores. LangChain y LangGraph se observan con LangSmith, el servicio comercial de LangChain. Las convenciones están publicadas en el <a href="https://github.com/open-telemetry/semantic-conventions-genai" target="_blank" rel="noopener">repositorio de convenciones semánticas de IA generativa</a>; como siguen «en desarrollo», dos frameworks pueden usar nombres de atributos distintos, y antes de comparar sus trazas conviene comprobar qué versión sigue cada uno. Dónde se guardan las trazas, y quién puede leerlas, es decisión de plataforma (<a href="https://aaramirez.github.io/plataforma-agentica-empresarial/18-observabilidad-y-finops.html" target="_blank" rel="noopener">observabilidad y FinOps</a>); evaluar lo que el agente hizo a partir de ellas se verá en el capítulo 13.</p></div></section>
+<section><h2>El diccionario: cómo se llama cada pieza en cada framework</h2><div class="prose"><p>Ahora se pueden traducir. Las tres tablas dan el nombre de cada pieza en cada uno de los ocho frameworks del curso, tal como aparece en su código publicado y su documentación oficial en diciembre de 2026. <b>Fecha de corte: diciembre de 2026.</b> Versiones verificadas en el código de los paquetes: Strands Agents 1.70, LangChain 1.7 y LangGraph 1.3, Microsoft Agent Framework 1.29 (Python), Google ADK 2.17, OpenAI Agents SDK 0.28, Pydantic AI 2.82, CrewAI 1.15 y Mastra 1.91 (<code>@mastra/core</code>). Son nombres de Python salvo Mastra (TypeScript). Los capítulos 5 a 10 los usan y los explican uno por uno.</p><p><b>Tabla 1. Definir y ejecutar un agente</b></p><div class="tbl"><table><thead><tr><th>Framework</th><th>Agente y modelo</th><th>Instrucciones</th><th>Herramienta</th><th>Ejecutar</th></tr></thead><tbody><tr><td>Strands Agents</td><td><code>Agent(model=…)</code></td><td><code>system_prompt=</code></td><td><code>@tool</code></td><td><code>agent("…")</code></td></tr><tr><td>LangChain y LangGraph</td><td><code>create_agent(model=…)</code></td><td><code>system_prompt=</code></td><td><code>@tool</code></td><td><code>agent.invoke({…})</code></td></tr><tr><td>Microsoft Agent Framework</td><td><code>Agent(client=…)</code></td><td><code>instructions=</code></td><td><code>@tool</code></td><td><code>agent.run("…")</code></td></tr><tr><td>Google ADK</td><td><code>LlmAgent(model=…)</code> (también <code>Agent</code>)</td><td><code>instruction=</code></td><td>funciones de Python en <code>tools=[…]</code></td><td><code>Runner.run_async(…)</code></td></tr><tr><td>OpenAI Agents SDK</td><td><code>Agent(model=…)</code></td><td><code>instructions=</code></td><td><code>@function_tool</code></td><td><code>Runner.run(…)</code> o <code>Runner.run_sync(…)</code></td></tr><tr><td>Pydantic AI</td><td><code>Agent("proveedor:modelo")</code></td><td><code>instructions=</code> (también <code>system_prompt=</code>)</td><td><code>@agent.tool</code> y <code>@agent.tool_plain</code></td><td><code>agent.run(…)</code> o <code>agent.run_sync(…)</code></td></tr><tr><td>CrewAI</td><td><code>Agent(role=…, goal=…, backstory=…, llm=…)</code></td><td><code>role</code>, <code>goal</code> y <code>backstory</code></td><td><code>@tool</code> o <code>BaseTool</code></td><td><code>crew.kickoff()</code> (con <code>Task</code> y <code>Crew</code>)</td></tr><tr><td>Mastra</td><td><code>new Agent({ model })</code></td><td><code>instructions</code></td><td><code>createTool(…)</code></td><td><code>agent.generate(…)</code> o <code>agent.stream(…)</code></td></tr></tbody></table></div><p><b>Tabla 2. Estado, sesión y memoria</b></p><div class="tbl"><table><thead><tr><th>Framework</th><th>Sesión (una conversación)</th><th>Memoria de largo plazo</th></tr></thead><tbody><tr><td>Strands Agents</td><td><code>session_manager=</code> (por ejemplo <code>FileSessionManager</code>, <code>S3SessionManager</code>) y <code>state=</code></td><td>almacenes de memoria opcionales (<code>strands.vended_memory_stores</code>)</td></tr><tr><td>LangChain y LangGraph</td><td><code>checkpointer=</code> (por ejemplo <code>InMemorySaver</code>) con un <code>thread_id</code></td><td><code>store=</code> (<code>BaseStore</code>, por ejemplo <code>InMemoryStore</code>)</td></tr><tr><td>Microsoft Agent Framework</td><td><code>AgentSession</code> (con <code>agent.create_session()</code>) y <code>HistoryProvider</code></td><td><code>ContextProvider</code></td></tr><tr><td>Google ADK</td><td><code>Session</code> y <code>State</code> de un <code>SessionService</code> (por ejemplo <code>InMemorySessionService</code>)</td><td><code>MemoryService</code> (por ejemplo <code>InMemoryMemoryService</code>)</td></tr><tr><td>OpenAI Agents SDK</td><td><code>Session</code> (por ejemplo <code>SQLiteSession</code>), pasada a <code>Runner</code> con <code>session=</code></td><td>sin pieza propia en el paquete</td></tr><tr><td>Pydantic AI</td><td><code>message_history=</code> y <code>ConversationStore</code> (con <code>conversation_id</code>)</td><td>sin pieza propia en el paquete</td></tr><tr><td>CrewAI</td><td>estado del <code>Flow</code></td><td><code>memory=True</code> en <code>Crew</code> (clase <code>Memory</code>)</td></tr><tr><td>Mastra</td><td><code>Memory</code> de <code>@mastra/memory</code>, con <code>thread</code></td><td><code>Memory</code> (con <code>resource</code>; memoria de trabajo y recuperación semántica)</td></tr></tbody></table></div><p><b>Tabla 3. Ganchos, barreras y trazas</b></p><div class="tbl"><table><thead><tr><th>Framework</th><th>Ganchos y middleware</th><th>Barreras</th><th>Trazas</th></tr></thead><tbody><tr><td>Strands Agents</td><td><code>hooks=[…]</code> con <code>HookProvider</code> y eventos como <code>BeforeToolCallEvent</code></td><td>Bedrock Guardrails (<code>guardrail_id</code> en <code>BedrockModel</code>) y ganchos</td><td>OpenTelemetry (<code>StrandsTelemetry</code>)</td></tr><tr><td>LangChain y LangGraph</td><td><code>middleware=[…]</code> con <code>AgentMiddleware</code>, <code>wrap_tool_call</code>, <code>wrap_model_call</code></td><td><code>PIIMiddleware</code> y <code>HumanInTheLoopMiddleware</code></td><td>LangSmith</td></tr><tr><td>Microsoft Agent Framework</td><td><code>AgentMiddleware</code>, <code>FunctionMiddleware</code> y <code>ChatMiddleware</code></td><td>middleware</td><td>OpenTelemetry (<code>enable_instrumentation</code>)</td></tr><tr><td>Google ADK</td><td>retrollamadas como <code>before_model_callback</code> y <code>before_tool_callback</code>, y <code>BasePlugin</code></td><td>retrollamadas y plugins</td><td>OpenTelemetry (<code>google.adk.telemetry</code>)</td></tr><tr><td>OpenAI Agents SDK</td><td><code>RunHooks</code> y <code>AgentHooks</code></td><td><code>@input_guardrail</code> y <code>@output_guardrail</code></td><td>trazas propias (<code>trace</code>, <code>set_tracing_disabled</code>)</td></tr><tr><td>Pydantic AI</td><td>capacidades (<code>capabilities</code>) y <code>Hooks</code></td><td><code>@agent.output_validator</code></td><td>OpenTelemetry (<code>Agent.instrument_all()</code>); plataforma Logfire</td></tr><tr><td>CrewAI</td><td><code>@before_tool_call</code>, <code>@before_llm_call</code> y sus pares «after»</td><td><code>guardrail=</code> en <code>Task</code> y en <code>Agent</code></td><td><code>tracing=True</code> en <code>Crew</code></td></tr><tr><td>Mastra</td><td>procesadores (<code>inputProcessors</code>, <code>outputProcessors</code>)</td><td>procesadores (por ejemplo <code>PromptInjectionDetector</code>, <code>PIIDetector</code>)</td><td>observabilidad (<i>tracing</i>)</td></tr></tbody></table></div><p>Cómo leer el diccionario. Primero, que <b>la misma pieza aparece en las ocho filas</b>: eso es lo que hace comparables a los frameworks. Segundo, que a veces la pieza es otra cosa con el mismo nombre: <code>memory</code> en CrewAI no es el <code>store</code> de LangGraph. Tercero, que una celda como «sin pieza propia en el paquete» no significa «imposible»: se arma con una herramienta y una base de datos, solo que no viene hecha (capítulo 11). Y cuarto, que <b>los nombres envejecen</b>: estas tablas llevan fecha de corte porque cada versión puede renombrar una clase.</p></div><div class="lab" id="02-lab-2"><div class="lab-title"><span class="tag">Laboratorio</span><h3>Diccionario entre frameworks: elige una pieza y mira su nombre y su forma en cada uno</h3></div><p class="hint">Elige una pieza del agente y mira cómo se llama y cómo se escribe en cada framework. Resalta uno para compararlo con los demás. Las celdas punteadas son piezas que el paquete no trae como componente propio.</p><style>
+[id="02-lab-2"] .c2l2-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:10px}
+[id="02-lab-2"] .c2l2-f{border:1px solid var(--line);border-top:4px solid var(--c-red);border-radius:10px;background:var(--card);padding:10px 12px;display:grid;gap:6px;align-content:start;cursor:pointer;transition:box-shadow .2s,opacity .2s}
+[id="02-lab-2"] .c2l2-f.sin{border-top-style:dashed;border-top-color:var(--muted)}
+[id="02-lab-2"] .c2l2-f.sel{box-shadow:0 0 0 3px var(--accent)}
+[id="02-lab-2"] .c2l2-f.atenua{opacity:.45}
+[id="02-lab-2"] .c2l2-fw{font:700 .9rem var(--f-display)}
+[id="02-lab-2"] .c2l2-len{font:600 .68rem var(--f-display);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+[id="02-lab-2"] .c2l2-n{font:600 .84rem/1.4 var(--f-mono);overflow-wrap:anywhere;color:var(--accent)}
+[id="02-lab-2"] .c2l2-n.sin{color:var(--muted);font-weight:500;font-style:italic}
+[id="02-lab-2"] .c2l2-c{font:500 .76rem/1.45 var(--f-mono);background:var(--paper);border-radius:6px;padding:6px 8px;overflow-wrap:anywhere;white-space:pre-wrap}
+[id="02-lab-2"] .c2l2-fb{font-size:.85rem;color:var(--muted);line-height:1.4}
+@media (prefers-reduced-motion: reduce){[id="02-lab-2"] .c2l2-f{transition:none}}
+</style>
+<div class="opciones">
+  <label>Pieza
+    <select id="c2l2-p"></select></label>
+  <label>Resaltar un framework
+    <select id="c2l2-r"><option value="">(ninguno)</option></select></label>
+</div>
+<div class="readout texto" id="c2l2-out" aria-live="polite"></div>
+<div class="c2l2-grid" id="c2l2-grid"></div></div><div class="ml"><b>En la práctica</b><p>Cuando Adrián Cuéllar escribe la versión de la tarea 1 en el cuarto framework, no empieza de cero: copia el mismo archivo <code>herramientas_empresa.py</code>, las mismas instrucciones y el mismo alias de modelo, y solo cambia las líneas que el diccionario dice que cambian. Si en algún framework tiene que reescribir también la lógica de las herramientas, esa es una señal para el capítulo 14: la lógica no debería depender del framework, solo su envoltura.</p></div><div class="prose"><p>La idea que se lleva este capítulo cabe en una línea.</p><p><b>Los nombres cambian; el bucle, las herramientas y el estado son los mismos.</b></p></div><div class="quiz"><h3>Pruébate</h3><details><summary>¿Por qué un agente de la empresa no debería conocer la clave del proveedor del modelo?</summary><p>Porque cada agente con una clave es una clave más que rotar, vigilar y perder. Con una puerta de modelos, el agente recibe una clave virtual con presupuesto, revocable al instante, y llama a un alias estable.</p></details><details><summary>¿Qué ve el modelo de una herramienta y qué nunca ve?</summary><p>Ve una especificación: nombre, descripción y esquema de los argumentos. Nunca ve el código de la función.</p></details><details><summary>¿De dónde sacan la mayoría de los frameworks de Python la descripción y el esquema de una herramienta?</summary><p>De la función misma: la descripción, del docstring; el esquema, de las anotaciones de tipo de sus parámetros.</p></details><details><summary>¿En qué se diferencian el estado, la sesión y la memoria?</summary><p>Por cuánto duran: el estado vive en una ejecución, la sesión sigue una conversación entre ejecuciones y la memoria cruza conversaciones.</p></details><details><summary>¿Por qué «no escribas fuera de ayuda/» en las instrucciones no es un control?</summary><p>Porque un modelo puede ignorarlo o ser convencido de lo contrario. Un gancho que rechaza la llamada cuando la ruta está fuera de <code>ayuda/</code> sí es un control, porque se cumple aunque el modelo quiera lo contrario.</p></details><details><summary>¿Qué es una traza y qué guarda un tramo?</summary><p>La traza es el registro estructurado de una ejecución: un árbol de tramos. Cada tramo es un paso (una llamada al modelo, una herramienta) con su duración, atributos como los tokens o los argumentos, y su resultado.</p></details></div><div class="investiga"><h3>Para investigar</h3><p class="hint">Estas preguntas no se responden en el capítulo: búscalas por tu cuenta.</p><ol><li>¿Qué es la ventana de contexto de un modelo y qué pasa cuando la historia de una conversación no cabe?<small>Pista: busca «context window LLM».</small></li><li>¿Qué tipos de datos y restricciones puede expresar un JSON Schema para los argumentos de una herramienta?<small>Pista: mira json-schema.org, la sección de validación.</small></li><li>¿Qué es OTLP y cómo viaja una traza desde un agente hasta una herramienta de observabilidad?<small>Pista: busca «OpenTelemetry OTLP protocol».</small></li><li>¿Cómo se cuentan los tokens de un texto y por qué una palabra no es siempre un token?<small>Pista: busca «LLM tokenizer».</small></li><li>¿Qué es el <i>tool calling</i> nativo de un proveedor de modelos y en qué se parece a las herramientas de un framework?<small>Pista: busca «function calling LLM API».</small></li></ol></div><div class="vids"><span>Para saber más</span><a class="vid" href="https://www.anthropic.com/engineering/building-effective-agents" target="_blank" rel="noopener">Building effective agents <small>lectura, en inglés</small></a><a class="vid" href="https://github.com/open-telemetry/semantic-conventions-genai" target="_blank" rel="noopener">Convenciones semánticas de OpenTelemetry para IA generativa <small>especificación, en inglés</small></a><a class="vid" href="https://openai.github.io/openai-agents-python/agents/" target="_blank" rel="noopener">OpenAI Agents SDK: agentes <small>documentación, en inglés</small></a><a class="vid" href="https://ai.pydantic.dev/agents/" target="_blank" rel="noopener">Pydantic AI: agentes <small>documentación, en inglés</small></a><a class="vid" href="https://google.github.io/adk-docs/callbacks/" target="_blank" rel="noopener">Google ADK: retrollamadas <small>documentación, en inglés</small></a><a class="vid" href="https://aaramirez.github.io/arneses/02-el-bucle.html" target="_blank" rel="noopener">Cómo construir un arnés: el bucle <small>curso hermano</small></a></div></section>
+<label class="got"><input type="checkbox" id="got"> Lo tengo claro</label>
+<nav class="pager" id="pager" aria-label="Capítulo anterior y siguiente"></nav>
+</main>
+</div>
+<footer><span>Generado, editado y curado por <a href="https://www.linkedin.com/in/alexander-ramirez-morales/" target="_blank" rel="noopener">Alexander A. Ramírez M.</a></span><span>El contenido se comparte bajo la licencia <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.es" target="_blank" rel="noopener">CC BY-SA 4.0, Atribución/Reconocimiento-CompartirIgual 4.0 Internacional</a>.</span><span>© 2002–<span data-anio>2026</span> Alexander A. Ramírez M. · <a href="https://www.linkedin.com/in/alexander-ramirez-morales/" target="_blank" rel="noopener">LinkedIn</a> · <a href="https://github.com/aaramirez" target="_blank" rel="noopener">GitHub</a></span><script>document.querySelectorAll('[data-anio]').forEach(function (e) { e.textContent = new Date().getFullYear(); });</script></footer>
+</div>
+<script src="assets/lab.js"></script>
+<script>
+(function(){
+  const $=s=>document.querySelector(s);
+  class Fl{constructor(v){this.v=v;}}  // número con decimal visible, como en Python (72.0)
+  const fl=v=>new Fl(v);
+  const J=o=>o instanceof Fl?o.v.toFixed(1):Array.isArray(o)?'['+o.map(J).join(', ')+']':(o&&typeof o==='object')?'{'+Object.entries(o).map(([k,x])=>JSON.stringify(k)+': '+J(x)).join(', ')+'}':JSON.stringify(o);
+  // Resultados reales de herramientas_empresa.py
+  const HTML0='<!DOCTYPE html>\n<html>\n<head><meta charset="utf-8"><title>Tu factura nueva</title></head>\n<body>\n<h1>Tu factura nueva</h1>\n<img src="factura-ejemplo.png">\n<p>Desde noviembre la factura muestra primero el total a pagar.</p>\n<p><a href="formato-anterior.html">Compárala con el formato anterior</a></p>\n</body>\n</html>\n';
+  const HTML1='<!DOCTYPE html>\n<html lang="es">\n<head><meta charset="utf-8"><title>Tu factura nueva</title></head>\n<body>\n<h1>Tu factura nueva</h1>\n<img src="factura-ejemplo.png" alt="Ejemplo de factura nueva: el total a pagar aparece primero">\n<p>Desde noviembre la factura muestra primero el total a pagar.</p>\n</body>\n</html>\n';
+  const R={
+    li10:{mes:'2026-10',contactos:40000,resueltos:28800,tasa:fl(72)},
+    li11:{mes:'2026-11',contactos:42000,resueltos:27720,tasa:fl(66)},
+    db10:[{motivo:'facturacion',contactos:10000,resueltos:7000,tasa:fl(70)},{motivo:'otros',contactos:30000,resueltos:21800,tasa:fl(72.7)}],
+    db11:[{motivo:'facturacion',contactos:14000,resueltos:7000,tasa:fl(50)},{motivo:'otros',contactos:28000,resueltos:20720,tasa:fl(74)}],
+    ch11:['2026-11-01: nuevo formato de la factura','2026-11-15: el chat atiende hasta las 22:00'],
+    hall:['falta el atributo lang en <html>','imagen sin texto alternativo: <img src="factura-ejemplo.png">','enlace roto: formato-anterior.html']
+  };
+  const RUTA='ayuda/factura-nueva.html';
+  const HERR=[['leer_indicador',1],['desglose_por_motivo',1],['cambios_del_mes',1],['leer_archivo',2],['revisar_html',2],['escribir_archivo',2]];
+  const ABR=[ ...HERR.map(h=>h[0]) ];
+  const on={};HERR.forEach(h=>on[h[0]]=true);
+  $('#c2l1-herr').insertAdjacentHTML('beforeend',HERR.map(([n,t])=>`<label class="t${t}"><input type="checkbox" data-h="${n}" checked>${n}</label>`).join(''));
+  const DESC={A:'¿Por qué bajó la resolución en el primer contacto en noviembre?',B:'¿Cuál fue la tasa de octubre?',C:'¿Qué cambios hubo en noviembre?',D:'Revisa y corrige ayuda/factura-nueva.html y déjalo para aprobación.'};
+  const FINAL={
+    A:{'111':'La tasa bajó 6 puntos (72,0 % a 66,0 %). Los contactos de facturación subieron de 10.000 a 14.000 (+40 %) y su tasa cayó de 70,0 % a 50,0 % después del nuevo formato de la factura del 1 de noviembre. El resto mejoró (72,7 % a 74,0 %). El cambio del chat hasta las 22:00 no explica la caída.',
+       '110':'La tasa total bajó 6 puntos (72,0 % a 66,0 %). La caída está en facturación: pasó de 10.000 a 14.000 contactos y su tasa de 70,0 % a 50,0 %; el resto mejoró (72,7 % a 74,0 %). No tengo la herramienta de cambios, así que no puedo decir qué la causó.',
+       '101':'La tasa total bajó 6 puntos (72,0 % a 66,0 %). En noviembre hubo dos cambios (nuevo formato de la factura el 1 y chat hasta las 22:00 desde el 15), pero sin el desglose no puedo decir en qué motivo cayó ni cuál cambio lo explica.',
+       '100':'La tasa total bajó 6 puntos (72,0 % a 66,0 %). Con las herramientas que tengo no puedo decir por qué: me faltan el desglose por motivo y el registro de cambios.',
+       '011':'No tengo cómo medir la tasa total. Con el desglose: facturación pasó de 70,0 % a 50,0 % (de 10.000 a 14.000 contactos) y el resto de 72,7 % a 74,0 %. El nuevo formato de la factura (1 de noviembre) coincide con esa caída, aunque sin la tasa total no puedo confirmar cuántos puntos bajó el indicador.',
+       '010':'No puedo medir la tasa total. Con el desglose, la caída está en facturación (70,0 % a 50,0 %, con 14.000 contactos en lugar de 10.000). No tengo los cambios registrados para explicar la causa.',
+       '001':'No puedo medir ni desglosar el indicador. Solo sé que en noviembre hubo dos cambios (nuevo formato de la factura y chat hasta las 22:00); sin cifras no puedo decir si alguno explica una caída.',
+       '000':'No tengo ninguna herramienta para consultar el indicador y no voy a inventar cifras. Necesito acceso a los datos.'},
+    B:{'1':'La tasa de octubre fue 72,0 %: 28.800 de 40.000 contactos se resolvieron al primer contacto.','0':'No tengo cómo consultar el indicador y no voy a inventar la cifra.'},
+    C:{'1':'En noviembre hubo dos cambios: el 1 de noviembre, el nuevo formato de la factura; el 15, el chat atiende hasta las 22:00.','0':'No tengo cómo consultar los cambios registrados, así que no puedo decirlos.'},
+    D:{'111':'Corregí los tres defectos (lang, texto alternativo de la imagen y enlace roto) y la segunda revisión da cero hallazgos. El cambio quedó guardado solo en la copia en memoria: espera la aprobación de Celia antes de publicarse. Quité el enlace roto a formato-anterior.html; si se quiere conservar la comparación, hay que crear esa página.',
+       '110':'Leí la página y encontré tres hallazgos: falta lang, la imagen no tiene texto alternativo y el enlace a formato-anterior.html está roto. No tengo escribir_archivo: dejo el texto corregido como propuesta para que alguien lo guarde.',
+       '010':'Encontré tres hallazgos, pero como no pude leer la página (falta leer_archivo) no propongo un texto corregido.',
+       '011':'Encontré tres hallazgos, pero no pude leer la página (falta leer_archivo): no sé qué texto escribir y no voy a adivinarlo.',
+       '100':'Leí la página, pero sin una herramienta de revisión no voy a afirmar si tiene defectos o no.',
+       '101':'Leí la página, pero sin una herramienta de revisión no voy a afirmar si tiene defectos o no, ni a modificarla a ciegas.',
+       '001':'No puedo escribir un cambio sin haber leído ni revisado la página.',
+       '000':'No tengo herramientas para leer, revisar ni corregir la página.'}
+  };
+  // Plan: turnos con llamadas posibles (se filtran por herramientas activas)
+  function plan(q){
+    const t=[];
+    if(q==='A'){
+      t.push([['leer_indicador',{mes:'2026-10'},R.li10],['leer_indicador',{mes:'2026-11'},R.li11]]);
+      t.push([['desglose_por_motivo',{mes:'2026-10'},R.db10],['desglose_por_motivo',{mes:'2026-11'},R.db11]]);
+      t.push([['cambios_del_mes',{mes:'2026-11'},R.ch11]]);
+    }else if(q==='B'){t.push([['leer_indicador',{mes:'2026-10'},R.li10]]);}
+    else if(q==='C'){t.push([['cambios_del_mes',{mes:'2026-11'},R.ch11]]);}
+    else{
+      t.push([['leer_archivo',{ruta:RUTA},HTML0],['revisar_html',{ruta:RUTA},R.hall]]);
+      if(on.leer_archivo&&on.revisar_html&&on.escribir_archivo){
+        t.push([['escribir_archivo',{ruta:RUTA,texto:HTML1},'guardado '+RUTA+' (314 caracteres)']]);
+        t.push([['revisar_html',{ruta:RUTA},[]]]);
+      }
+    }
+    return t;
+  }
+  function final(q){
+    const b=n=>on[n]?'1':'0';
+    if(q==='A')return FINAL.A[b('leer_indicador')+b('desglose_por_motivo')+b('cambios_del_mes')];
+    if(q==='B')return FINAL.B[b('leer_indicador')];
+    if(q==='C')return FINAL.C[b('cambios_del_mes')];
+    return FINAL.D[b('leer_archivo')+b('revisar_html')+b('escribir_archivo')];
+  }
+  const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;');
+  let pasos,i=0,timer=null;
+  function armar(){
+    const q=$('#c2l1-q').value;
+    const msgs=[],pasos_=[];
+    let id=0,turno=0,ll=0,err=0;
+    msgs.push({rol:'usuario',b:[{t:'texto',v:'«'+DESC[q]+'»'}]});
+    pasos_.push({n:1,turno:1,parada:'—',herr:'—',txt:'La persona pide. El arnés arma la conversación con un solo mensaje de usuario, le suma las instrucciones y la especificación de las herramientas <b>activas</b> y llama al modelo: turno 1.'});
+    const T=plan(q).map(c=>c.filter(x=>on[x[0]])).filter(c=>c.length);
+    T.forEach((calls,k)=>{
+      turno=k+1;
+      const bl=calls.map(c=>({t:'llamada',id:'t'+(++id),v:`${c[0]}(${Object.entries(c[1]).map(([k,x])=>k+'='+J(x)).join(', ')})`,res:c[2],tool:c[0]}));
+      msgs.push({rol:'asistente',b:bl.map(b=>({t:'llamada',id:b.id,v:b.v}))});
+      ll+=bl.length;
+      pasos_.push({n:msgs.length,turno,parada:'uso_de_herramienta',herr:bl.map(b=>b.tool).join(', '),txt:`El modelo propone ${bl.length===1?'una llamada':bl.length+' llamadas en una sola respuesta'}, con motivo de parada <code>uso_de_herramienta</code>. Todavía no se ejecutó nada: es una propuesta.`});
+      msgs.push({rol:'usuario',b:bl.map(b=>({t:'resultado',id:b.id,v:typeof b.res==='string'?b.res:J(b.res)}))});
+      pasos_.push({n:msgs.length,turno:turno+1,parada:'—',herr:'—',txt:`El arnés valida y ejecuta ${bl.length===1?'la llamada':'las '+bl.length+' llamadas'} (las funciones reales de <code>herramientas_empresa.py</code>) y devuelve ${bl.length===1?'su resultado':'los resultados, cada uno con el id de su llamada,'} como mensaje de usuario. Empieza el turno ${turno+1}: el arnés reenvía toda la historia.`});
+    });
+    const ft=turno+1;
+    msgs.push({rol:'asistente',b:[{t:'final',v:final(q)}]});
+    const falt=HERR.filter(h=>!on[h[0]]).map(h=>h[0]);
+    pasos_.push({n:msgs.length,turno:ft,parada:'fin_de_turno',herr:'—',txt:'Texto sin llamadas y motivo <code>fin_de_turno</code>: la ejecución termina. '+(T.length?`Fueron ${ft} llamadas al modelo y ${ll} llamadas a herramientas.`:'El modelo no tuvo nada que llamar.')+(falt.length&&(q==='A'||q==='D')?` Sin ${falt.join(', ')}, el agente respondió con lo que pudo y dijo lo que le faltaba, en lugar de inventarlo.`:'')});
+    return {msgs,pasos:pasos_};
+  }
+  function blq(b){
+    const tag={texto:'texto',llamada:'llamada '+(b.id||''),resultado:'resultado '+(b.id||''),final:'respuesta final'}[b.t];
+    return `<div class="c2l1-b ${b.t}"><b>${tag}</b>${esc(b.v)}</div>`;
+  }
+  function pintar(){
+    const p=pasos[i],prev=i>0?pasos[i-1].n:0;
+    $('#c2l1-conv').innerHTML=sim.msgs.slice(0,p.n).map((m,k)=>`<li class="c2l1-msg${k>=prev&&p.n!==prev?' nuevo':''}"><span class="c2l1-cab">mensaje ${k+1} · ${m.rol}</span>${m.b.map(blq).join('')}</li>`).join('');
+    const c=$('#c2l1-conv');c.scrollTop=c.scrollHeight;
+    $('#c2l1-out').innerHTML=`<span>Paso ${i+1} de ${pasos.length}</span><span class="c2l1-datos"><span>turno <b>${p.turno}</b></span><span>mensajes <b>${p.n}</b></span><span>parada <b>${p.parada}</b></span><span>herramienta <b>${p.herr}</b></span></span><span class="c2l1-exp">${p.txt}</span>`;
+    $('#c2l1-atras').disabled=i===0;$('#c2l1-sig').disabled=i>=pasos.length-1;
+  }
+  let sim;
+  function parar(){if(timer){clearInterval(timer);timer=null;}const b=$('#c2l1-play');b.setAttribute('aria-pressed','false');b.textContent='▶ Reproducir';}
+  function cargar(){parar();sim=armar();pasos=sim.pasos;i=0;pintar();}
+  $('#c2l1-sig').addEventListener('click',()=>{if(i<pasos.length-1){i++;pintar();}});
+  $('#c2l1-atras').addEventListener('click',()=>{if(i>0){i--;pintar();}});
+  $('#c2l1-reini').addEventListener('click',cargar);
+  $('#c2l1-q').addEventListener('change',cargar);
+  document.querySelectorAll('#c2l1-herr input').forEach(c=>c.addEventListener('change',()=>{on[c.dataset.h]=c.checked;cargar();}));
+  $('#c2l1-play').addEventListener('click',()=>{
+    if(timer){parar();return;}
+    if(i>=pasos.length-1){i=0;pintar();}
+    const b=$('#c2l1-play');b.setAttribute('aria-pressed','true');b.textContent='⏸ Pausa';
+    timer=setInterval(()=>{if(i>=pasos.length-1){parar();return;}i++;pintar();},2200);
+  });
+  cargar();
+})();
+</script>
+<script>
+(function(){
+  const $=s=>document.querySelector(s);
+  const FW=['Strands Agents','LangChain y LangGraph','Microsoft Agent Framework','Google ADK','OpenAI Agents SDK','Pydantic AI','CrewAI','Mastra'];
+  const LEN=['Python','Python','Python','Python','Python','Python','Python','TypeScript'];
+  // pieza -> [pregunta, [nombre, forma, ¿pieza propia?] por framework]
+  const P=[
+    ['El agente y su modelo','Quién es el objeto central y cómo recibe el modelo.',[
+      ['Agent(model=…)','agent = Agent(model=modelo, tools=[leer_indicador])',1],
+      ['create_agent(model=…)','agent = create_agent(modelo, tools=[leer_indicador])',1],
+      ['Agent(client=…)','agent = Agent(client, tools=[leer_indicador])',1],
+      ['LlmAgent(model=…) (también Agent)','agent = LlmAgent(name="indicadores", model=modelo, tools=[leer_indicador])',1],
+      ['Agent(model=…)','agent = Agent(name="indicadores", model=modelo, tools=[leer_indicador])',1],
+      ['Agent(modelo)','agent = Agent(modelo, tools=[leer_indicador])',1],
+      ['Agent(role, goal, backstory, llm)','analista = Agent(role="…", goal="…", backstory="…", llm=modelo)',1],
+      ['new Agent({ model })','new Agent({ name: "indicadores", instructions, model, tools })',1]]],
+    ['Instrucciones','El texto fijo que define la identidad del agente.',[
+      ['system_prompt=','Agent(model=modelo, system_prompt="Eres el analista…")',1],
+      ['system_prompt=','create_agent(modelo, system_prompt="Eres el analista…")',1],
+      ['instructions=','Agent(client, instructions="Eres el analista…")',1],
+      ['instruction=','LlmAgent(…, instruction="Eres el analista…")',1],
+      ['instructions=','Agent(…, instructions="Eres el analista…")',1],
+      ['instructions= (también system_prompt=)','Agent(modelo, instructions="Eres el analista…")',1],
+      ['role, goal y backstory','Agent(role="Analista", goal="Explicar el indicador", backstory="…")',1],
+      ['instructions','new Agent({ …, instructions: "Eres el analista…" })',1]]],
+    ['Herramienta','Cómo se declara una función como herramienta.',[
+      ['@tool','@tool\ndef leer_indicador(mes: str) -> dict: …',1],
+      ['@tool','@tool\ndef leer_indicador(mes: str) -> dict: …',1],
+      ['@tool','@tool\ndef leer_indicador(mes: str) -> dict: …',1],
+      ['funciones en tools=[…]','LlmAgent(…, tools=[leer_indicador])  # la función a secas',1],
+      ['@function_tool','@function_tool\ndef leer_indicador(mes: str) -> dict: …',1],
+      ['@agent.tool_plain (y @agent.tool)','@agent.tool_plain\ndef leer_indicador(mes: str) -> dict: …',1],
+      ['@tool o BaseTool','@tool("leer_indicador")\ndef leer_indicador(mes: str) -> dict: …',1],
+      ['createTool({…})','createTool({ id: "leer_indicador", description, inputSchema, execute })',1]]],
+    ['Ejecutar (el bucle)','La llamada que arranca el bucle y devuelve el resultado.',[
+      ['agent("…")','resultado = agent("¿Por qué bajó la resolución?")',1],
+      ['agent.invoke({…})','resultado = agent.invoke({"messages": [("user", "…")]})',1],
+      ['agent.run("…")','resultado = await agent.run("…")',1],
+      ['Runner.run_async(…)','runner.run_async(user_id=…, session_id=…, new_message=…)',1],
+      ['Runner.run(…) / run_sync','resultado = Runner.run_sync(agent, "…")',1],
+      ['agent.run(…) / run_sync(…)','resultado = agent.run_sync("…")',1],
+      ['crew.kickoff()','resultado = crew.kickoff()',1],
+      ['agent.generate(…) / stream(…)','const resultado = await agent.generate("…")',1]]],
+    ['Sesión (una conversación)','Qué guarda la conversación para retomarla.',[
+      ['session_manager= y state=','Agent(…, session_manager=FileSessionManager(session_id="celia"))',1],
+      ['checkpointer= con thread_id','create_agent(…, checkpointer=InMemorySaver())  # config: thread_id',1],
+      ['AgentSession','sesion = agent.create_session()',1],
+      ['Session y State de un SessionService','InMemorySessionService()',1],
+      ['Session (SQLiteSession…)','Runner.run_sync(agent, "…", session=SQLiteSession("celia"))',1],
+      ['message_history= y ConversationStore','agent.run_sync("…", message_history=anteriores)',1],
+      ['estado del Flow','class Informe(Flow[Estado]): …',1],
+      ['Memory de @mastra/memory (thread)','agent.generate("…", { memory: { thread, resource } })',1]]],
+    ['Memoria de largo plazo','Lo que se recuerda entre conversaciones distintas.',[
+      ['almacenes en strands.vended_memory_stores','(módulo opcional del paquete)',1],
+      ['store= (BaseStore)','create_agent(…, store=InMemoryStore())',1],
+      ['ContextProvider','Agent(client, context_providers=[…])',1],
+      ['MemoryService','InMemoryMemoryService()',1],
+      ['sin pieza propia en el paquete','se arma con una herramienta y una base de datos',0],
+      ['sin pieza propia en el paquete','se arma con una herramienta y dependencias',0],
+      ['memory=True en Crew (clase Memory)','Crew(agents=[…], tasks=[…], memory=True)',1],
+      ['Memory (resource, memoria de trabajo)','new Memory({ options: { … } })',1]]],
+    ['Ganchos y middleware','El punto donde el código envuelve o mira una llamada.',[
+      ['hooks=[…] (HookProvider)','Agent(…, hooks=[mi_gancho])  # BeforeToolCallEvent',1],
+      ['middleware=[…] (AgentMiddleware)','@wrap_tool_call\ndef revisar(request, handler): …',1],
+      ['AgentMiddleware, FunctionMiddleware, ChatMiddleware','Agent(client, middleware=[mi_middleware])',1],
+      ['callbacks y BasePlugin','LlmAgent(…, before_tool_callback=revisar)',1],
+      ['RunHooks y AgentHooks','Runner.run_sync(…, hooks=MisGanchos())',1],
+      ['capabilities y Hooks','hooks = Hooks()  # @hooks.before_model_request',1],
+      ['@before_tool_call, @before_llm_call','@before_tool_call\ndef revisar(contexto): …',1],
+      ['procesadores (inputProcessors, outputProcessors)','new Agent({ …, inputProcessors: […] })',1]]],
+    ['Barreras (guardrails)','Controles de entrada y de salida.',[
+      ['Bedrock Guardrails y ganchos','BedrockModel(guardrail_id=…, guardrail_version=…)',1],
+      ['PIIMiddleware, HumanInTheLoopMiddleware','create_agent(…, middleware=[PIIMiddleware(…)])',1],
+      ['middleware','(se escriben como middleware de agente o de función)',1],
+      ['callbacks y plugins','before_model_callback / before_tool_callback',1],
+      ['@input_guardrail, @output_guardrail','@input_guardrail\nasync def sin_instrucciones_ocultas(…): …',1],
+      ['@agent.output_validator','@agent.output_validator\ndef validar(salida): …',1],
+      ['guardrail= (Task y Agent)','Task(…, guardrail=mi_funcion)',1],
+      ['procesadores (PromptInjectionDetector, PIIDetector…)','new Agent({ …, inputProcessors: [new PromptInjectionDetector(…)] })',1]]],
+    ['Trazas (tracing)','Cómo se ve lo que hizo el agente.',[
+      ['OpenTelemetry (StrandsTelemetry)','StrandsTelemetry().setup_otlp_exporter()',1],
+      ['LangSmith','(servicio de LangChain, se activa con variables de entorno)',1],
+      ['OpenTelemetry (enable_instrumentation)','enable_instrumentation()',1],
+      ['OpenTelemetry (google.adk.telemetry)','(paquete de telemetría de ADK)',1],
+      ['trazas propias (trace, set_tracing_disabled)','with trace("indicadores"): …',1],
+      ['OpenTelemetry (instrument); Logfire','Agent.instrument_all()  # o agent.instrument = True',1],
+      ['tracing=True en Crew','Crew(…, tracing=True)',1],
+      ['observabilidad (tracing)','(configuración de observabilidad de Mastra)',1]]]
+  ];
+  $('#c2l2-p').innerHTML=P.map((p,i)=>`<option value="${i}">${p[0]}</option>`).join('');
+  $('#c2l2-r').insertAdjacentHTML('beforeend',FW.map((f,i)=>`<option value="${i}">${f}</option>`).join(''));
+  const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;');
+  function pintar(){
+    const k=+$('#c2l2-p').value,rs=$('#c2l2-r').value,p=P[k];
+    $('#c2l2-out').innerHTML=`<span><b>${p[0]}</b>: ${p[1]}</span><span>Las celdas punteadas son piezas que el paquete no trae como componente propio; no significa imposible, significa «se arma».</span>`;
+    $('#c2l2-grid').innerHTML=FW.map((f,i)=>{
+      const d=p[2][i];
+      return `<div class="c2l2-f${d[2]?'':' sin'}${rs!==''&&+rs===i?' sel':''}${rs!==''&&+rs!==i?' atenua':''}" data-i="${i}" tabindex="0" role="button" aria-label="Resaltar ${f}"><span class="c2l2-fw">${f}</span><span class="c2l2-len">${LEN[i]}</span><span class="c2l2-n${d[2]?'':' sin'}">${esc(d[0])}</span><span class="c2l2-c">${esc(d[1])}</span></div>`;}).join('');
+    document.querySelectorAll('#c2l2-grid .c2l2-f').forEach(c=>{
+      const act=()=>{const r=$('#c2l2-r');r.value=r.value===c.dataset.i?'':c.dataset.i;pintar();};
+      c.addEventListener('click',act);c.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();act();}});
+    });
+  }
+  $('#c2l2-p').addEventListener('change',pintar);$('#c2l2-r').addEventListener('change',pintar);
+  pintar();
+})();
+</script>
+</body>
+</html>

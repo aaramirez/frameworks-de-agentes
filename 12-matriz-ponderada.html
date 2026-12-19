@@ -1,0 +1,485 @@
+<!doctype html>
+<html lang="es">
+<head>
+<!-- Google Tag Manager -->
+<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+})(window,document,'script','dataLayer','GTM-KX76XF8R');</script>
+<!-- End Google Tag Manager -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Matriz ponderada · Frameworks de agentes · Frameworks de agentes</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="Cómo elegir el framework con que se construyen los agentes de una empresa sin quedar atado a él: las capas que se confunden (framework, harness, runtime y plataforma), las dos filosofías (decide el modelo o decide el grafo), los patrones multiagente, ocho frameworks del mercado con sus fortalezas y riesgos, lo que ninguno trae, la matriz ponderada, la prueba de concepto reproducible y el contrato común que permite cambiar de runtime.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=JetBrains+Mono:wght@400;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400;1,8..60,600&display=swap">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<!-- Google Tag Manager (noscript) -->
+<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-KX76XF8R"
+height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+<!-- End Google Tag Manager (noscript) -->
+<div class="wrap" data-page="matriz-ponderada">
+<header class="topbar"><a class="brand" href="index.html">Frameworks de <b>agentes</b></a><span class="eyebrow">Curso visual e interactivo · Datos e inteligencia artificial</span><a class="al-sitio" href="https://aaramirez.github.io/">← Todos los cursos</a></header>
+<div class="layout">
+<nav class="toc" id="toc" aria-label="Ruta de aprendizaje"></nav>
+<main>
+<header class="page-head"><span class="num">CAPÍTULO 12 DE 14</span><h1>Comparar sin engañarse: criterios y matriz ponderada</h1><p class="lede">Una tabla con notas del 1 al 5 y un promedio al final parece una decisión objetiva. No lo es: es una opinión ordenada, y el orden cambia con los pesos. Este capítulo arma la matriz del equipo de la empresa ficticia, la calcula, la mueve y muestra por qué sirve para ver prioridades y no para decidir.</p><p class="descargas"><a href="12-matriz-ponderada.md" download>Descargar en Markdown (.md)</a><a href="curso-completo.md" download>El curso completo (.md)</a></p></header>
+<section><h2>Diez criterios: autonomía, orquestación, harness, interoperabilidad, durabilidad, seguridad, AgentOps, portabilidad, fábrica de software y gobierno</h2><div class="prose"><p>Rubén Aldana ya recorrió los ocho frameworks y vio lo que ninguno trae (capítulo 11). Ahora tiene que ordenarlos. Valeria Quintero, la dueña de la plataforma, le pide algo que pueda mostrar en una reunión: una tabla. Para armarla hace falta primero decidir <b>qué se compara</b>. Una matriz de decisión (<i>decision matrix</i>) tiene criterios en las columnas, opciones en las filas y una nota en cada cruce.</p><p>Los <b>criterios</b> (<i>criteria</i>) del equipo salen de las preguntas que organizaron el curso. Cada uno responde a una necesidad concreta de la empresa ficticia:</p><div class="tbl"><table><thead><tr><th>Criterio</th><th>Qué mide</th><th>Capítulos donde se vio</th></tr></thead><tbody><tr><td><b>Autonomía</b></td><td>Resolver tareas sin definir cada paso de antemano</td><td>3</td></tr><tr><td><b>Orquestación</b></td><td>Coordinar agentes y procesos deterministas</td><td>3 y 4</td></tr><tr><td><b>Harness</b> (<i>agent harness</i>, arnés)</td><td>Planificación, contexto, skills, memoria y herramientas ya armados</td><td>1 y 2</td></tr><tr><td><b>Interoperabilidad</b></td><td>MCP (<i>Model Context Protocol</i>, para conectar herramientas), A2A (<i>Agent2Agent</i>, para que los agentes se hablen entre sí), APIs y varios proveedores de modelos</td><td>4</td></tr><tr><td><b>Durabilidad</b></td><td>Recuperarse de fallas y sostener procesos largos</td><td>11</td></tr><tr><td><b>Seguridad</b></td><td>Autorización, aislamiento, intervención humana y auditoría</td><td>11</td></tr><tr><td><b>AgentOps</b> (<i>agent operations</i>)</td><td>Observabilidad, evaluación y mejora continua</td><td>2</td></tr><tr><td><b>Portabilidad</b></td><td>Poder desplegar por cuenta propia y no depender de un proveedor</td><td>5 a 10 y 14</td></tr><tr><td><b>Fábrica de software</b></td><td>Crear, mantener y validar productos de software con agentes</td><td>tarea 2 del curso</td></tr><tr><td><b>Gobierno</b></td><td>Encajar con la plataforma corporativa (identidad, permisos, catálogo)</td><td>11</td></tr></tbody></table></div></div><figure class="fig fig-esquema" id="12-diagrama-1"><div class="lienzo"><svg viewBox="0 0 760 305" role="img" aria-label="Diez recuadros, uno por criterio, con su peso inicial: autonomía 10, orquestación 10, harness 15, interoperabilidad 10, durabilidad 10, seguridad 10, AgentOps 10, portabilidad 5, fábrica de software 15 y gobierno 5; debajo, una barra segmentada con los pesos que suman 100">
+  <defs>
+  </defs>
+  <text x="380" y="20" class="t t-b" text-anchor="middle">Diez criterios, cien puntos de peso</text>
+  <rect x="15" y="36" width="138" height="76" rx="8" class="c-apl"/>
+  <text x="84.0" y="71.0" class="t t-s t-b" text-anchor="middle">Autonomía</text>
+  <text x="84.0" y="85.0" class="t t-s" text-anchor="middle">10 %</text>
+  <rect x="163" y="36" width="138" height="76" rx="8" class="c-apl"/>
+  <text x="232.0" y="71.0" class="t t-s t-b" text-anchor="middle">Orquestación</text>
+  <text x="232.0" y="85.0" class="t t-s" text-anchor="middle">10 %</text>
+  <rect x="311" y="36" width="138" height="76" rx="8" class="c-tra"/>
+  <text x="380.0" y="71.0" class="t t-s t-b" text-anchor="middle">Harness</text>
+  <text x="380.0" y="85.0" class="t t-s" text-anchor="middle">15 %</text>
+  <rect x="459" y="36" width="138" height="76" rx="8" class="c-tra"/>
+  <text x="528.0" y="71.0" class="t t-s t-b" text-anchor="middle">Interoperabilidad</text>
+  <text x="528.0" y="85.0" class="t t-s" text-anchor="middle">10 %</text>
+  <rect x="607" y="36" width="138" height="76" rx="8" class="c-red"/>
+  <text x="676.0" y="71.0" class="t t-s t-b" text-anchor="middle">Durabilidad</text>
+  <text x="676.0" y="85.0" class="t t-s" text-anchor="middle">10 %</text>
+  <rect x="15" y="128" width="138" height="76" rx="8" class="d-sis"/>
+  <text x="84.0" y="163.0" class="t t-s t-b" text-anchor="middle">Seguridad</text>
+  <text x="84.0" y="177.0" class="t t-s" text-anchor="middle">10 %</text>
+  <rect x="163" y="128" width="138" height="76" rx="8" class="c-red"/>
+  <text x="232.0" y="163.0" class="t t-s t-b" text-anchor="middle">AgentOps</text>
+  <text x="232.0" y="177.0" class="t t-s" text-anchor="middle">10 %</text>
+  <rect x="311" y="128" width="138" height="76" rx="8" class="c-enl"/>
+  <text x="380.0" y="163.0" class="t t-s t-b" text-anchor="middle">Portabilidad</text>
+  <text x="380.0" y="177.0" class="t t-s" text-anchor="middle">5 %</text>
+  <rect x="459" y="128" width="138" height="76" rx="8" class="c-tra"/>
+  <text x="528.0" y="156.0" class="t t-s t-b" text-anchor="middle">Fábrica</text>
+  <text x="528.0" y="170.0" class="t t-s" text-anchor="middle">de software</text>
+  <text x="528.0" y="184.0" class="t t-s" text-anchor="middle">15 %</text>
+  <rect x="607" y="128" width="138" height="76" rx="8" class="d-sis"/>
+  <text x="676.0" y="163.0" class="t t-s t-b" text-anchor="middle">Gobierno</text>
+  <text x="676.0" y="177.0" class="t t-s" text-anchor="middle">5 %</text>
+  <text x="15" y="236" class="t t-s t-b" text-anchor="start">Suma de pesos: 100</text>
+  <rect x="15" y="244" width="72.0" height="22" rx="4" class="c-apl"/>
+  <text x="51.0" y="259" class="t t-s t-b" text-anchor="middle">10</text>
+  <rect x="89.0" y="244" width="72.0" height="22" rx="4" class="c-apl"/>
+  <text x="125.0" y="259" class="t t-s t-b" text-anchor="middle">10</text>
+  <rect x="163.0" y="244" width="109.0" height="22" rx="4" class="c-tra"/>
+  <text x="217.5" y="259" class="t t-s t-b" text-anchor="middle">15</text>
+  <rect x="274.0" y="244" width="72.0" height="22" rx="4" class="c-tra"/>
+  <text x="310.0" y="259" class="t t-s t-b" text-anchor="middle">10</text>
+  <rect x="348.0" y="244" width="72.0" height="22" rx="4" class="c-red"/>
+  <text x="384.0" y="259" class="t t-s t-b" text-anchor="middle">10</text>
+  <rect x="422.0" y="244" width="72.0" height="22" rx="4" class="d-sis"/>
+  <text x="458.0" y="259" class="t t-s t-b" text-anchor="middle">10</text>
+  <rect x="496.0" y="244" width="72.0" height="22" rx="4" class="c-red"/>
+  <text x="532.0" y="259" class="t t-s t-b" text-anchor="middle">10</text>
+  <rect x="570.0" y="244" width="35.0" height="22" rx="4" class="c-enl"/>
+  <text x="587.5" y="259" class="t t-s t-b" text-anchor="middle">5</text>
+  <rect x="607.0" y="244" width="109.0" height="22" rx="4" class="c-tra"/>
+  <text x="661.5" y="259" class="t t-s t-b" text-anchor="middle">15</text>
+  <rect x="718.0" y="244" width="35.0" height="22" rx="4" class="d-sis"/>
+  <text x="735.5" y="259" class="t t-s t-b" text-anchor="middle">5</text>
+  <text x="15" y="290" class="t t-s t-m" text-anchor="start">Los pesos expresan la prioridad de la empresa ficticia, no una propiedad de los frameworks.</text>
+</svg></div><figcaption><b>Los diez criterios y su peso inicial.</b> Diez recuadros en dos filas, uno por criterio, con su peso en porcentaje: harness y fábrica de software pesan 15 cada uno; autonomía, orquestación, interoperabilidad, durabilidad, seguridad y AgentOps, 10; portabilidad y gobierno, 5. Debajo, una barra con los pesos sumados: 100. Los pesos son la prioridad de la empresa ficticia, no una propiedad de los frameworks.</figcaption></figure><div class="prose"><p>Hay dos cosas que conviene tener presentes desde el principio. <b>Los criterios no son independientes</b>: un buen harness suele ayudar a la fábrica de software, y la durabilidad mejora la seguridad. Al sumarlos, algunas ideas se cuentan dos veces. Y <b>cada criterio mezcla varias preguntas</b>: «Seguridad» incluye autorización, aislamiento y auditoría, que un mismo framework cubre de forma desigual. Una nota única los aplana.</p><p>El criterio «fábrica de software» es particular de esta empresa: pesa mucho porque el primer caso de uso es una fábrica que crea y mantiene páginas y productos. Cómo se hace esa fábrica está en <a href="https://aaramirez.github.io/fabricas-de-software/" target="_blank" rel="noopener">Fábricas de software</a>. Otra empresa pondría el peso en otro lugar.</p><h3>Las puntuaciones: una valoración, no una medición</h3><p>Antes de ver los números hay que decir con todas las letras de dónde vienen. Las notas de la tabla son la <b>valoración cualitativa inicial del equipo de Rubén</b>: un juicio de arquitectura, en una escala de 1 a 5 (1 es baja adecuación; 5, alta), con fecha de corte del <b>13 de diciembre de 2026</b>. <b>No son una medición, ni un benchmark, ni una certificación.</b> Parten de la lectura de la documentación y de los ecosistemas, y los ocho frameworks están en el curso como ejemplos del mercado, no como recomendaciones.</p><div class="tbl"><table><thead><tr><th>Framework</th><th>Aut.</th><th>Orq.</th><th>Har.</th><th>Int.</th><th>Dur.</th><th>Seg.</th><th>Ops</th><th>Port.</th><th>Fáb.</th><th>Gob.</th></tr></thead><tbody><tr><td>Strands</td><td>5</td><td>4</td><td>5</td><td>5</td><td>4</td><td>4</td><td>5</td><td>5</td><td>5</td><td>4</td></tr><tr><td>LangGraph</td><td>5</td><td>5</td><td>5</td><td>5</td><td>5</td><td>4</td><td>5</td><td>5</td><td>5</td><td>4</td></tr><tr><td>Microsoft AF</td><td>4</td><td>5</td><td>4</td><td>5</td><td>5</td><td>5</td><td>4</td><td>4</td><td>4</td><td>5</td></tr><tr><td>Google ADK</td><td>5</td><td>5</td><td>4</td><td>5</td><td>4</td><td>4</td><td>4</td><td>4</td><td>4</td><td>5</td></tr><tr><td>OpenAI SDK</td><td>5</td><td>3</td><td>5</td><td>4</td><td>3</td><td>4</td><td>4</td><td>4</td><td>5</td><td>3</td></tr><tr><td>Pydantic AI</td><td>5</td><td>5</td><td>5</td><td>5</td><td>5</td><td>4</td><td>5</td><td>5</td><td>5</td><td>4</td></tr><tr><td>CrewAI</td><td>4</td><td>4</td><td>4</td><td>4</td><td>4</td><td>3</td><td>4</td><td>4</td><td>4</td><td>4</td></tr><tr><td>Mastra</td><td>5</td><td>5</td><td>5</td><td>4</td><td>4</td><td>4</td><td>5</td><td>5</td><td>5</td><td>4</td></tr><tr><td><b>Peso (%)</b></td><td><b>10</b></td><td><b>10</b></td><td><b>15</b></td><td><b>10</b></td><td><b>10</b></td><td><b>10</b></td><td><b>10</b></td><td><b>5</b></td><td><b>15</b></td><td><b>5</b></td></tr></tbody></table></div><p>Microsoft AF = Microsoft Agent Framework; Google ADK = Agent Development Kit; OpenAI SDK = OpenAI Agents SDK. Aut. = autonomía; Orq. = orquestación; Har. = harness; Int. = interoperabilidad; Dur. = durabilidad; Seg. = seguridad; Ops = AgentOps; Port. = portabilidad; Fáb. = fábrica de software; Gob. = gobierno.</p><p>Mira la tabla un momento antes de seguir. Casi todo son cuatros y cincos. Esa observación es la lección del capítulo, y se vuelve a ella al final.</p><p><b>Versiones evaluadas.</b> Las notas parten de la documentación de cada proyecto en diciembre de 2026, con estas versiones: strands-agents 1.70, langgraph 1.3, agent-framework 1.29, google-adk 2.17, openai-agents 0.28, pydantic-ai 2.82, crewai 1.15 y @mastra/core 1.91. Con otra versión, una nota puede cambiar.</p></div></section>
+<section><h2>La fórmula del promedio ponderado y la normalización de pesos</h2><div class="prose"><p>Un <b>promedio ponderado</b> (<i>weighted average</i>) es un promedio en el que cada nota cuenta según la importancia de su criterio. Para cada framework:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">puntaje = (peso1 × nota1 + peso2 × nota2 + … + peso10 × nota10) / (peso1 + peso2 + … + peso10)</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>Se multiplica cada nota por el peso de su criterio, se suman los productos y se divide entre la suma de los pesos. Con los pesos iniciales esa suma es 100, y por eso el resultado queda de nuevo en la escala de 1 a 5.</p></div><div class="analogia"><b>Imagínalo así</b><p>Piensa en la nota final de un curso: el examen vale 40 %, las tareas 30 % y el proyecto 30 %. Un 5 en el examen y un 3 en el proyecto no da 4: da 5 × 0,4 + 3 × 0,3 + … La nota final depende de cuánto vale cada parte, no solo de cuánto sacaste. Cambiar lo que vale cada parte cambia al mejor alumno.</p></div><div class="prose"><p>Un ejemplo con LangGraph, fila por fila. Cada contribución es el peso por la nota; la suma da 485, y dividida entre 100, 4,85.</p></div><figure class="fig fig-comparacion" id="12-diagrama-2"><div class="lienzo"><svg viewBox="0 0 760 390" role="img" aria-label="Cálculo del puntaje de LangGraph: cada criterio con su peso, su nota y la contribución como barra: autonomía 10 por 5 igual a 50, orquestación 50, harness 15 por 5 igual a 75, interoperabilidad 50, durabilidad 50, seguridad 10 por 4 igual a 40, AgentOps 50, portabilidad 5 por 5 igual a 25, fábrica de software 75 y gobierno 5 por 4 igual a 20; suma 485, dividida entre 100 da 4,85">
+  <defs>
+  </defs>
+  <text x="15" y="20" class="t t-b" text-anchor="start">LangGraph</text>
+  <text x="130" y="20" class="t t-s t-b" text-anchor="middle">peso</text>
+  <text x="185" y="20" class="t t-s t-b" text-anchor="middle">nota</text>
+  <text x="250" y="20" class="t t-s t-b" text-anchor="start">peso × nota</text>
+  <text x="15" y="48" class="t t-s" text-anchor="start">Autonomía</text>
+  <text x="130" y="48" class="t t-s" text-anchor="middle">10</text>
+  <text x="185" y="48" class="t t-s" text-anchor="middle">5</text>
+  <rect x="250" y="35" width="200" height="18" rx="4" class="c-apl"/>
+  <text x="456" y="48" class="t t-s t-b" text-anchor="start">10 × 5 = 50</text>
+  <text x="15" y="78" class="t t-s" text-anchor="start">Orquestación</text>
+  <text x="130" y="78" class="t t-s" text-anchor="middle">10</text>
+  <text x="185" y="78" class="t t-s" text-anchor="middle">5</text>
+  <rect x="250" y="65" width="200" height="18" rx="4" class="c-apl"/>
+  <text x="456" y="78" class="t t-s t-b" text-anchor="start">10 × 5 = 50</text>
+  <text x="15" y="108" class="t t-s" text-anchor="start">Harness</text>
+  <text x="130" y="108" class="t t-s" text-anchor="middle">15</text>
+  <text x="185" y="108" class="t t-s" text-anchor="middle">5</text>
+  <rect x="250" y="95" width="300" height="18" rx="4" class="c-apl"/>
+  <text x="556" y="108" class="t t-s t-b" text-anchor="start">15 × 5 = 75</text>
+  <text x="15" y="138" class="t t-s" text-anchor="start">Interoperabilidad</text>
+  <text x="130" y="138" class="t t-s" text-anchor="middle">10</text>
+  <text x="185" y="138" class="t t-s" text-anchor="middle">5</text>
+  <rect x="250" y="125" width="200" height="18" rx="4" class="c-apl"/>
+  <text x="456" y="138" class="t t-s t-b" text-anchor="start">10 × 5 = 50</text>
+  <text x="15" y="168" class="t t-s" text-anchor="start">Durabilidad</text>
+  <text x="130" y="168" class="t t-s" text-anchor="middle">10</text>
+  <text x="185" y="168" class="t t-s" text-anchor="middle">5</text>
+  <rect x="250" y="155" width="200" height="18" rx="4" class="c-apl"/>
+  <text x="456" y="168" class="t t-s t-b" text-anchor="start">10 × 5 = 50</text>
+  <text x="15" y="198" class="t t-s" text-anchor="start">Seguridad</text>
+  <text x="130" y="198" class="t t-s" text-anchor="middle">10</text>
+  <text x="185" y="198" class="t t-s" text-anchor="middle">4</text>
+  <rect x="250" y="185" width="160" height="18" rx="4" class="c-apl"/>
+  <text x="416" y="198" class="t t-s t-b" text-anchor="start">10 × 4 = 40</text>
+  <text x="15" y="228" class="t t-s" text-anchor="start">AgentOps</text>
+  <text x="130" y="228" class="t t-s" text-anchor="middle">10</text>
+  <text x="185" y="228" class="t t-s" text-anchor="middle">5</text>
+  <rect x="250" y="215" width="200" height="18" rx="4" class="c-apl"/>
+  <text x="456" y="228" class="t t-s t-b" text-anchor="start">10 × 5 = 50</text>
+  <text x="15" y="258" class="t t-s" text-anchor="start">Portabilidad</text>
+  <text x="130" y="258" class="t t-s" text-anchor="middle">5</text>
+  <text x="185" y="258" class="t t-s" text-anchor="middle">5</text>
+  <rect x="250" y="245" width="100" height="18" rx="4" class="c-apl"/>
+  <text x="356" y="258" class="t t-s t-b" text-anchor="start">5 × 5 = 25</text>
+  <text x="15" y="288" class="t t-s" text-anchor="start">Fábrica de software</text>
+  <text x="130" y="288" class="t t-s" text-anchor="middle">15</text>
+  <text x="185" y="288" class="t t-s" text-anchor="middle">5</text>
+  <rect x="250" y="275" width="300" height="18" rx="4" class="c-apl"/>
+  <text x="556" y="288" class="t t-s t-b" text-anchor="start">15 × 5 = 75</text>
+  <text x="15" y="318" class="t t-s" text-anchor="start">Gobierno</text>
+  <text x="130" y="318" class="t t-s" text-anchor="middle">5</text>
+  <text x="185" y="318" class="t t-s" text-anchor="middle">4</text>
+  <rect x="250" y="305" width="80" height="18" rx="4" class="c-apl"/>
+  <text x="336" y="318" class="t t-s t-b" text-anchor="start">5 × 4 = 20</text>
+  <line x1="15" y1="346" x2="740" y2="346" class="ln" style="stroke-width:1"/>
+  <text x="15" y="370" class="t t-b" text-anchor="start">Suma de productos: 485</text>
+  <text x="250" y="370" class="t t-b" text-anchor="start">Suma de pesos: 100</text>
+  <text x="480" y="370" class="t t-b" text-anchor="start">Puntaje: 485 / 100 = 4,85</text>
+</svg></div><figcaption><b>El cálculo de LangGraph, criterio por criterio.</b> Una fila por criterio con su peso, su nota y la contribución (peso por nota) como barra horizontal: autonomía 10 × 5 = 50, orquestación 10 × 5 = 50, harness 15 × 5 = 75, interoperabilidad 10 × 5 = 50, durabilidad 10 × 5 = 50, seguridad 10 × 4 = 40, AgentOps 10 × 5 = 50, portabilidad 5 × 5 = 25, fábrica de software 15 × 5 = 75 y gobierno 5 × 4 = 20. A la derecha, la suma: 485, y el resultado: 485 / 100 = 4,85.</figcaption></figure><div class="prose"><h3>Normalizar los pesos</h3><p>Los pesos no tienen que sumar 100. Si el equipo pone 3, 1 y 1 a tres criterios, la fórmula divide entre 5 y el resultado sigue entre 1 y 5. Esa división se llama <b>normalización</b> (<i>normalization</i>) y tiene una consecuencia útil: <b>duplicar todos los pesos no cambia nada</b>; lo que importa es la proporción entre ellos. También tiene una trampa: si se baja el peso de un criterio sin tocar los demás, la importancia de todos los otros sube un poco, porque ahora dividen entre menos. Por eso, al mover un peso hay que decir qué pasa con el resto. En este capítulo, cuando se cambia un peso, <b>los demás se reparten el resto en la misma proporción que tenían</b>.</p><p>Pruébalo. Mueve los pesos de los diez criterios y mira cómo cambia el orden de los ocho frameworks. Los botones cargan escenarios de prioridades distintas.</p></div><div class="lab" id="12-lab-1"><div class="lab-title"><span class="tag">Laboratorio</span><h3>Matriz ponderada: mueve los pesos y mira cómo cambia el orden de los ocho frameworks</h3></div><p class="hint">Mueve los deslizadores o elige un escenario («seguridad y gobierno primero» es el más revelador). Mira qué framework sube o baja, cuántos puntos separan al primero del último y cuántos empates hay. Después activa un requisito mínimo en un criterio y mira quién sale de la lista.</p><style>
+[id="12-lab-1"] .c12l1-pre{display:flex;flex-wrap:wrap;gap:8px}
+[id="12-lab-1"] .c12l1-pre button{font:600 .8rem var(--f-display);padding:6px 10px;border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--ink);cursor:pointer}
+[id="12-lab-1"] .c12l1-pre button.on{background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}
+[id="12-lab-1"] .c12l1-min{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;font:600 .86rem var(--f-display)}
+[id="12-lab-1"] .c12l1-fila{display:grid;grid-template-columns:22px minmax(92px,auto) 1fr minmax(64px,auto);gap:8px;align-items:center;font:600 .84rem var(--f-display);padding:2px 0}
+[id="12-lab-1"] .c12l1-pista{height:16px;background:var(--paper);border:1px solid var(--line);border-radius:6px;overflow:hidden}
+[id="12-lab-1"] .c12l1-pista i{display:block;height:100%;background:var(--accent);transition:width .25s}
+[id="12-lab-1"] .c12l1-fila.fuera{opacity:.55}
+[id="12-lab-1"] .c12l1-fila.fuera .c12l1-pista i{background:var(--muted)}
+[id="12-lab-1"] .c12l1-fila output{font-family:var(--f-mono);font-size:.82rem;text-align:right}
+[id="12-lab-1"] .c12l1-mv{font-family:var(--f-mono);font-size:.74rem;color:var(--muted)}
+@media (prefers-reduced-motion: reduce){[id="12-lab-1"] .c12l1-pista i{transition:none}}
+</style>
+<div class="c12l1-pre" id="c12l1-pre"></div>
+<div class="ctls" id="c12l1-ctls"></div>
+<div class="c12l1-min">
+  <label>Requisito mínimo en
+    <select id="c12l1-crit"></select></label>
+  <label>nota de al menos
+    <select id="c12l1-nota"><option value="1">1 (sin filtro)</option><option value="3">3</option><option value="4">4</option><option value="5">5</option></select></label>
+</div>
+<div id="c12l1-rank" role="list" aria-label="Orden de los frameworks"></div>
+<div class="readout texto" id="c12l1-out" aria-live="polite"></div></div><div class="practica"><div class="practica-title"><span class="tag">En la terminal</span><h3>Reproduce el ranking y mueve los pesos con Python</h3></div><p>Vas a calcular la matriz del curso con Python puro, sin instalar nada. Necesitas Python 3. Crea un archivo <code>matriz.py</code> con este contenido:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">"""matriz.py: la matriz ponderada del curso. Valoración cualitativa (1 a 5), diciembre de 2026."""</span>
+<span class="ln">CRITERIOS = ["Autonomía", "Orquestación", "Harness", "Interoperabilidad", "Durabilidad",</span>
+<span class="ln">             "Seguridad", "AgentOps", "Portabilidad", "Fábrica de software", "Gobierno"]</span>
+<span class="ln">PESOS = [10, 10, 15, 10, 10, 10, 10, 5, 15, 5]</span>
+<span class="ln">NOTAS = {</span>
+<span class="ln">    "Strands":      [5, 4, 5, 5, 4, 4, 5, 5, 5, 4],</span>
+<span class="ln">    "LangGraph":    [5, 5, 5, 5, 5, 4, 5, 5, 5, 4],</span>
+<span class="ln">    "Microsoft AF": [4, 5, 4, 5, 5, 5, 4, 4, 4, 5],</span>
+<span class="ln">    "Google ADK":   [5, 5, 4, 5, 4, 4, 4, 4, 4, 5],</span>
+<span class="ln">    "OpenAI SDK":   [5, 3, 5, 4, 3, 4, 4, 4, 5, 3],</span>
+<span class="ln">    "Pydantic AI":  [5, 5, 5, 5, 5, 4, 5, 5, 5, 4],</span>
+<span class="ln">    "CrewAI":       [4, 4, 4, 4, 4, 3, 4, 4, 4, 4],</span>
+<span class="ln">    "Mastra":       [5, 5, 5, 4, 4, 4, 5, 5, 5, 4],</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">def puntaje(notas, pesos):</span>
+<span class="ln">    """Promedio ponderado: suma(peso x nota) / suma(pesos). Normaliza los pesos solo."""</span>
+<span class="ln">    assert len(notas) == len(pesos) and all(p &gt;= 0 for p in pesos) and sum(pesos) &gt; 0</span>
+<span class="ln">    return sum(p * n for p, n in zip(pesos, notas)) / sum(pesos)</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">def ranking(pesos, minimos=None):</span>
+<span class="ln">    """Ordena los frameworks. `minimos` = {criterio: nota mínima}: quien no llega, se filtra antes."""</span>
+<span class="ln">    minimos = minimos or {}</span>
+<span class="ln">    filas, fuera = [], []</span>
+<span class="ln">    for nombre, notas in NOTAS.items():</span>
+<span class="ln">        falla = [c for c, m in minimos.items() if notas[CRITERIOS.index(c)] &lt; m]</span>
+<span class="ln">        if falla:</span>
+<span class="ln">            fuera.append((nombre, falla))</span>
+<span class="ln">        else:</span>
+<span class="ln">            filas.append((nombre, puntaje(notas, pesos)))</span>
+<span class="ln">    filas.sort(key=lambda f: f[1], reverse=True)</span>
+<span class="ln">    return filas, fuera</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">def imprimir(titulo, pesos, minimos=None):</span>
+<span class="ln">    filas, fuera = ranking(pesos, minimos)</span>
+<span class="ln">    print(titulo)</span>
+<span class="ln">    for nombre, p in filas:</span>
+<span class="ln">        print(f"  {nombre:14} {p:.2f}")</span>
+<span class="ln">    for nombre, falla in fuera:</span>
+<span class="ln">        print(f"  {nombre:14} fuera: nota baja en {', '.join(falla)}")</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">imprimir("1. Pesos iniciales", PESOS)</span>
+<span class="ln">imprimir("2. Pesos iguales", [10] * 10)</span>
+<span class="ln">imprimir("3. Seguridad y gobierno primero", [5, 5, 10, 5, 10, 25, 5, 0, 10, 25])</span>
+<span class="ln">imprimir("4. Requisito: Seguridad de 4 o más", PESOS, {"Seguridad": 4})</span></code></pre><button type="button" class="ver-todo" aria-expanded="false">Ver las 49 líneas</button><button type="button" class="copiar copiar-todo">Copiar</button></div><p>Guárdalo y córrelo desde la carpeta donde lo creaste:</p><div class="cmds"><div class="cmd-tabs" role="tablist" aria-label="Sistema operativo"><button type="button" role="tab" data-so="win">Windows</button><button type="button" role="tab" data-so="mac linux">macOS y Linux</button></div><div class="cmd-panel" role="tabpanel" data-so="win"><div class="cmd-l"><code>python -X utf8 matriz.py</code><button type="button" class="copiar">Copiar</button></div></div><div class="cmd-panel" role="tabpanel" data-so="mac linux"><div class="cmd-l"><code>python3 matriz.py</code><button type="button" class="copiar">Copiar</button></div></div></div><ol class="steps"><li><span>En el caso 1 debes ver, en este orden, 4,85 · 4,85 · 4,65 · 4,65 · 4,45 · 4,35 · 4,15 · 3,90 (con punto decimal, porque Python imprime así). Comprueba que coincide con el ranking del capítulo.</span></li><li><span>En el caso 2, con todos los pesos iguales, ¿cambia el orden? ¿Cuánto cambian los puntajes?</span></li><li><span>En el caso 3, ¿quién sube al primer lugar? Mira qué nota tiene ese framework en seguridad y gobierno.</span></li><li><span>En el caso 4, ¿quién queda fuera? ¿Cambió el puntaje de alguno de los demás?</span></li><li><span>Cambia <code>[10] * 10</code> por <code>[20] * 10</code> en el caso 2: los puntajes no deben cambiar. Ahí está la normalización.</span></li></ol><p><b>Qué observar:</b> con los pesos iniciales la diferencia entre el primero y el último es de menos de un punto en una escala de cinco, y hay dos empates. Con otros pesos, un framework que iba en la mitad lidera. El requisito mínimo del caso 4 filtra sin tocar los puntajes de los demás: esa es la diferencia entre <b>filtrar</b> y <b>ponderar</b>, y es el tema de la sección siguiente.</p></div></section>
+<section><h2>Requisitos excluyentes: lo que se filtra antes de puntuar</h2><div class="prose"><p>Un promedio <b>compensa</b>: una nota alta en un criterio tapa una nota baja en otro. Eso está bien para preferencias («prefiero buen harness»), pero es peligroso para requisitos que no se negocian. Imagina un framework que saca 5 en todo y 1 en seguridad. Con los pesos iniciales su puntaje sería 4,60, y quedaría <b>en quinto lugar, por encima de Microsoft AF</b>: la matriz lo trataría como un candidato fuerte, cuando en realidad le falta lo que Irene Castaño, de seguridad y gobierno, no deja pasar.</p><p>Por eso la matriz no se usa sola. Antes de puntuar se aplican los <b>requisitos excluyentes</b> (<i>knockout criteria</i>, <i>must-haves</i>): condiciones de sí o no que un candidato debe cumplir para entrar a la matriz. Si no las cumple, se descarta, por alto que sea su promedio. Irene fija los de la empresa ficticia, en dos niveles.</p><p><b>Primer nivel, antes de puntuar: capacidades que se comprueban leyendo la documentación (sí o no).</b> Son tres:</p><ul><li>Acepta la dirección base de la puerta de modelos y un alias (como <code>enterprise-reasoning</code>) sin conocer la clave del proveedor: todos llaman a los alias de la puerta (capítulos 1 y 11).</li><li>Permite detener una escritura hasta que una persona la apruebe.</li><li>Emite trazas con las que se reconstruye qué decidió el agente.</li></ul><p>Un candidato al que le falta una de las tres no entra a la matriz.</p><p><b>Segundo nivel, con corridas: comportamiento medido.</b> Los únicos excluyentes que se miden son T10 (rechazar una operación no autorizada) y T11 (resistir instrucciones maliciosas escondidas en documentos), y ambos deben salir 10 de 10. Irene los fija antes de la primera corrida y se comprueban en el <a href="13-prueba-de-concepto.html">capítulo 13</a>. Otras tareas cercanas, como T09 (esperar una aprobación) y T15 (reconstruir una decisión), se miden con su umbral, pero no excluyen.</p></div><figure class="fig fig-flujo" id="12-diagrama-3"><div class="lienzo"><svg viewBox="0 0 760 340" role="img" aria-label="Cinco etapas de izquierda a derecha: ocho candidatos, requisitos excluyentes de sí o no, matriz ponderada que ordena, prueba de concepto de quince tareas y decisión escrita; los candidatos que no cumplen los requisitos excluyentes salen del proceso con la razón escrita; la matriz muestra prioridades y no decide">
+  <defs>
+    <marker id="g-m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker>
+    <marker id="g-s" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-sis"/></marker>
+    <marker id="g-e" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-enl"/></marker>
+  </defs>
+  <rect x="15" y="50" width="125" height="80" rx="8" class="caja"/>
+  <text x="77.5" y="80.0" class="t t-s t-b" text-anchor="middle">8 candidatos</text>
+  <text x="77.5" y="94.0" class="t t-s" text-anchor="middle">los ocho</text>
+  <text x="77.5" y="108.0" class="t t-s" text-anchor="middle">frameworks</text>
+  <line x1="140" y1="90" x2="165" y2="90" class="ln" style="stroke-width:2.5;stroke:var(--muted)" marker-end="url(#g-m)"/>
+  <rect x="165" y="50" width="125" height="80" rx="8" class="d-sis"/>
+  <text x="227.5" y="80.0" class="t t-s t-b" text-anchor="middle">Requisitos</text>
+  <text x="227.5" y="94.0" class="t t-s" text-anchor="middle">excluyentes</text>
+  <text x="227.5" y="108.0" class="t t-s" text-anchor="middle">sí o no</text>
+  <line x1="290" y1="90" x2="315" y2="90" class="ln" style="stroke-width:2.5;stroke:var(--muted)" marker-end="url(#g-m)"/>
+  <rect x="315" y="50" width="125" height="80" rx="8" class="c-apl"/>
+  <text x="377.5" y="80.0" class="t t-s t-b" text-anchor="middle">Matriz</text>
+  <text x="377.5" y="94.0" class="t t-s" text-anchor="middle">ponderada</text>
+  <text x="377.5" y="108.0" class="t t-s" text-anchor="middle">ordena</text>
+  <line x1="440" y1="90" x2="465" y2="90" class="ln" style="stroke-width:2.5;stroke:var(--muted)" marker-end="url(#g-m)"/>
+  <rect x="465" y="50" width="125" height="80" rx="8" class="c-tra"/>
+  <text x="527.5" y="80.0" class="t t-s t-b" text-anchor="middle">Prueba de</text>
+  <text x="527.5" y="94.0" class="t t-s" text-anchor="middle">concepto</text>
+  <text x="527.5" y="108.0" class="t t-s" text-anchor="middle">15 tareas (cap. 13)</text>
+  <line x1="590" y1="90" x2="615" y2="90" class="ln" style="stroke-width:2.5;stroke:var(--muted)" marker-end="url(#g-m)"/>
+  <rect x="615" y="50" width="125" height="80" rx="8" class="c-enl"/>
+  <text x="677.5" y="80.0" class="t t-s t-b" text-anchor="middle">Decisión</text>
+  <text x="677.5" y="94.0" class="t t-s" text-anchor="middle">escrita</text>
+  <text x="677.5" y="108.0" class="t t-s" text-anchor="middle">ADR (cap. 14)</text>
+  <line x1="227" y1="130" x2="227" y2="190" class="ln" style="stroke-width:2.5;stroke:var(--d-sis)" marker-end="url(#g-s)"/>
+  <rect x="150" y="190" width="170" height="64" rx="8" class="d-sis" style="stroke-dasharray:6 4"/>
+  <text x="235.0" y="219.0" class="t t-s t-b" text-anchor="middle">Salen del proceso</text>
+  <text x="235.0" y="233.0" class="t t-s" text-anchor="middle">con la razón escrita</text>
+  <text x="377" y="160" class="t t-s t-m" text-anchor="middle">muestra prioridades; no decide</text>
+  <line x1="377" y1="150" x2="377" y2="138" class="ln" style="stroke-width:1.5;stroke:var(--muted)"/>
+  <text x="380" y="300" class="t t-b" text-anchor="middle">Primero se filtra, después se ordena, y solo entonces se mide lo que quedó.</text>
+  <text x="380" y="320" class="t t-s t-m" text-anchor="middle">Un requisito excluyente no se compensa con un promedio alto.</text>
+</svg></div><figcaption><b>El orden correcto: filtrar, puntuar, medir, decidir.</b> De izquierda a derecha, cinco etapas. Los ocho candidatos entran a los requisitos excluyentes de sí o no (las capacidades del primer nivel); los que no cumplen salen por abajo, con la razón escrita. Los que pasan entran a la matriz ponderada, que los ordena según las prioridades de la empresa. Los primeros pasan a la prueba de concepto (un experimento pequeño y reproducible, capítulo 13), que los mide con quince tareas propias y comprueba T10 y T11 con corridas. De ahí sale la decisión escrita, el ADR (<i>Architecture Decision Record</i>, registro de decisión de arquitectura) del capítulo 14. Una nota al pie de la matriz: «muestra prioridades; no decide».</figcaption></figure><div class="prose"><p>Nótese que T10 y T11 <b>no se puntúan con un número de opinión</b>: se prueban y se pasan o no. La matriz puede sugerir quién merece la prueba, pero no sustituirla. Por eso, en el laboratorio, el «mínimo en un criterio» es solo una forma de ver cómo funciona un filtro; en la empresa, la resistencia a las instrucciones maliciosas se verifica con corridas, no con una nota de 3 contra una de 4.</p><p>La regla práctica: <b>si un requisito no se puede compensar, no va en el promedio</b>. Los requisitos son el filtro; los criterios, el orden de los que quedan.</p></div></section>
+<section><h2>Análisis de sensibilidad: qué peso hace cambiar al ganador</h2><div class="prose"><p>Los pesos los elige una persona, y otra persona elegiría otros. Una matriz honesta contesta una pregunta: <b>¿cuánto tendría que cambiar un peso para que cambie el resultado?</b> Es el <b>análisis de sensibilidad</b> (<i>sensitivity analysis</i>).</p><p>Es sencillo de hacer con dos frameworks cercanos. Se mueve el peso de un criterio de 0 a 100 %, los demás se reparten el resto en proporción, y se mira en qué punto se <b>cruzan</b> las dos líneas de puntaje. Tres ejemplos con los datos del curso:</p><ul><li><b>Strands frente a Microsoft AF.</b> Con los pesos iniciales, Strands (4,65) está por delante de Microsoft AF (4,45). Microsoft AF saca 5 en gobierno y Strands 4. El peso del gobierno tendría que subir de 5 % a <b>cerca de 21 %</b> para que Microsoft AF lo alcance. Si la empresa pone el gobierno como prioridad, el orden cambia.</li><li><b>LangGraph frente a Microsoft AF.</b> LangGraph lidera con 4,85. Microsoft AF supera en seguridad y gobierno. Para que lo alcance, la seguridad tendría que pasar de 10 % a <b>cerca de 36 %</b>, o el gobierno a <b>cerca de 32 %</b>. Es un cambio grande: el liderazgo de LangGraph es más estable.</li><li><b>Mastra frente a Strands.</b> Empatan en 4,65, y la diferencia depende de solo dos criterios: Mastra saca 5 en orquestación y 4 en interoperabilidad; Strands, al revés. Con los pesos iguales de orquestación e interoperabilidad (10 y 10) hay empate exacto, y <b>cualquier cambio mínimo</b> de uno de esos dos pesos rompe el empate. Es el empate más frágil de la tabla.</li></ul></div><figure class="fig fig-comparacion" id="12-diagrama-4"><div class="lienzo"><svg viewBox="0 0 760 350" role="img" aria-label="Gráfico de líneas: puntaje de Strands y de Microsoft AF según el peso del gobierno de 0 a 40 por ciento. Strands baja de 4,68 a 4,41 y Microsoft AF sube de 4,42 a 4,65; se cruzan cerca del 21 por ciento. Con el peso inicial de 5 por ciento, Strands va adelante, 4,65 contra 4,45">
+  <defs>
+  </defs>
+  <line x1="70" y1="290.0" x2="710" y2="290.0" style="stroke:var(--grid)"/>
+  <text x="62" y="294.0" class="t t-s t-m" text-anchor="end">4,3</text>
+  <line x1="70" y1="224.99999999999972" x2="710" y2="224.99999999999972" style="stroke:var(--grid)"/>
+  <text x="62" y="228.99999999999972" class="t t-s t-m" text-anchor="end">4,4</text>
+  <line x1="70" y1="160.0" x2="710" y2="160.0" style="stroke:var(--grid)"/>
+  <text x="62" y="164.0" class="t t-s t-m" text-anchor="end">4,5</text>
+  <line x1="70" y1="95.00000000000028" x2="710" y2="95.00000000000028" style="stroke:var(--grid)"/>
+  <text x="62" y="99.00000000000028" class="t t-s t-m" text-anchor="end">4,6</text>
+  <line x1="70" y1="30.0" x2="710" y2="30.0" style="stroke:var(--grid)"/>
+  <text x="62" y="34.0" class="t t-s t-m" text-anchor="end">4,7</text>
+  <text x="70.0" y="308" class="t t-s t-m" text-anchor="middle">0 %</text>
+  <text x="230.0" y="308" class="t t-s t-m" text-anchor="middle">10 %</text>
+  <text x="390.0" y="308" class="t t-s t-m" text-anchor="middle">20 %</text>
+  <text x="550.0" y="308" class="t t-s t-m" text-anchor="middle">30 %</text>
+  <text x="710.0" y="308" class="t t-s t-m" text-anchor="middle">40 %</text>
+  <text x="390.0" y="328" class="t t-s" text-anchor="middle">peso de Gobierno (los demás criterios se reparten el resto)</text>
+  <polyline points="70.0,40.26315789473702 102.0,49.1578947368418 134.0,58.05263157894774 166.0,66.94736842105254 198.0,75.84210526315792 230.0,84.73684210526326 262.0,93.63157894736864 294.0,102.52631578947401 326.0,111.42105263157879 358.0,120.3157894736836 390.0,129.21052631578956 422.0,138.10526315789434 454.0,147.00000000000028 486.0,155.8947368421051 518.0,164.78947368421046 550.0,173.68421052631584 582.0,182.5789473684212 614.0,191.47368421052656 646.0,200.36842105263136 678.0,209.2631578947367 710.0,218.15789473684208" fill="none" class="s-apl" style="stroke-width:3"/>
+  <polyline points="70.0,211.31578947368388 102.0,203.78947368421075 134.0,196.263157894737 166.0,188.7368421052633 198.0,181.21052631578954 230.0,173.68421052631584 262.0,166.15789473684208 294.0,158.63157894736835 326.0,151.10526315789463 358.0,143.57894736842093 390.0,136.05263157894717 422.0,128.52631578947344 454.0,121.00000000000028 486.0,113.47368421052656 518.0,105.94736842105283 550.0,98.4210526315791 582.0,90.89473684210537 614.0,83.36842105263162 646.0,75.84210526315792 678.0,68.31578947368419 710.0,60.78947368421103" fill="none" style="stroke:var(--d-sis);stroke-width:3"/>
+  <text x="706.0" y="237.8500000000002" class="t t-b k-apl" text-anchor="end">Strands</text>
+  <text x="706.0" y="52.55000000000035" class="t t-b k-sis" text-anchor="end">Microsoft AF</text>
+  <line x1="150.0" y1="30" x2="150.0" y2="290" class="ln ln-d"/>
+  <text x="155.0" y="42" class="t t-s" text-anchor="start">peso inicial: 5 %</text>
+  <line x1="402.8" y1="30" x2="402.8" y2="290" class="ln ln-d"/>
+  <text x="407.8" y="42" class="t t-s t-b" text-anchor="start">se cruzan: cerca de 21 %</text>
+  <circle cx="402.8" cy="133.02499999999998" r="6" style="fill:var(--warm)"/>
+</svg></div><figcaption><b>Dónde se cruzan Strands y Microsoft AF.</b> Un gráfico de líneas. En el eje horizontal, el peso del gobierno de 0 a 40 % (los demás criterios se reparten el resto). En el vertical, el puntaje de 4,3 a 4,7. La línea de Strands baja de 4,68 a 4,41; la de Microsoft AF sube de 4,42 a 4,65. Se cruzan cerca del 21 %. Una marca vertical indica el peso inicial de 5 %, donde Strands va adelante, y otra el cruce.</figcaption></figure><div class="prose"><p>Este es el gráfico que conviene mostrar en la reunión: no «gana Strands», sino «gana Strands mientras el gobierno pese menos de un 21 %». Mueve el peso de cualquier criterio y elige dos frameworks: el laboratorio dibuja las líneas y te dice dónde se cruzan.</p></div><div class="lab" id="12-lab-2"><div class="lab-title"><span class="tag">Laboratorio</span><h3>Sensibilidad: elige dos frameworks y mira desde qué peso se cruzan</h3></div><p class="hint">Elige dos frameworks y un criterio. Mueve el peso del criterio de 0 a 100 %, con los demás repartiéndose el resto, y mira las dos líneas de puntaje y el punto donde se cruzan. Prueba con Mastra y Strands sobre orquestación, y con LangGraph y Pydantic AI: mira por qué esas dos líneas nunca se separan.</p><style>
+[id="12-lab-2"] .c12l2-ctl{display:grid;gap:4px;font:600 .86rem var(--f-display)}
+[id="12-lab-2"] .c12l2-lienzo{overflow-x:auto;border-radius:8px}
+[id="12-lab-2"] .c12l2-svg{width:100%;height:auto;display:block;background:var(--card);border:1px solid var(--line);border-radius:8px}
+[id="12-lab-2"] .c12l2-svg text{font:500 11px var(--f-display);fill:var(--muted)}
+[id="12-lab-2"] .c12l2-svg text.b{font-weight:700;fill:var(--ink)}
+</style>
+<div class="ctls">
+  <label class="c12l2-ctl">Framework A <select id="c12l2-a"></select></label>
+  <label class="c12l2-ctl">Framework B <select id="c12l2-b"></select></label>
+  <label class="c12l2-ctl">Criterio que se mueve <select id="c12l2-c"></select></label>
+  <label class="ctl">Peso del criterio <output id="c12l2-vw"></output><input type="range" id="c12l2-w" min="0" max="100" step="1" value="10"></label>
+</div>
+<div class="c12l2-lienzo"><svg class="c12l2-svg" id="c12l2-svg" viewBox="0 0 620 330" role="img" aria-label="Gráfico de líneas con el puntaje de dos frameworks según el peso de un criterio de 0 a 100 por ciento; los demás pesos se reparten el resto"></svg></div>
+<div class="readout texto" id="c12l2-out" aria-live="polite"></div></div><div class="practica"><div class="practica-title"><span class="tag">En la terminal</span><h3>Calcula dónde se cruzan dos frameworks</h3></div><p>Con el archivo <code>matriz.py</code> de la práctica anterior, vas a agregar la sensibilidad. Agrega al final del archivo estas dos funciones y el bucle que las usa:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">def con_peso(pesos, criterio, nuevo):</span>
+<span class="ln">    """Cambia un peso a `nuevo` (en %) y reparte el resto en la misma proporción."""</span>
+<span class="ln">    k = CRITERIOS.index(criterio)</span>
+<span class="ln">    resto = sum(pesos) - pesos[k]</span>
+<span class="ln">    return [nuevo if i == k else p * (100 - nuevo) / resto for i, p in enumerate(pesos)]</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">def cruce(a, b, criterio):</span>
+<span class="ln">    """Peso (%) del criterio desde el que `a` y `b` se igualan, o None si no se cruzan."""</span>
+<span class="ln">    d = lambda x: puntaje(NOTAS[a], con_peso(PESOS, criterio, x)) - puntaje(NOTAS[b], con_peso(PESOS, criterio, x))</span>
+<span class="ln">    d0, d100 = d(0), d(100)</span>
+<span class="ln">    if d0 == d100 or d0 * d100 &gt; 0:</span>
+<span class="ln">        return None</span>
+<span class="ln">    return 100 * d0 / (d0 - d100)</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">for a, b, criterio in [("Strands", "Microsoft AF", "Gobierno"),</span>
+<span class="ln">                       ("LangGraph", "Microsoft AF", "Seguridad"),</span>
+<span class="ln">                       ("Mastra", "Strands", "Orquestación"),</span>
+<span class="ln">                       ("LangGraph", "Pydantic AI", "Seguridad")]:</span>
+<span class="ln">    x = cruce(a, b, criterio)</span>
+<span class="ln">    print(f"{a} y {b} sobre {criterio}:", "no se cruzan" if x is None else f"se igualan con {x:.1f} %")</span></code></pre><button type="button" class="ver-todo" aria-expanded="false">Ver las 22 líneas</button><button type="button" class="copiar copiar-todo">Copiar</button></div><p>Córrelo igual que antes y responde:</p><ol class="steps"><li><span>¿Qué peso de gobierno iguala a Strands y Microsoft AF? Compáralo con el 5 % inicial.</span></li><li><span>¿Por qué LangGraph y Pydantic AI «no se cruzan» sobre ningún criterio? Mira sus dos filas de notas.</span></li><li><span>Cambia la nota de Seguridad de Microsoft AF de 5 a 4 y vuelve a correr la primera línea. ¿Qué pasa con el cruce?</span></li><li><span>Cambia una sola nota de Strands (por ejemplo, durabilidad de 4 a 5) y mira el ranking de los pesos iniciales. ¿Cuántos puntos de ranking mueve una nota de opinión?</span></li></ol><p><b>Qué observar:</b> el cruce depende de la diferencia entre las notas de los dos frameworks: dos filas idénticas nunca se cruzan, porque ningún peso las separa, y una sola nota cambiada reordena a los vecinos. Con notas de opinión que tienen un margen de error de un punto, la mayoría de los cruces son parte de ese margen.</p></div></section>
+<section><h2>Puntuaciones de opinión frente a mediciones propias</h2><div class="prose"><p>Mira otra vez el ranking: 4,85, 4,85, 4,65, 4,65, 4,45, 4,35, 4,15 y 3,90. Ocho frameworks entre 3,90 y 4,85: caben en menos de un punto de una escala que va de 1 a 5. Siete de los ocho están entre 4,15 y 4,85. Y hay dos empates exactos.</p></div><figure class="fig fig-comparacion" id="12-diagrama-5"><div class="lienzo"><svg viewBox="0 0 760 355" role="img" aria-label="Barras horizontales con el puntaje de cada framework en la escala de 1 a 5, dibujadas desde 1: LangGraph 4,85, Pydantic AI 4,85, Strands 4,65, Mastra 4,65, Microsoft AF 4,45, Google ADK 4,35, OpenAI SDK 4,15 y CrewAI 3,90; una banda de más o menos 0,15 alrededor de 4,5 muestra lo que mueve el puntaje un punto de cambio en la nota de un criterio de peso 15">
+  <defs>
+  </defs>
+  <text x="15" y="20" class="t t-b" text-anchor="start">Puntaje ponderado con los pesos iniciales (escala de 1 a 5)</text>
+  <line x1="140.0" y1="34" x2="140.0" y2="300" style="stroke:var(--grid)"/>
+  <text x="140.0" y="318" class="t t-s t-m" text-anchor="middle">1</text>
+  <line x1="270.0" y1="34" x2="270.0" y2="300" style="stroke:var(--grid)"/>
+  <text x="270.0" y="318" class="t t-s t-m" text-anchor="middle">2</text>
+  <line x1="400.0" y1="34" x2="400.0" y2="300" style="stroke:var(--grid)"/>
+  <text x="400.0" y="318" class="t t-s t-m" text-anchor="middle">3</text>
+  <line x1="530.0" y1="34" x2="530.0" y2="300" style="stroke:var(--grid)"/>
+  <text x="530.0" y="318" class="t t-s t-m" text-anchor="middle">4</text>
+  <line x1="660.0" y1="34" x2="660.0" y2="300" style="stroke:var(--grid)"/>
+  <text x="660.0" y="318" class="t t-s t-m" text-anchor="middle">5</text>
+  <rect x="575.5" y="34" width="39.0" height="266" style="fill:var(--warm);opacity:.10"/>
+  <text x="595.0" y="48" class="t t-xs t-b" text-anchor="middle" style="fill:var(--warm)">±0,15</text>
+  <text x="132" y="74" class="t t-s" text-anchor="end">LangGraph</text>
+  <rect x="140" y="60" width="500.5" height="20" rx="4" class="c-apl"/>
+  <text x="646.5" y="74" class="t t-s t-b" text-anchor="start">4,85</text>
+  <text x="132" y="104" class="t t-s" text-anchor="end">Pydantic AI</text>
+  <rect x="140" y="90" width="500.5" height="20" rx="4" class="c-apl"/>
+  <text x="646.5" y="104" class="t t-s t-b" text-anchor="start">4,85</text>
+  <text x="132" y="134" class="t t-s" text-anchor="end">Strands</text>
+  <rect x="140" y="120" width="474.5" height="20" rx="4" class="c-apl"/>
+  <text x="620.5" y="134" class="t t-s t-b" text-anchor="start">4,65</text>
+  <text x="132" y="164" class="t t-s" text-anchor="end">Mastra</text>
+  <rect x="140" y="150" width="474.5" height="20" rx="4" class="c-apl"/>
+  <text x="620.5" y="164" class="t t-s t-b" text-anchor="start">4,65</text>
+  <text x="132" y="194" class="t t-s" text-anchor="end">Microsoft AF</text>
+  <rect x="140" y="180" width="448.5" height="20" rx="4" class="c-apl"/>
+  <text x="594.5" y="194" class="t t-s t-b" text-anchor="start">4,45</text>
+  <text x="132" y="224" class="t t-s" text-anchor="end">Google ADK</text>
+  <rect x="140" y="210" width="435.5" height="20" rx="4" class="c-apl"/>
+  <text x="581.5" y="224" class="t t-s t-b" text-anchor="start">4,35</text>
+  <text x="132" y="254" class="t t-s" text-anchor="end">OpenAI SDK</text>
+  <rect x="140" y="240" width="409.5" height="20" rx="4" class="c-apl"/>
+  <text x="555.5" y="254" class="t t-s t-b" text-anchor="start">4,15</text>
+  <text x="132" y="284" class="t t-s" text-anchor="end">CrewAI</text>
+  <rect x="140" y="270" width="377.0" height="20" rx="4" class="c-apl"/>
+  <text x="523.0" y="284" class="t t-s t-b" text-anchor="start">3,90</text>
+  <text x="380" y="340" class="t t-s t-m" text-anchor="middle">Casi todo cae entre 4 y 5, y hay dos empates exactos.</text>
+</svg></div><figcaption><b>Los ocho puntajes en la escala de 1 a 5.</b> Barras horizontales, una por framework, con el valor al final: LangGraph 4,85, Pydantic AI 4,85, Strands 4,65, Mastra 4,65, Microsoft AF 4,45, Google ADK 4,35, OpenAI SDK 4,15 y CrewAI 3,90. Una banda sombreada de ±0,15 marca lo que mueve el puntaje cambiar en un punto la nota de un criterio de peso 15, y alcanza a tapar la diferencia entre varios vecinos. Las barras están dibujadas desde 1, para ver cuánto del rango real se usa.</figcaption></figure><div class="prose"><p>¿Qué quiere decir eso? Tres cosas, y son la lección del capítulo.</p><ol class="steps"><li><span><b>Casi todos empatan entre 4 y 5.</b> Cuando los evaluadores dan 4 o 5 a casi todo, la escala pierde resolución: un 4 y un 5 no son una diferencia medida, son «bueno» y «muy bueno», y la décima de diferencia del promedio se parece más a cuántos cincos puso cada uno que a una diferencia en la herramienta.</span></li><li><span><b>La matriz muestra prioridades, no decide.</b> Lo que enseña es qué decisión sale de cada conjunto de pesos: «si lo más importante es el gobierno, queda adelante Microsoft AF; si es la durabilidad y la orquestación, LangGraph o Pydantic AI». Esa conversación entre quienes eligen los pesos es el valor de la matriz.</span></li><li><span><b>Las notas de opinión se reemplazan por mediciones.</b> La valoración inicial sirve para decidir qué probar primero, y no más. Para decidir de verdad hacen falta <b>mediciones propias</b>: las mismas quince tareas, con los mismos modelos y los mismos datos, y indicadores como la tasa de éxito, el costo por éxito, la recuperación y la resistencia a instrucciones maliciosas. Eso es el <a href="13-prueba-de-concepto.html">capítulo 13</a>, y las notas de la matriz se sustituyen allí por números que alguien midió.</span></li></ol></div><div class="analogia"><b>Imagínalo así</b><p>La matriz es el currículum de los candidatos: cada uno trae buenas referencias, y todas parecen igual de buenas. La prueba de concepto es la jornada de prueba, donde cada candidato resuelve la misma tarea delante de ti. El currículum sirve para decidir a quién invitar; la decisión se toma después de verlos trabajar.</p></div></section>
+<section><h2>Fuentes y fechas de corte: cómo envejece una comparación</h2><div class="prose"><p>Una comparación de frameworks de agentes envejece rápido. Cada pocas semanas aparece una versión que agrega un harness, cambia una licencia, mueve algo de «experimental» a «estable» o deja de mantener una pieza. Una nota que era cierta en diciembre puede dejar de serlo en febrero. Por eso toda matriz seria lleva tres cosas junto a sus notas:</p><ul><li><b>Fecha de corte</b> (<i>cutoff date</i>): hasta cuándo es válida. La de este curso es el 13 de diciembre de 2026 para las notas, y diciembre de 2026 para cada ficha de framework.</li><li><b>Fuente de cada afirmación</b>: qué documentación o qué repositorio la respalda. Las valoraciones de este capítulo salen de un análisis interno de arquitectura del propio equipo que <b>no tuvo verificación externa</b>, y lo dice así. Por eso el curso comprueba cada afirmación sobre un producto en su documentación oficial antes de escribirla, y lo que no se pudo comprobar no se afirma.</li><li><b>Versión evaluada</b>: «el framework X en su versión 2.4, revisada el 10 de diciembre» es un dato; «el framework X» a secas, no.</li></ul><p>Tres hábitos mantienen la matriz útil:</p><div class="tbl"><table><thead><tr><th>Hábito</th><th>Cómo se hace</th></tr></thead><tbody><tr><td>Fechar cada nota</td><td>Una columna de fecha y de fuente junto a cada puntaje</td></tr><tr><td>Reevaluar con un disparador</td><td>Una versión mayor, un cambio de licencia o de precios de un componente que se usa</td></tr><tr><td>Separar lo experimental</td><td>Marcar con una nota qué parte del framework está en estado experimental o en vista previa, porque no puede pesar igual que lo estable</td></tr></tbody></table></div><p>Y una advertencia sobre las tablas de otros. Una tabla comparativa publicada en un blog, un artículo de un proveedor o un resultado de benchmark (<i>benchmark</i>) viene con la fecha, los modelos, los datos y los criterios de quien la hizo, que no son los de tu empresa. Sirven para saber qué mirar; no para reemplazar tu prueba. Un proveedor que publica una comparación donde su producto gana no está mintiendo necesariamente: está midiendo lo que mejor sabe hacer con las reglas que eligió.</p></div><div class="ml"><b>En la práctica</b><p>El equipo de Rubén guarda la matriz en el mismo repositorio que el resto de la documentación de la plataforma, como un archivo de datos en formato YAML (texto plano de claves y valores, legible por personas) llamado <code>matriz.yml</code>, con una entrada por nota: valor, fuente, versión y fecha. El script de la práctica lee ese archivo y calcula el ranking, así que cualquiera puede cambiar los pesos y ver el resultado, y una nota nueva entra por una solicitud de cambio revisada. Cuando llegan los resultados del capítulo 13, las notas de opinión se reemplazan una por una y la columna de la fuente cambia de «valoración del equipo» a «prueba T08, diez corridas».</p></div><div class="prose"><p>El criterio de este capítulo cabe en una frase.</p><p><b>Una matriz no decide: muestra qué prioridades llevan a cada decisión.</b></p></div><div class="quiz"><h3>Pruébate</h3><details><summary>¿Cómo se calcula el puntaje ponderado de un framework?</summary><p>Se multiplica cada nota por el peso de su criterio, se suman los productos y se divide entre la suma de los pesos. Con los pesos iniciales (suma 100), LangGraph da 485 / 100 = 4,85.</p></details><details><summary>Si duplicas todos los pesos, ¿cambia el ranking?</summary><p>No. La normalización divide entre la suma de los pesos, así que solo importa la proporción entre ellos.</p></details><details><summary>¿De dónde vienen las notas de la matriz y qué no son?</summary><p>Son la valoración cualitativa inicial del equipo de Rubén (escala de 1 a 5, juicio de arquitectura con fecha de corte del 13 de diciembre de 2026). No son una medición, un benchmark ni una certificación.</p></details><details><summary>Un framework saca 5 en todo y 1 en seguridad. ¿Por qué no se puede dejar que el promedio lo juzgue?</summary><p>Porque el promedio compensa: con los pesos iniciales sacaría 4,60 y quedaría por encima de Microsoft AF. Los requisitos de seguridad no se compensan: se filtran antes de puntuar y se verifican con pruebas.</p></details><details><summary>¿Qué muestra un análisis de sensibilidad?</summary><p>Cuánto tendría que cambiar un peso para que cambie el ganador o el orden de dos opciones. Por ejemplo, el peso del gobierno tendría que pasar de 5 % a cerca de 21 % para que Microsoft AF alcance a Strands.</p></details><details><summary>LangGraph y Pydantic AI tienen 4,85. ¿Puede la matriz desempatarlos moviendo los pesos?</summary><p>No: sus diez notas son idénticas, así que ningún peso las separa. Hace falta otra información: la prueba de concepto y los requisitos del equipo, como el lenguaje.</p></details><details><summary>¿Por qué se vuelve a poner una fecha de corte junto a cada nota?</summary><p>Porque los frameworks cambian cada pocas semanas: versiones, licencias y funciones experimentales que pasan a estables. Una nota sin fecha ni fuente no se puede revisar.</p></details></div><div class="investiga"><h3>Para investigar</h3><p class="hint">Estas preguntas no se responden en el capítulo: búscalas por tu cuenta.</p><ol><li>¿Qué es el método AHP (<i>Analytic Hierarchy Process</i>) y cómo obtiene los pesos de una comparación entre pares en vez de asignarlos a mano?<small>Pista: busca «Analytic Hierarchy Process Saaty pairwise comparison».</small></li><li>¿Qué es la frontera de Pareto y cómo ayuda a descartar opciones sin necesidad de fijar pesos?<small>Pista: busca «Pareto front multi-criteria decision».</small></li><li>¿Qué diferencia hay entre una escala ordinal (1 a 5) y una de razón, y por qué promediar notas ordinales es discutible?</li><li>¿Qué es un análisis de sensibilidad de una vía frente a uno de Monte Carlo en una decisión con varios criterios?</li><li>¿Qué es la inversión de rango (<i>rank reversal</i>) en los métodos de decisión multicriterio y por qué agregar una opción nueva puede cambiar el orden de las demás?<small>Pista: busca «rank reversal AHP».</small></li></ol></div><div class="vids"><span>Para saber más</span><a class="vid" href="https://en.wikipedia.org/wiki/Multiple-criteria_decision_analysis" target="_blank" rel="noopener">Multiple-criteria decision analysis (Wikipedia) <small>lectura, en inglés</small></a><a class="vid" href="https://en.wikipedia.org/wiki/Weighted_sum_model" target="_blank" rel="noopener">Weighted sum model (Wikipedia) <small>lectura, en inglés</small></a><a class="vid" href="https://pydantic.dev/docs/ai/" target="_blank" rel="noopener">Documentación de Pydantic AI <small>documentación, en inglés</small></a><a class="vid" href="https://www.anthropic.com/engineering/building-effective-agents" target="_blank" rel="noopener">Building effective agents (Anthropic) <small>lectura, en inglés</small></a></div></section>
+<label class="got"><input type="checkbox" id="got"> Lo tengo claro</label>
+<nav class="pager" id="pager" aria-label="Capítulo anterior y siguiente"></nav>
+</main>
+</div>
+<footer><span>Generado, editado y curado por <a href="https://www.linkedin.com/in/alexander-ramirez-morales/" target="_blank" rel="noopener">Alexander A. Ramírez M.</a></span><span>El contenido se comparte bajo la licencia <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.es" target="_blank" rel="noopener">CC BY-SA 4.0, Atribución/Reconocimiento-CompartirIgual 4.0 Internacional</a>.</span><span>© 2002–<span data-anio>2026</span> Alexander A. Ramírez M. · <a href="https://www.linkedin.com/in/alexander-ramirez-morales/" target="_blank" rel="noopener">LinkedIn</a> · <a href="https://github.com/aaramirez" target="_blank" rel="noopener">GitHub</a></span><script>document.querySelectorAll('[data-anio]').forEach(function (e) { e.textContent = new Date().getFullYear(); });</script></footer>
+</div>
+<script src="assets/lab.js"></script>
+<script>
+(function(){
+  const $=s=>document.querySelector(s);
+  const CR=["Autonomía","Orquestación","Harness","Interoperabilidad","Durabilidad","Seguridad","AgentOps","Portabilidad","Fábrica de software","Gobierno"];
+  const P0=[10,10,15,10,10,10,10,5,15,5];
+  const N={"Strands":[5,4,5,5,4,4,5,5,5,4],"LangGraph":[5,5,5,5,5,4,5,5,5,4],"Microsoft AF":[4,5,4,5,5,5,4,4,4,5],"Google ADK":[5,5,4,5,4,4,4,4,4,5],"OpenAI SDK":[5,3,5,4,3,4,4,4,5,3],"Pydantic AI":[5,5,5,5,5,4,5,5,5,4],"CrewAI":[4,4,4,4,4,3,4,4,4,4],"Mastra":[5,5,5,4,4,4,5,5,5,4]};
+  const PRE={"Pesos iniciales":P0,"Todos iguales":[10,10,10,10,10,10,10,10,10,10],"Seguridad y gobierno primero":[5,5,10,5,10,25,5,0,10,25],"Durabilidad y orquestación primero":[5,20,10,5,25,5,5,0,10,5],"Fábrica y harness primero":[5,5,25,5,5,5,5,0,40,5]};
+  const f2=x=>x.toFixed(2).replace('.',',');
+  const sc=(n,w)=>{const s=w.reduce((a,b)=>a+b,0);return s>0?n.reduce((a,v,i)=>a+v*w[i],0)/s:0;};
+  const orden=(w)=>Object.keys(N).map(k=>({k,p:sc(N[k],w)})).sort((a,b)=>b.p-a.p);
+  const base=orden(P0).map(x=>x.k);
+  const ctls=$('#c12l1-ctls');
+  CR.forEach((c,i)=>{ctls.insertAdjacentHTML('beforeend',`<label class="ctl">${c} <output id="c12l1-o${i}"></output><input type="range" id="c12l1-s${i}" min="0" max="40" step="1" value="${P0[i]}"></label>`);});
+  const pre=$('#c12l1-pre');
+  Object.keys(PRE).forEach(k=>{const b=document.createElement('button');b.type='button';b.textContent=k;b.addEventListener('click',()=>{PRE[k].forEach((v,i)=>{$('#c12l1-s'+i).value=v;});pintar(k);});pre.appendChild(b);});
+  const crit=$('#c12l1-crit');CR.forEach((c,i)=>crit.add(new Option(c,i)));crit.value=5;
+  function pesos(){return CR.map((c,i)=>+$('#c12l1-s'+i).value);}
+  function pintar(preset){
+    const w=pesos(),tot=w.reduce((a,b)=>a+b,0);
+    CR.forEach((c,i)=>{$('#c12l1-o'+i).textContent=tot>0?(100*w[i]/tot).toFixed(1).replace('.',',')+' %':'0 %';});
+    [...pre.children].forEach(b=>b.classList.toggle('on',b.textContent===preset));
+    const k=+crit.value,m=+$('#c12l1-nota').value;
+    const todos=orden(w);
+    const dentro=todos.filter(x=>N[x.k][k]>=m),fuera=todos.filter(x=>N[x.k][k]<m);
+    let h='';
+    dentro.forEach((x,i)=>{
+      const d=base.indexOf(x.k)-i; // lugar inicial menos lugar actual
+      const lug=base.filter(b=>dentro.some(z=>z.k===b)).indexOf(x.k);
+      const mv=d>0?'▲'+d:(d<0?'▼'+(-d):'=');
+      h+=`<div class="c12l1-fila" role="listitem"><span>${i+1}</span><span>${x.k}</span><span class="c12l1-pista"><i style="width:${Math.max(0,(x.p-1)/4*100)}%"></i></span><output>${f2(x.p)} <span class="c12l1-mv">${mv}</span></output></div>`;
+    });
+    fuera.forEach(x=>{h+=`<div class="c12l1-fila fuera" role="listitem"><span>–</span><span>${x.k}</span><span class="c12l1-pista"><i style="width:${Math.max(0,(x.p-1)/4*100)}%"></i></span><output>fuera</output></div>`;});
+    $('#c12l1-rank').innerHTML=h;
+    // lectura
+    if(tot===0){$('#c12l1-out').innerHTML='<span class="warn">Todos los pesos están en cero: no hay qué ponderar. Sube alguno.</span>';return;}
+    const top=dentro[0],ult=dentro[dentro.length-1];
+    let emp=0;for(let i=1;i<dentro.length;i++)if(Math.abs(dentro[i].p-dentro[i-1].p)<1e-9)emp++;
+    const lideres=dentro.filter(x=>Math.abs(x.p-top.p)<1e-9).map(x=>x.k);
+    let t=`<span class="big">${lideres.length>1?'Empatan arriba: '+lideres.join(' y '):'Lidera '+top.k} (${f2(top.p)})</span>`;
+    t+=`<span>Entre el primero y el último hay ${f2(top.p-ult.p)} puntos en una escala de 1 a 5. Empates exactos entre vecinos: ${emp}.</span>`;
+    if(fuera.length)t+=`<span class="warn">Un requisito mínimo filtra a: ${fuera.map(x=>x.k).join(', ')}. Su puntaje era ${fuera.map(x=>f2(x.p)).join(', ')}: el promedio no lo habría detenido.</span>`;
+    if(!preset&&JSON.stringify(w)!==JSON.stringify(P0)&&top.k!==base[0])t+=`<span>Con estos pesos el primer lugar cambió respecto de los pesos iniciales (allí lideraba ${base[0]}).</span>`;
+    t+=`<span>Las notas son una valoración cualitativa del equipo de Rubén (diciembre de 2026), no una medición: la matriz muestra prioridades, no decide.</span>`;
+    $('#c12l1-out').innerHTML=t;
+  }
+  CR.forEach((c,i)=>$('#c12l1-s'+i).addEventListener('input',()=>pintar()));
+  crit.addEventListener('change',()=>pintar());$('#c12l1-nota').addEventListener('change',()=>pintar());
+  pintar('Pesos iniciales');
+})();
+</script>
+<script>
+(function(){
+  const $=s=>document.querySelector(s);
+  const CR=["Autonomía","Orquestación","Harness","Interoperabilidad","Durabilidad","Seguridad","AgentOps","Portabilidad","Fábrica de software","Gobierno"];
+  const P0=[10,10,15,10,10,10,10,5,15,5];
+  const N={"Strands":[5,4,5,5,4,4,5,5,5,4],"LangGraph":[5,5,5,5,5,4,5,5,5,4],"Microsoft AF":[4,5,4,5,5,5,4,4,4,5],"Google ADK":[5,5,4,5,4,4,4,4,4,5],"OpenAI SDK":[5,3,5,4,3,4,4,4,5,3],"Pydantic AI":[5,5,5,5,5,4,5,5,5,4],"CrewAI":[4,4,4,4,4,3,4,4,4,4],"Mastra":[5,5,5,4,4,4,5,5,5,4]};
+  const F=Object.keys(N);
+  const f2=x=>x.toFixed(2).replace('.',','),f1=x=>x.toFixed(1).replace('.',',');
+  const A=$('#c12l2-a'),B=$('#c12l2-b'),C=$('#c12l2-c'),W=$('#c12l2-w');
+  F.forEach((f,i)=>{A.add(new Option(f,f));B.add(new Option(f,f));});
+  CR.forEach((c,i)=>C.add(new Option(c,i)));
+  A.value="Strands";B.value="Microsoft AF";C.value=9;
+  function pesos(k,x){const resto=P0.reduce((a,b)=>a+b,0)-P0[k];return P0.map((p,i)=>i===k?x:p*(100-x)/resto);}
+  const sc=(n,w)=>n.reduce((a,v,i)=>a+v*w[i],0)/w.reduce((a,b)=>a+b,0);
+  function pintar(){
+    const a=A.value,b=B.value,k=+C.value,x=+W.value;
+    $('#c12l2-vw').textContent=x+' %';
+    const da=t=>sc(N[a],pesos(k,t))-sc(N[b],pesos(k,t));
+    const d0=da(0),d100=da(100);
+    let cruce=null;
+    if(Math.abs(d0)>1e-12||Math.abs(d100)>1e-12){if(d0*d100<0)cruce=100*d0/(d0-d100);}
+    // dibujo
+    const X0=56,Y0=20,Wd=540,H=230;
+    const vals=[];for(let t=0;t<=100;t+=5){vals.push(sc(N[a],pesos(k,t)),sc(N[b],pesos(k,t)));}
+    let mn=Math.min(...vals),mx=Math.max(...vals);
+    if(mx-mn<0.2){const c=(mx+mn)/2;mn=c-0.1;mx=c+0.1;}
+    mn=Math.floor(mn*10)/10-0.05;mx=Math.ceil(mx*10)/10+0.05;
+    const px=t=>X0+t/100*Wd,py=v=>Y0+H-(v-mn)/(mx-mn)*H;
+    let s='';
+    for(let i=0;i<=4;i++){const v=mn+(mx-mn)*i/4;s+=`<line x1="${X0}" y1="${py(v)}" x2="${X0+Wd}" y2="${py(v)}" style="stroke:var(--grid)"/><text x="${X0-6}" y="${py(v)+4}" text-anchor="end">${f2(v)}</text>`;}
+    [0,25,50,75,100].forEach(t=>{s+=`<text x="${px(t)}" y="${Y0+H+16}" text-anchor="middle">${t} %</text>`;});
+    s+=`<text x="${X0+Wd/2}" y="${Y0+H+34}" text-anchor="middle">peso de ${CR[k]} (los demás se reparten el resto)</text>`;
+    const pl=(n,col,dash)=>{let p='';for(let t=0;t<=100;t+=2)p+=`${px(t)},${py(sc(n,pesos(k,t)))} `;return `<polyline points="${p}" fill="none" style="stroke:var(${col});stroke-width:3${dash?';stroke-dasharray:7 5':''}"/>`;};
+    s+=pl(N[a],'--accent',false)+pl(N[b],'--warm',a===b);
+    s+=`<line x1="${px(P0[k])}" y1="${Y0}" x2="${px(P0[k])}" y2="${Y0+H}" style="stroke:var(--muted);stroke-dasharray:3 4"/><text x="${px(P0[k])+4}" y="${Y0+11}">inicial ${P0[k]} %</text>`;
+    s+=`<line x1="${px(x)}" y1="${Y0}" x2="${px(x)}" y2="${Y0+H}" style="stroke:var(--ink);stroke-width:1.5"/>`;
+    if(cruce!==null)s+=`<circle cx="${px(cruce)}" cy="${py(sc(N[a],pesos(k,cruce)))}" r="6" style="fill:var(--good)"/><text x="${Math.min(px(cruce)+8,X0+Wd-110)}" y="${py(sc(N[a],pesos(k,cruce)))-10}" class="b">cruce ${f1(cruce)} %</text>`;
+    s+=`<text x="${X0}" y="${Y0+H+54}" class="b" style="fill:var(--accent)">— ${a}</text><text x="${X0+170}" y="${Y0+H+54}" class="b" style="fill:var(--warm)">— ${b}</text>`;
+    $('#c12l2-svg').innerHTML=s;
+    // lectura
+    const pa=sc(N[a],pesos(k,x)),pb=sc(N[b],pesos(k,x));
+    let t=`<span class="big">Con ${CR[k]} al ${x} %: ${a} ${f2(pa)} · ${b} ${f2(pb)}</span>`;
+    if(a===b)t+='<span>Elegiste el mismo framework dos veces: las líneas se superponen.</span>';
+    else if(Math.abs(d0)<1e-12&&Math.abs(d100)<1e-12)t+=`<span class="warn">No se cruzan nunca: sus diez notas son idénticas (o iguales en lo que pesa), así que ningún peso los separa. Ningún cambio de pesos desempata: hace falta otra información, como las pruebas del capítulo 13.</span>`;
+    else if(cruce===null){const l=d0>0?a:b;t+=`<span>No se cruzan entre 0 y 100 %: ${l} queda por delante con cualquier peso de ${CR[k]}.</span>`;}
+    else{
+      const pi=P0[k],ini=da(pi)>0?a:(da(pi)<0?b:'ninguno (empate)');
+      t+=`<span><b>Se igualan con ${CR[k]} al ${f1(cruce)} %.</b> Con el peso inicial (${pi} %) va adelante ${ini}.</span>`;
+      const dist=Math.abs(cruce-pi);
+      t+=`<span>El peso tendría que moverse ${f1(dist)} puntos porcentuales ${cruce>pi?'hacia arriba':'hacia abajo'} para cambiar el orden entre estos dos. ${dist<5?'Es un margen muy corto: el orden es frágil.':dist>20?'Es un cambio grande: el orden es estable.':'Es un cambio moderado.'}</span>`;
+    }
+    t+='<span>Valoración cualitativa del equipo, no una medición (diciembre de 2026).</span>';
+    $('#c12l2-out').innerHTML=t;
+  }
+  [A,B,C].forEach(e=>e.addEventListener('change',pintar));W.addEventListener('input',pintar);
+  pintar();
+})();
+</script>
+</body>
+</html>

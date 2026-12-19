@@ -1,0 +1,430 @@
+<!doctype html>
+<html lang="es">
+<head>
+<!-- Google Tag Manager -->
+<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+})(window,document,'script','dataLayer','GTM-KX76XF8R');</script>
+<!-- End Google Tag Manager -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Cuatro capas · Frameworks de agentes · Frameworks de agentes</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="Cómo elegir el framework con que se construyen los agentes de una empresa sin quedar atado a él: las capas que se confunden (framework, harness, runtime y plataforma), las dos filosofías (decide el modelo o decide el grafo), los patrones multiagente, ocho frameworks del mercado con sus fortalezas y riesgos, lo que ninguno trae, la matriz ponderada, la prueba de concepto reproducible y el contrato común que permite cambiar de runtime.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=JetBrains+Mono:wght@400;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400;1,8..60,600&display=swap">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<!-- Google Tag Manager (noscript) -->
+<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-KX76XF8R"
+height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+<!-- End Google Tag Manager (noscript) -->
+<div class="wrap" data-page="cuatro-capas">
+<header class="topbar"><a class="brand" href="index.html">Frameworks de <b>agentes</b></a><span class="eyebrow">Curso visual e interactivo · Datos e inteligencia artificial</span><a class="al-sitio" href="https://aaramirez.github.io/">← Todos los cursos</a></header>
+<div class="layout">
+<nav class="toc" id="toc" aria-label="Ruta de aprendizaje"></nav>
+<main>
+<header class="page-head"><span class="num">CAPÍTULO 01 DE 14</span><h1>Framework, harness, runtime y plataforma: cuatro capas que se confunden</h1><p class="lede">Cada mes aparece un «framework de agentes» nuevo, y las tablas que los comparan ponen en la misma fila una biblioteca de Python, un agente ya armado y un servicio de la nube. Este capítulo separa cuatro capas para que cada pregunta de elección se haga a la capa correcta.</p><p class="descargas"><a href="01-cuatro-capas.md" download>Descargar en Markdown (.md)</a><a href="curso-completo.md" download>El curso completo (.md)</a></p></header>
+<section><h2>El problema: tablas comparativas que mezclan una librería con un servicio administrado</h2><div class="prose"><p>Rubén Aldana, ingeniero de plataforma de la empresa de servicios ficticia, tiene un encargo: decir con qué se construirán los agentes de la empresa. Busca «mejores frameworks de agentes» y encuentra una tabla con diez filas. En una fila hay una biblioteca de Python que se instala con <code>pip</code>; en la siguiente, un agente de código que se usa en la terminal; en otra, un servicio de la nube que se paga por consumo. La tabla les pone una nota de 1 a 5 en «seguridad», «escalabilidad» y «facilidad». Las tres cosas se llaman «framework» en el título.</p><p>El error no está en las notas, sino en la comparación. Esas tres cosas resuelven problemas distintos, y la pregunta «¿cuál es más seguro?» tiene tres respuestas que no se pueden restar.</p></div><div class="analogia"><b>Imagínalo así</b><p>Para mover mercancía necesitas un motor, un camión armado y una empresa de transporte. Un motor (la biblioteca) es lo que un mecánico puede montar como quiera. Un camión armado (el agente ya listo) ya sabe arrancar y llevar carga. Una empresa de transporte (el servicio) pone además la flota, los conductores y el seguro. Una tabla que pregunte «¿cuál es más rápido: el motor, el camión o la empresa?» no sirve para decidir nada.</p></div><div class="prose"><p>La solución de este curso es separar <b>cuatro capas</b> (<i>layers</i>) y hacerle a cada capa su propia pregunta. Las capas se mezclan porque en el mercado los nombres se usan con poco cuidado: la palabra <i>harness</i> (arnés), por ejemplo, la usa un agente de código, un proyecto de código abierto y hasta un servicio administrado de la nube, tres cosas distintas. Aquí cada palabra tiene un solo sentido.</p></div><figure class="fig fig-capas" id="01-diagrama-1"><div class="lienzo"><svg viewBox="0 0 860 475" role="img" aria-label="Las cuatro capas de un agente de empresa, de abajo hacia arriba: framework o SDK, harness, runtime y plataforma o plano de control. Cada capa tiene su pregunta y sus ejemplos. Ningún producto cubre las cuatro por sí solo.">
+  <text x="20" y="22" class="t t-xs t-b t-m">CAPA</text>
+  <text x="450" y="22" class="t t-xs t-b t-m">SU PREGUNTA Y EJEMPLOS DEL MERCADO</text>
+
+  <rect x="20" y="34" width="400" height="86" rx="12" class="c-enl" style="stroke-width:2"/>
+  <text x="38" y="62" class="t t-b k-enl">4 · Plataforma o plano de control</text>
+  <text x="38" y="84" class="t t-s">Identidad, permisos, catálogo, presupuesto</text>
+  <text x="38" y="102" class="t t-s">y gobierno: es de la empresa</text>
+  <text x="450" y="62" class="t t-b">¿Quién es el empleado y qué puede hacer?</text>
+  <text x="450" y="84" class="t t-s t-m">Puerta de modelos, puerta MCP, registro de skills,</text>
+  <text x="450" y="102" class="t t-s t-m">presupuestos por grupo (la empresa ficticia)</text>
+
+  <rect x="20" y="132" width="400" height="86" rx="12" class="c-fis" style="stroke-width:2"/>
+  <text x="38" y="160" class="t t-b k-fis">3 · Runtime</text>
+  <text x="38" y="182" class="t t-s">Dónde corre, cómo se suspende, se recupera</text>
+  <text x="38" y="200" class="t t-s">y escala</text>
+  <text x="450" y="160" class="t t-b">¿Qué pasa si el proceso se cae a la mitad?</text>
+  <text x="450" y="182" class="t t-s t-m">Un proceso local, Temporal (ejecución durable),</text>
+  <text x="450" y="200" class="t t-s t-m">Amazon Bedrock AgentCore Runtime</text>
+
+  <rect x="20" y="230" width="400" height="86" rx="12" class="c-apl" style="stroke-width:2"/>
+  <text x="38" y="258" class="t t-b k-apl">2 · Harness (arnés)</text>
+  <text x="38" y="280" class="t t-s">El agente ya armado: contexto, memoria,</text>
+  <text x="38" y="298" class="t t-s">herramientas y límites con decisiones tomadas</text>
+  <text x="450" y="258" class="t t-b">¿Cómo se comporta el agente?</text>
+  <text x="450" y="280" class="t t-s t-m">Deep Agents, Claude Code, Codex CLI,</text>
+  <text x="450" y="298" class="t t-s t-m">el Harness SDK de Strands</text>
+
+  <rect x="20" y="328" width="400" height="86" rx="12" class="c-tra" style="stroke-width:2"/>
+  <text x="38" y="356" class="t t-b k-tra">1 · Framework o SDK</text>
+  <text x="38" y="378" class="t t-s">Las piezas para programar un agente:</text>
+  <text x="38" y="396" class="t t-s">clase Agent, herramientas, modelos, ganchos</text>
+  <text x="450" y="356" class="t t-b">¿Con qué piezas lo construyo?</text>
+  <text x="450" y="378" class="t t-s t-m">Strands Agents, LangChain y LangGraph,</text>
+  <text x="450" y="396" class="t t-s t-m">OpenAI Agents SDK, Pydantic AI, Mastra…</text>
+
+  <line x1="425" y1="40" x2="425" y2="410" class="ln ln-d"/>
+  <text x="20" y="462" class="t t-s t-m">Ningún producto cubre las cuatro capas por sí solo.</text>
+  <text x="20" y="440" class="t t-s t-m">De abajo hacia arriba: de lo que programa el equipo a lo que gobierna la empresa.</text>
+</svg></div><figcaption><b>Las cuatro capas de un agente de empresa.</b> Se leen de abajo hacia arriba, de lo que programa un desarrollador a lo que gobierna la empresa. El framework o SDK da las piezas; el harness las deja ensambladas; el runtime decide dónde y cómo corre; la plataforma pone identidad, permisos, catálogo y presupuesto. A la derecha, la pregunta que le corresponde a cada capa. Ningún producto cubre las cuatro por sí solo.</figcaption></figure><div class="prose"><p>La frase que resume el capítulo es una pregunta que conviene hacer antes de cualquier comparación: <b>¿qué capa resuelve cada una de estas herramientas?</b> El resto del capítulo define las cuatro capas, una por una, con ejemplos del mercado. Esos ejemplos son para estudiar y comparar; ninguno es una recomendación, y todos llevan una fecha de corte: diciembre de 2026.</p></div></section>
+<section><h2>El framework o SDK (<i>Software Development Kit</i>, kit de desarrollo): las piezas para programar un agente</h2><div class="prose"><p>El <b>framework</b> o <b>SDK</b> es una biblioteca de código que se importa en un programa. Trae las piezas con que se construye un agente: la clase que representa al agente, la forma de declarar herramientas, los adaptadores a los modelos de lenguaje, los ganchos para intervenir y la conexión con herramientas externas. El desarrollador decide cómo se combinan.</p><p>Casi todos los de este curso tienen en su centro una pieza con el mismo aspecto. En Strands Agents es la clase <code>Agent</code>; en el OpenAI Agents SDK, también <code>Agent</code>; en LangChain, la función <code>create_agent</code>; en Pydantic AI, <code>Agent</code>; en CrewAI, <code>Agent</code> con rol, objetivo y trasfondo; en Mastra, <code>Agent</code>. El capítulo 2 los pone lado a lado en un diccionario.</p><p>Lo que define a esta capa es que <b>corre dentro de tu proceso</b>. Un <code>pip install</code> y cuatro líneas bastan para tener un agente que llama a un modelo y usa una herramienta. Si el proceso se cae, el agente se cae con él; si hay que decidir quién puede usarlo, el SDK no lo sabe. Eso no es un defecto: es lo que significa ser una biblioteca.</p><div class="tbl"><table><thead><tr><th>Ejemplo (diciembre de 2026)</th><th>Licencia del paquete</th><th>Lenguajes principales</th></tr></thead><tbody><tr><td><a href="https://strandsagents.com/" target="_blank" rel="noopener">Strands Agents</a></td><td>Apache-2.0</td><td>Python, TypeScript y Rust (este último en vista previa para desarrolladores)</td></tr><tr><td><a href="https://docs.langchain.com/oss/python/langgraph/overview" target="_blank" rel="noopener">LangChain y LangGraph</a></td><td>MIT</td><td>Python y TypeScript</td></tr><tr><td><a href="https://learn.microsoft.com/agent-framework/overview" target="_blank" rel="noopener">Microsoft Agent Framework</a></td><td>MIT</td><td>Python y C#</td></tr><tr><td><a href="https://google.github.io/adk-docs/" target="_blank" rel="noopener">Google ADK</a> (<i>Agent Development Kit</i>, kit de desarrollo de agentes)</td><td>Apache-2.0</td><td>Python (con otros lenguajes)</td></tr><tr><td><a href="https://openai.github.io/openai-agents-python/" target="_blank" rel="noopener">OpenAI Agents SDK</a></td><td>MIT</td><td>Python y TypeScript</td></tr><tr><td><a href="https://ai.pydantic.dev/" target="_blank" rel="noopener">Pydantic AI</a></td><td>MIT</td><td>Python</td></tr><tr><td><a href="https://docs.crewai.com/" target="_blank" rel="noopener">CrewAI</a></td><td>MIT</td><td>Python</td></tr><tr><td><a href="https://mastra.ai/docs" target="_blank" rel="noopener">Mastra</a></td><td>Apache-2.0 (con partes bajo otra licencia)</td><td>TypeScript</td></tr></tbody></table></div><p>Las licencias salen de los metadatos de los paquetes publicados (versiones de diciembre de 2026: Strands 1.70, LangChain 1.7, LangGraph 1.3, Microsoft Agent Framework 1.29, Google ADK 2.17, OpenAI Agents SDK 0.28, Pydantic AI 2.82, CrewAI 1.15 y Mastra 1.91). Los lenguajes dependen de cada proyecto y cambian; cada capítulo de framework los verifica de nuevo. Fíjate en los números de versión: algunos paquetes están en 0.x y otros en 2.x, y todos se mueven cada semana. Esa velocidad es parte de la decisión.</p></div></section>
+<section><h2>El harness (<i>agent harness</i>, arnés): el agente ya armado con contexto, memoria, herramientas y límites</h2><div class="prose"><p>Un <b>harness</b> es un agente <b>ya ensamblado</b>: alguien tomó las piezas de un SDK y las dejó conectadas con decisiones razonables sobre el contexto que se le da al modelo, la memoria, las herramientas de archivos, la planificación y los límites. Se parte de él en lugar de armarlo.</p></div><div class="analogia"><b>Imagínalo así</b><p>Un SDK es una caja de piezas de construcción; un harness es la maqueta armada que compras y a la que le cambias algunas piezas. Con la caja decides todo, pero tardas. Con la maqueta empiezas rápido, pero aceptas decisiones que otro tomó.</p></div><div class="prose"><p>Hay harness de varios tipos. Los <b>agentes de código</b> en la terminal, como <a href="https://docs.claude.com/en/docs/claude-code/overview" target="_blank" rel="noopener">Claude Code</a> o <a href="https://github.com/openai/codex" target="_blank" rel="noopener">Codex CLI</a>, son harness completos para programar. <a href="https://docs.langchain.com/oss/python/deepagents/overview" target="_blank" rel="noopener">Deep Agents</a> se describe a sí mismo como el <i>agent harness</i> para tareas complejas de varios pasos, y trae un sistema de archivos virtual, skills que se cargan a demanda, subagentes y planificación opcional; está construido sobre LangChain y usa LangGraph como motor de ejecución. El proyecto <a href="https://github.com/strands-agents/harness-sdk" target="_blank" rel="noopener">Harness SDK de Strands</a> se presenta como un SDK de código abierto para construir un harness y controlarlo de punta a punta. Los servicios administrados también ofrecen el suyo: AgentCore Harness se describe como un bucle de agente que se define con una sola <b>llamada de API</b> (<i>Application Programming Interface</i>, interfaz de programación: la forma en que un programa le pide algo a otro) e indica el modelo, las instrucciones y las herramientas, y cada sesión corre en una máquina virtual ligera y aislada.</p><p>Para ver con qué piezas se arma un harness por dentro (el bucle, las herramientas, el contexto, las políticas, el humano en el bucle), el curso <a href="https://aaramirez.github.io/arneses/01-modelo-y-arnes.html" target="_blank" rel="noopener">Cómo construir un arnés</a> lo construye línea por línea. Aquí solo importa la capa: <b>el harness define cómo se comporta el agente; no define dónde corre ni quién puede usarlo.</b></p></div><figure class="fig fig-esquema" id="01-diagrama-2"><div class="lienzo"><svg viewBox="0 0 860 380" role="img" aria-label="Tres columnas: las piezas sueltas de un SDK (agente, herramientas, modelos, ganchos), el harness que las deja ensambladas con decisiones sobre contexto, memoria y límites, y lo que ninguno de los dos decide: dónde corre y quién lo usa, que son las capas 3 y 4">
+  <defs>
+    <marker id="d12-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker>
+  </defs>
+  <text x="20" y="24" class="t t-xs t-b k-tra">1 · SDK: PIEZAS SUELTAS</text>
+  <text x="320" y="24" class="t t-xs t-b k-apl">2 · HARNESS: AGENTE ARMADO</text>
+  <text x="620" y="24" class="t t-xs t-b t-m">LO QUE NINGUNO DECIDE</text>
+
+  <g class="t t-s">
+    <rect x="20" y="40" width="240" height="40" rx="8" class="c-tra"/><text x="34" y="65">Clase Agent y su configuración</text>
+    <rect x="20" y="92" width="240" height="40" rx="8" class="c-tra"/><text x="34" y="117">Declarar herramientas con esquema</text>
+    <rect x="20" y="144" width="240" height="40" rx="8" class="c-tra"/><text x="34" y="169">Adaptadores a modelos de lenguaje</text>
+    <rect x="20" y="196" width="240" height="40" rx="8" class="c-tra"/><text x="34" y="221">Ganchos, middleware y barreras</text>
+    <rect x="20" y="248" width="240" height="40" rx="8" class="c-tra"/><text x="34" y="273">Sesiones y trazas</text>
+  </g>
+
+  <line x1="266" y1="164" x2="314" y2="164" class="ln" style="stroke-width:2" marker-end="url(#d12-a)"/>
+  <text x="290" y="154" class="t t-xs t-m" text-anchor="middle">ensambla</text>
+
+  <rect x="320" y="40" width="270" height="248" rx="12" class="c-apl" style="stroke-width:2"/>
+  <g class="t t-s">
+    <text x="336" y="68" class="t-b k-apl">Piezas conectadas, más decisiones:</text>
+    <text x="336" y="94">• qué contexto ve el modelo en cada turno</text>
+    <text x="336" y="116">• cuándo y cómo se resume lo anterior</text>
+    <text x="336" y="138">• herramientas de archivos y de planificación</text>
+    <text x="336" y="160">• skills que se cargan a demanda</text>
+    <text x="336" y="182">• subagentes con contexto aislado</text>
+    <text x="336" y="204">• límites de turnos, llamadas y tiempo</text>
+    <text x="336" y="226">• cuándo pedir aprobación a una persona</text>
+    <text x="336" y="262" class="t-m">Se parte de él; se le cambian piezas.</text>
+  </g>
+
+  <line x1="596" y1="164" x2="614" y2="164" class="ln ln-d" marker-end="url(#d12-a)"/>
+
+  <rect x="620" y="40" width="220" height="110" rx="12" class="caja ln-d" style="stroke-width:2"/>
+  <text x="636" y="66" class="t t-b k-fis">3 · Runtime</text>
+  <text x="636" y="88" class="t t-s">¿Dónde corre?</text>
+  <text x="636" y="106" class="t t-s">¿Se recupera si se cae?</text>
+  <text x="636" y="124" class="t t-s">¿Escala a mil sesiones?</text>
+
+  <rect x="620" y="162" width="220" height="126" rx="12" class="caja ln-d" style="stroke-width:2"/>
+  <text x="636" y="188" class="t t-b k-enl">4 · Plataforma</text>
+  <text x="636" y="210" class="t t-s">¿Quién lo usa y con qué rol?</text>
+  <text x="636" y="228" class="t t-s">¿Qué modelos y qué tope?</text>
+  <text x="636" y="246" class="t t-s">¿Qué herramientas del negocio?</text>
+  <text x="636" y="264" class="t t-s">¿Dónde queda el registro?</text>
+
+  <text x="20" y="330" class="t t-s t-m">Las dos cajas punteadas son trabajo de otra capa: un SDK o un harness no las traen resueltas.</text>
+  <text x="20" y="350" class="t t-s t-m">Los servicios administrados de la nube pueden ofrecerlas, a cambio de atarse a esa nube.</text>
+</svg></div><figcaption><b>De las piezas al agente armado.</b> A la izquierda, lo que trae un SDK: piezas sueltas con nombre. En el centro, un harness las deja conectadas y agrega decisiones (qué contexto se arma, cuándo se resume, qué límites aplica). A la derecha, lo que ninguno de los dos decide: dónde corre, quién lo usa y cuánto se le permite gastar. Esas dos cajas vacías son las capas 3 y 4.</figcaption></figure></section>
+<section><h2>El runtime: dónde corre, cómo se suspende, se recupera y escala</h2><div class="prose"><p>El <b>runtime</b> (<i>runtime</i>, entorno de ejecución) es el lugar donde el agente corre y lo que pasa cuando algo sale mal. Contesta preguntas que el SDK no contesta: ¿en qué servidor o contenedor se ejecuta cada sesión?, ¿aislada de las demás?, ¿qué ocurre si el proceso muere a la mitad de una tarea de veinte minutos?, ¿se puede suspender mientras se espera una aprobación humana y reanudar mañana?, ¿cómo escala a mil conversaciones a la vez?</p><p>Hay runtimes de tres estilos:</p><ul><li><b>Local</b>: el mismo proceso del SDK, en el computador del desarrollador o en un servidor propio. Es el que usan las prácticas del curso.</li><li><b>Motores de ejecución durable</b>, como <a href="https://temporal.io" target="_blank" rel="noopener">Temporal</a>, que no son de agentes: guardan cada paso de un proceso para reanudarlo después de una caída. Varios frameworks se integran con ellos (el capítulo 7 lo muestra con Pydantic AI).</li><li><b>Servicios administrados</b>: <a href="https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/what-is-bedrock-agentcore.html" target="_blank" rel="noopener">Amazon Bedrock AgentCore Runtime</a>, por ejemplo, se describe como un entorno sin servidor para desplegar agentes, con aislamiento de sesión, que funciona con frameworks de código abierto como CrewAI, LangGraph, Google ADK, OpenAI Agents SDK y Strands Agents.</li></ul><p>Guardar la conversación de un agente no basta para que una tarea se reanude bien tras una caída: eso es durabilidad, y el capítulo 11 la trata a fondo.</p></div><figure class="fig fig-esquema" id="01-diagrama-3"><div class="lienzo"><svg viewBox="0 0 860 400" role="img" aria-label="Lo que resuelve el runtime. A la izquierda, un agente armado con un SDK y un harness, que por sí solo corre dentro de un proceso. A la derecha, el runtime contesta cuatro preguntas: dónde corre cada sesión, cómo se suspende mientras espera, cómo se recupera si el proceso muere y cómo escala a muchas conversaciones a la vez">
+  <defs>
+    <marker id="d13-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-fis"/></marker>
+  </defs>
+  <text x="20" y="24" class="t t-xs t-b k-apl">AGENTE (SDK + HARNESS)</text>
+  <text x="270" y="24" class="t t-xs t-b k-fis">RUNTIME: CUATRO PREGUNTAS QUE EL SDK NO CONTESTA</text>
+
+  <rect x="20" y="40" width="190" height="270" rx="12" class="c-apl" style="stroke-width:2"/>
+  <g class="t t-s">
+    <text x="36" y="70" class="t-b k-apl">El agente</text>
+    <text x="36" y="96">Modelo, instrucciones,</text>
+    <text x="36" y="114">herramientas y bucle,</text>
+    <text x="36" y="132">ya conectados.</text>
+    <text x="36" y="172" class="t-m">Por sí solo corre</text>
+    <text x="36" y="190" class="t-m">dentro de un proceso</text>
+    <text x="36" y="208" class="t-m">y vive lo que viva</text>
+    <text x="36" y="226" class="t-m">ese proceso.</text>
+  </g>
+
+  <line x1="214" y1="175" x2="262" y2="175" class="ln s-fis" style="stroke-width:2" marker-end="url(#d13-a)"/>
+
+  <rect x="268" y="40" width="572" height="270" rx="12" class="c-fis" style="stroke-width:2"/>
+  <g class="t t-s">
+    <rect x="282" y="54" width="270" height="116" rx="10" class="caja"/>
+    <text x="296" y="80" class="t-b k-fis">① ¿Dónde corre?</text>
+    <text x="296" y="102">Un contenedor o un servidor por</text>
+    <text x="296" y="120">sesión, aislado de las demás.</text>
+    <text x="296" y="148" class="t-m">Ejemplo: una sesión por cliente.</text>
+
+    <rect x="558" y="54" width="270" height="116" rx="10" class="caja"/>
+    <text x="572" y="80" class="t-b k-fis">② ¿Cómo se suspende?</text>
+    <text x="572" y="102">Se detiene mientras espera una</text>
+    <text x="572" y="120">aprobación y sigue cuando llega.</text>
+    <text x="572" y="148" class="t-m">Ejemplo: esperar a Celia hasta mañana.</text>
+
+    <rect x="282" y="180" width="270" height="116" rx="10" class="caja"/>
+    <text x="296" y="206" class="t-b k-fis">③ ¿Cómo se recupera?</text>
+    <text x="296" y="228">Si el proceso muere, otro proceso</text>
+    <text x="296" y="246">retoma la tarea donde iba.</text>
+    <text x="296" y="274" class="t-m">Ejemplo: una tarea de veinte minutos.</text>
+
+    <rect x="558" y="180" width="270" height="116" rx="10" class="caja"/>
+    <text x="572" y="206" class="t-b k-fis">④ ¿Cómo escala?</text>
+    <text x="572" y="228">Reparte las sesiones en más copias</text>
+    <text x="572" y="246">cuando hay muchas a la vez.</text>
+    <text x="572" y="274" class="t-m">Ejemplo: mil conversaciones.</text>
+  </g>
+
+  <text x="20" y="344" class="t t-s">Tres estilos de runtime: local (el mismo proceso del SDK), motor de ejecución durable y servicio administrado.</text>
+  <text x="20" y="366" class="t t-s t-m">Qué garantiza cada uno al reanudar una tarea es asunto del capítulo 11; aquí solo importa a qué pregunta responde esta capa.</text>
+</svg></div><figcaption><b>Lo que resuelve un runtime.</b> A la izquierda, el agente armado con un SDK y un harness, que por sí solo corre dentro de un proceso. A la derecha, las cuatro preguntas que contesta el runtime: dónde corre cada sesión, cómo se suspende mientras espera una aprobación, cómo se recupera si el proceso muere y cómo escala cuando hay muchas conversaciones a la vez. Abajo, los tres estilos de runtime.</figcaption></figure></section>
+<section><h2>La plataforma o plano de control (<i>control plane</i>): identidad, permisos, catálogo, presupuesto y gobierno</h2><div class="prose"><p>La <b>plataforma</b> o <b>plano de control</b> es la capa de la <b>empresa</b>, no de un proveedor. Responde: ¿quién es el empleado que usa este agente?, ¿qué modelos puede usar y con qué tope de gasto?, ¿qué herramientas del negocio puede tocar?, ¿qué skills están aprobados y quién es el dueño de cada agente?, ¿dónde queda el registro de lo que hizo?</p><p>La empresa ficticia del curso ya construyó la suya (el curso <a href="https://aaramirez.github.io/plataforma-agentica-empresarial/01-por-que-una-plataforma.html" target="_blank" rel="noopener">Plataforma agéntica empresarial</a> cuenta cómo). Tiene identidad corporativa (en ese curso, con Keycloak, un servidor de identidad de código abierto), una <b>puerta de modelos</b> (<i>model gateway</i>) en <code>https://llm.empresa.ejemplo/v1</code> con tres <b>alias</b> (<i>aliases</i>, nombres estables que la empresa reasigna a otro modelo cuando cambia de proveedor): <code>enterprise-fast</code>, <code>enterprise-code</code> y <code>enterprise-reasoning</code>, una <b>puerta MCP</b> (<i>MCP gateway</i>; MCP es el <i>Model Context Protocol</i>, protocolo de contexto de modelos) en <code>https://mcp.empresa.ejemplo/mcp</code>, un registro de skills y presupuestos por grupo. Por eso, en este curso <b>ningún agente conoce una clave de proveedor</b>: todos llaman a esos alias.</p><p>Esta capa es la que ningún framework te da hecha. Algunos productos traen piezas (el servicio AgentCore, por ejemplo, ofrece también identidad, una política de herramientas y un registro), pero atarse a ellas es una decisión de nube, no de SDK. El capítulo 11 hace la lista completa de lo que siempre queda del lado de la empresa.</p></div><figure class="fig fig-arquitectura" id="01-diagrama-4"><div class="lienzo"><svg viewBox="0 0 860 560" role="img" aria-label="Arquitectura de la empresa ficticia: Celia Bastidas usa dos agentes, agente-indicadores con el alias enterprise-reasoning y agente-pagina-ayuda con el alias enterprise-code, escritos con cualquier framework. Debajo de una línea gruesa está la plataforma: identidad, puerta de modelos y puerta MCP. Más abajo, los modelos externos aprobados y los sistemas del negocio">
+  <defs>
+    <marker id="d14-m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker>
+    <marker id="d14-e" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-enl"/></marker>
+  </defs>
+
+  <rect x="290" y="14" width="280" height="50" rx="12" class="d-casa"/>
+  <text x="430" y="36" class="t t-b k-casa" text-anchor="middle">Celia Bastidas</text>
+  <text x="430" y="53" class="t t-s" text-anchor="middle">supervisora del centro de atención</text>
+
+  <line x1="360" y1="64" x2="250" y2="112" class="ln" style="stroke-width:2" marker-end="url(#d14-m)"/>
+  <line x1="500" y1="64" x2="610" y2="112" class="ln" style="stroke-width:2" marker-end="url(#d14-m)"/>
+  <text x="270" y="86" class="t t-s t-m" text-anchor="end">pregunta</text>
+  <text x="590" y="86" class="t t-s t-m">aprueba el cambio</text>
+
+  <text x="20" y="104" class="t t-xs t-b t-m">AGENTES</text>
+  <rect x="60" y="114" width="300" height="86" rx="12" class="c-apl" style="stroke-width:2"/>
+  <text x="210" y="142" class="t t-b k-apl" text-anchor="middle">agente-indicadores</text>
+  <text x="210" y="162" class="t t-s" text-anchor="middle">tarea de análisis</text>
+  <text x="210" y="182" class="t t-s t-mono" text-anchor="middle">alias enterprise-reasoning</text>
+  <rect x="500" y="114" width="300" height="86" rx="12" class="c-apl" style="stroke-width:2"/>
+  <text x="650" y="142" class="t t-b k-apl" text-anchor="middle">agente-pagina-ayuda</text>
+  <text x="650" y="162" class="t t-s" text-anchor="middle">tarea de acción (con aprobación)</text>
+  <text x="650" y="182" class="t t-s t-mono" text-anchor="middle">alias enterprise-code</text>
+
+  <line x1="20" y1="236" x2="840" y2="236" class="ln" style="stroke-width:4"/>
+  <text x="145" y="226" class="t t-xs t-b t-m">SIN CLAVES DE PROVEEDOR</text>
+  <text x="345" y="256" class="t t-xs t-b k-enl">PLATAFORMA (CAPA 4)</text>
+
+  <rect x="20" y="270" width="250" height="90" rx="12" class="c-enl" style="stroke-width:2"/>
+  <text x="145" y="298" class="t t-b k-enl" text-anchor="middle">Identidad</text>
+  <text x="145" y="318" class="t t-s" text-anchor="middle">quién es cada empleado</text>
+  <text x="145" y="340" class="t t-s t-mono" text-anchor="middle">sso.empresa.ejemplo</text>
+  <rect x="305" y="270" width="250" height="90" rx="12" class="c-enl" style="stroke-width:2"/>
+  <text x="430" y="298" class="t t-b k-enl" text-anchor="middle">Puerta de modelos</text>
+  <text x="430" y="318" class="t t-s" text-anchor="middle">alias, claves y presupuesto</text>
+  <text x="430" y="340" class="t t-s t-mono" text-anchor="middle">llm.empresa.ejemplo/v1</text>
+  <rect x="590" y="270" width="250" height="90" rx="12" class="c-enl" style="stroke-width:2"/>
+  <text x="715" y="298" class="t t-b k-enl" text-anchor="middle">Puerta MCP</text>
+  <text x="715" y="318" class="t t-s" text-anchor="middle">herramientas por grupo</text>
+  <text x="715" y="340" class="t t-s t-mono" text-anchor="middle">mcp.empresa.ejemplo/mcp</text>
+
+  <line x1="130" y1="200" x2="130" y2="266" class="ln s-enl" style="stroke-width:2" marker-end="url(#d14-e)"/>
+  <line x1="330" y1="200" x2="330" y2="266" class="ln s-enl" style="stroke-width:2" marker-end="url(#d14-e)"/>
+  <line x1="530" y1="200" x2="530" y2="266" class="ln s-enl" style="stroke-width:2" marker-end="url(#d14-e)"/>
+  <line x1="730" y1="200" x2="730" y2="266" class="ln s-enl" style="stroke-width:2" marker-end="url(#d14-e)"/>
+
+  <line x1="430" y1="360" x2="430" y2="410" class="ln" style="stroke-width:2" marker-end="url(#d14-m)"/>
+  <line x1="715" y1="360" x2="715" y2="410" class="ln" style="stroke-width:2" marker-end="url(#d14-m)"/>
+
+  <rect x="305" y="412" width="250" height="70" rx="12" class="d-inet"/>
+  <text x="430" y="440" class="t t-b k-inet" text-anchor="middle">Modelos externos</text>
+  <text x="430" y="460" class="t t-s" text-anchor="middle">aprobados por la empresa</text>
+  <rect x="590" y="412" width="250" height="70" rx="12" class="d-sis"/>
+  <text x="715" y="440" class="t t-b k-sis" text-anchor="middle">Sistemas del negocio</text>
+  <text x="715" y="460" class="t t-s" text-anchor="middle">indicadores y sitio-ayuda</text>
+
+  <text x="20" y="520" class="t t-s t-m">Cambiar el framework cambia solo las cajas de arriba. Todo lo que está bajo la línea gruesa se queda igual.</text>
+</svg></div><figcaption><b>La plataforma de la empresa ficticia, con los agentes por encima.</b> Arriba, Celia Bastidas, supervisora del centro de atención, pregunta o aprueba. Debajo, los dos agentes del curso, escritos con cualquier framework. Todo pasa por la plataforma: identidad (quién es), puerta de modelos (alias y presupuesto) y puerta MCP (herramientas por grupo). Más abajo, los modelos externos y los sistemas del negocio. Cambiar el framework no cambia nada de lo que está bajo la línea gruesa.</figcaption></figure><div class="prose"><p>Mira las cuatro capas juntas. En el laboratorio, cada producto o función va a su capa; después marca los que usarías y mira qué capa queda sin cubrir.</p></div><div class="lab" id="01-lab-1"><div class="lab-title"><span class="tag">Laboratorio</span><h3>Clasifica las capas: lleva cada producto a la suya y mira cuál queda sin cubrir</h3></div><p class="hint">Toca la capa que crees correcta para cada elemento; la explicación dice si acertaste. Después marca «Lo uso» en los elementos que adoptarías y mira el mapa de cobertura: las capas vacías son trabajo que será de tu equipo.</p><style>
+[id="01-lab-1"] .c1l1-lista{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:10px}
+[id="01-lab-1"] .c1l1-it{border:1px solid var(--line);border-radius:10px;background:var(--card);padding:10px 12px;display:grid;gap:6px;border-left-width:5px;border-left-color:var(--line)}
+[id="01-lab-1"] .c1l1-it.ok{border-left-color:var(--good)}
+[id="01-lab-1"] .c1l1-it.mal{border-left-color:var(--warm)}
+[id="01-lab-1"] .c1l1-nom{font:700 .92rem var(--f-display)}
+[id="01-lab-1"] .c1l1-des{font-size:.85rem;color:var(--muted);line-height:1.35}
+[id="01-lab-1"] .c1l1-capas{display:flex;flex-wrap:wrap;gap:4px}
+[id="01-lab-1"] .c1l1-capas button{padding:4px 8px;font-size:.78rem}
+[id="01-lab-1"] .c1l1-fb{font-size:.86rem;line-height:1.4;min-height:1.2em}
+[id="01-lab-1"] .c1l1-fb.ok{color:var(--good)}
+[id="01-lab-1"] .c1l1-fb.mal{color:var(--warm)}
+[id="01-lab-1"] .c1l1-uso{display:flex;gap:6px;align-items:center;font:600 .8rem var(--f-display);color:var(--muted)}
+[id="01-lab-1"] .c1l1-uso input{width:18px;height:18px;accent-color:var(--accent)}
+[id="01-lab-1"] .c1l1-mapa{display:grid;gap:6px}
+[id="01-lab-1"] .c1l1-fila{display:grid;grid-template-columns:minmax(120px,170px) minmax(0,1fr);gap:8px;align-items:center;border:2px dashed var(--line);border-radius:10px;padding:8px 10px;background:var(--paper);transition:all .2s}
+[id="01-lab-1"] .c1l1-fila b{font:700 .85rem var(--f-display)}
+[id="01-lab-1"] .c1l1-fila span{font-size:.82rem;color:var(--muted)}
+[id="01-lab-1"] .c1l1-fila.cub{border-style:solid}
+[id="01-lab-1"] .c1l1-fila.sdk.cub{border-color:var(--c-tra);background:var(--c-tra-s)}
+[id="01-lab-1"] .c1l1-fila.har.cub{border-color:var(--c-apl);background:var(--c-apl-s)}
+[id="01-lab-1"] .c1l1-fila.run.cub{border-color:var(--c-fis);background:var(--c-fis-s)}
+[id="01-lab-1"] .c1l1-fila.pla.cub{border-color:var(--c-enl);background:var(--c-enl-s)}
+[id="01-lab-1"] .c1l1-fila.vacia span{color:var(--warm);font-weight:600}
+@media (prefers-reduced-motion: reduce){[id="01-lab-1"] .c1l1-fila{transition:none}}
+</style>
+<div class="btns">
+  <button type="button" id="c1l1-rev">Mostrar las respuestas</button>
+  <button type="button" id="c1l1-reini">Reiniciar</button>
+</div>
+<div class="c1l1-lista" id="c1l1-lista"></div>
+<div class="c1l1-mapa" id="c1l1-mapa" aria-label="Mapa de cobertura de las cuatro capas"></div>
+<div class="readout texto" id="c1l1-out" aria-live="polite"></div></div></section>
+<section><h2>Código abierto, <i>open core</i> y servicio comercial: qué viene con el SDK y qué se paga aparte</h2><div class="prose"><p>Un mismo nombre de producto suele cubrir tres cosas con tres reglas distintas:</p><ul><li><b>Código abierto</b> (<i>open source</i>): el código se publica con una licencia libre (MIT, Apache-2.0) y se puede usar, copiar y modificar. Es el caso de casi todos los SDK de esta lista.</li><li><b><i>Open core</b></i> (núcleo abierto): el núcleo es abierto, pero algunas funciones viven en un directorio o paquete con otra licencia, casi siempre de pago. El caso es frecuente. El repositorio de Mastra, por ejemplo, declara su núcleo bajo Apache-2.0, pero el contenido de los directorios llamados <code>ee/</code> (<i>enterprise edition</i>) tiene su propia licencia empresarial. LiteLLM, la herramienta que usan muchas empresas como puerta de modelos, publica todo bajo MIT salvo el directorio <code>litellm/enterprise/</code>, que tiene licencia propia.</li><li><b>Servicio comercial</b> (<i>managed service</i>): el proveedor opera el sistema y cobra por uso o por asiento. AgentCore se anuncia con precio por consumo. LangSmith, de la empresa de LangChain, ofrece observabilidad, evaluación y despliegue como servicio. Pydantic ofrece Logfire, una plataforma de observabilidad construida sobre <b>OpenTelemetry</b> (<i>OpenTelemetry</i>, un estándar abierto para producir y enviar trazas, métricas y registros), para los agentes de Pydantic AI y otros.</li></ul><p>La lección práctica tiene tres partes. Primero, <b>la licencia se lee por carpeta, no por producto</b>: «es de código abierto» puede ser cierto para el SDK y falso para la función que necesitas. Segundo, un servicio comercial suele ser opcional: la mayoría de los SDK de la lista emite sus trazas con un estándar abierto (OpenTelemetry, capítulo 2), o permite exportarlas, y se pueden mirar con otra herramienta. Tercero, lo que cobra el servicio es operación, y la operación tiene un costo si se hace en casa: servidores, guardias y tiempo de un equipo.</p></div><figure class="fig fig-comparacion" id="01-diagrama-5"><div class="lienzo"><svg viewBox="0 0 860 440" role="img" aria-label="Tres columnas con ejemplos del mercado: código abierto (SDK bajo MIT o Apache-2.0 que se instalan y operan por cuenta propia), open core (núcleo abierto con directorios de licencia aparte, como los directorios ee de Mastra y litellm/enterprise de LiteLLM) y servicio comercial (operado por el proveedor y cobrado por uso, como AgentCore, LangSmith y Logfire)">
+  <rect x="20" y="20" width="260" height="360" rx="12" class="c-enl" style="stroke-width:2"/>
+  <text x="150" y="50" class="t t-b k-enl" text-anchor="middle">Código abierto</text>
+  <text x="150" y="70" class="t t-s t-m" text-anchor="middle">se instala y se opera por tu cuenta</text>
+  <g class="t t-s">
+    <text x="36" y="108" class="t-b">Ejemplos</text>
+    <text x="36" y="130">Strands Agents · Apache-2.0</text>
+    <text x="36" y="150">LangGraph · MIT</text>
+    <text x="36" y="170">OpenAI Agents SDK · MIT</text>
+    <text x="36" y="190">Pydantic AI · MIT</text>
+    <text x="36" y="210">Google ADK · Apache-2.0</text>
+    <text x="36" y="250" class="t-b">Regla</text>
+    <text x="36" y="272">Licencia libre en todo el código.</text>
+    <text x="36" y="292">Tú pones los servidores, las</text>
+    <text x="36" y="312">guardias y la recuperación.</text>
+    <text x="36" y="352" class="t-b k-enl">Costo: tiempo de tu equipo</text>
+  </g>
+
+  <rect x="300" y="20" width="260" height="360" rx="12" class="c-fis" style="stroke-width:2"/>
+  <text x="430" y="50" class="t t-b k-fis" text-anchor="middle">Open core</text>
+  <text x="430" y="70" class="t t-s t-m" text-anchor="middle">núcleo abierto, carpetas aparte</text>
+  <g class="t t-s">
+    <text x="316" y="108" class="t-b">Ejemplos</text>
+    <text x="316" y="130">Mastra: núcleo Apache-2.0,</text>
+    <text x="316" y="148">carpetas ee/ con otra licencia</text>
+    <text x="316" y="170">LiteLLM: MIT, salvo la carpeta</text>
+    <text x="316" y="188">litellm/enterprise/</text>
+    <text x="316" y="250" class="t-b">Regla</text>
+    <text x="316" y="272">La licencia se lee por carpeta.</text>
+    <text x="316" y="292">Una función puede estar en la</text>
+    <text x="316" y="312">parte que se paga.</text>
+    <text x="316" y="352" class="t-b k-fis">Costo: la función que necesitas</text>
+  </g>
+
+  <rect x="580" y="20" width="260" height="360" rx="12" class="c-tra" style="stroke-width:2"/>
+  <text x="710" y="50" class="t t-b k-tra" text-anchor="middle">Servicio comercial</text>
+  <text x="710" y="70" class="t t-s t-m" text-anchor="middle">lo opera el proveedor</text>
+  <g class="t t-s">
+    <text x="596" y="108" class="t-b">Ejemplos</text>
+    <text x="596" y="130">Amazon Bedrock AgentCore</text>
+    <text x="596" y="150">LangSmith (LangChain)</text>
+    <text x="596" y="170">Logfire (Pydantic)</text>
+    <text x="596" y="250" class="t-b">Regla</text>
+    <text x="596" y="272">Pagas por consumo o por asiento</text>
+    <text x="596" y="292">y delegas la operación, a cambio</text>
+    <text x="596" y="312">de depender de su nube.</text>
+    <text x="596" y="352" class="t-b k-tra">Costo: dinero y dependencia</text>
+  </g>
+  <text x="20" y="416" class="t t-s t-m">Ejemplos del mercado con fecha de corte de diciembre de 2026, no recomendaciones. Los términos de cada licencia se leen en su repositorio.</text>
+</svg></div><figcaption><b>Qué viene con el paquete y qué se paga aparte.</b> Tres columnas con ejemplos reales y la regla de cada una. Código abierto: se instala, se modifica y se opera por cuenta propia. <i>Open core</i>: lo mismo, hasta que se necesita una función que vive en el directorio de otra licencia. Servicio comercial: alguien lo opera y se paga por consumo, a cambio de depender de su nube. Todos los ejemplos son del mercado, con fecha de corte de diciembre de 2026.</figcaption></figure><div class="prose"><p>Para practicar esta lectura, que es la más importante de la capa, mira las licencias tú mismo.</p></div><div class="practica"><div class="practica-title"><span class="tag">En el navegador</span><h3>Lee la licencia de un producto por carpeta</h3></div><p>Vas a leer archivos públicos, sin crear cuenta ni instalar nada.</p><ol class="steps"><li><span>Abre el <a href="https://raw.githubusercontent.com/BerriAI/litellm/main/LICENSE" target="_blank" rel="noopener">archivo de licencia de LiteLLM</a> y lee las primeras líneas. Anota qué directorio queda fuera de la licencia MIT.</span></li><li><span>Abre el <a href="https://raw.githubusercontent.com/mastra-ai/mastra/main/LICENSE.md" target="_blank" rel="noopener">archivo de licencia de Mastra</a> y busca los directorios llamados <code>ee/</code>. Anota qué directorios quedan fuera de Apache-2.0. Después abre el <a href="https://raw.githubusercontent.com/mastra-ai/mastra/main/ee/LICENSE" target="_blank" rel="noopener">archivo <code>ee/LICENSE</code></a> y anota qué dice su primera cláusula.</span></li><li><span>Abre la página de licencia de un SDK que te interese (por ejemplo la del <a href="https://github.com/openai/openai-agents-python/blob/main/LICENSE" target="_blank" rel="noopener">OpenAI Agents SDK</a>) y comprueba si tiene directorios con licencia distinta.</span></li><li><span>Para cada uno, escribe en una línea: «lo que uso sin pagar» y «lo que necesitaría pagar o reemplazar».</span></li></ol><p><b>Qué observar:</b> una frase como «es de código abierto» casi nunca responde por todo el repositorio. Las excepciones se escriben en los primeros párrafos del archivo de licencia, y ahí se deben mirar antes de planear una función empresarial.</p></div><div class="prose"><p>Con las cuatro capas y las reglas de licencia, ya se pueden leer las tablas comparativas con ojo crítico. En el laboratorio, una tabla típica de blog: marca las filas que comparan cosas de capas distintas.</p></div><div class="lab" id="01-lab-2"><div class="lab-title"><span class="tag">Laboratorio</span><h3>Lee una tabla comparativa: marca las filas que mezclan capas</h3></div><p class="hint">Cada fila compara dos productos con una pregunta. Marca las que a tu juicio mezclan capas distintas y pulsa «Comprobar»: verás cuáles acertaste y cómo reformular las que mezclaban.</p><style>
+[id="01-lab-2"] .c1l2-tabla{display:grid;gap:8px}
+[id="01-lab-2"] .c1l2-fila{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;align-items:center;border:1px solid var(--line);border-left:5px solid var(--line);border-radius:10px;background:var(--card);padding:9px 12px}
+[id="01-lab-2"] .c1l2-fila.ok{border-left-color:var(--good)}
+[id="01-lab-2"] .c1l2-fila.mal{border-left-color:var(--warm)}
+[id="01-lab-2"] .c1l2-par{font:700 .92rem var(--f-display)}
+[id="01-lab-2"] .c1l2-q{font-size:.88rem;color:var(--muted)}
+[id="01-lab-2"] .c1l2-nota{font:600 .82rem var(--f-mono);color:var(--accent);white-space:nowrap}
+[id="01-lab-2"] .c1l2-chk{display:flex;gap:6px;align-items:center;font:600 .8rem var(--f-display);color:var(--muted);grid-column:1/-1}
+[id="01-lab-2"] .c1l2-chk input{width:18px;height:18px;accent-color:var(--accent)}
+[id="01-lab-2"] .c1l2-fb{grid-column:1/-1;font-size:.86rem;line-height:1.4}
+[id="01-lab-2"] .c1l2-fb.ok{color:var(--good)}
+[id="01-lab-2"] .c1l2-fb.mal{color:var(--warm)}
+[id="01-lab-2"] .c1l2-capa{display:inline-block;font:700 .7rem var(--f-display);padding:2px 7px;border-radius:999px;margin:0 2px;background:var(--accent-soft);color:var(--accent)}
+</style>
+<p class="hint">Tabla de un blog imaginario: «Los mejores frameworks de agentes: cuál elegir».</p>
+<div class="c1l2-tabla" id="c1l2-tabla"></div>
+<div class="btns">
+  <button type="button" id="c1l2-ver" class="primary">Comprobar</button>
+  <button type="button" id="c1l2-reini">Reiniciar</button>
+</div>
+<div class="readout texto" id="c1l2-out" aria-live="polite">Marca las filas que mezclan capas y pulsa «Comprobar».</div></div><div class="caso"><b>Un caso real</b><p>Un operador de servicios con varios cientos de empleados armó un cuadro de decisión con seis columnas de «frameworks». Tres meses después, el equipo descubrió que dos de las columnas eran servicios de una nube que ya estaban pagando, una era un agente de código que usaban los desarrolladores en su propio computador y solo tres eran bibliotecas comparables entre sí. Rehicieron el cuadro con las capas como filas y los productos como ejemplos de cada una, y la conversación cambió: dejó de ser «cuál elegimos» y pasó a ser «qué capa necesitamos primero».</p></div></section>
+<section><h2>La empresa ficticia y sus dos tareas: el agente de indicadores y el agente de la página web</h2><div class="prose"><p>La empresa de servicios ficticia vende un servicio por suscripción a hogares y pequeños comercios: lo instala, lo mantiene y lo cobra cada mes. Tiene 800 empleados y 150.000 clientes activos. Su centro de atención tiene 90 agentes que atienden unos 40.000 contactos al mes por teléfono, chat y correo. (Es la misma empresa de <i>IA en la empresa</i> y de <i>Plataforma agéntica empresarial</i>.)</p><p>Rubén Aldana arma el banco de pruebas y <b>propone</b> la decisión; Valeria Quintero, dueña de la plataforma, <b>decide</b>; Irene Castaño, de seguridad y gobierno, fija los requisitos que no se negocian; Matías Ochoa, de <b>FinOps</b> (<i>Financial Operations</i>, operaciones financieras: vigilar y optimizar el gasto en la nube y en la IA), mira cuánto cuesta cada éxito. Adrián Cuéllar, desarrollador de backend del piloto, escribe las versiones en Python de las dos tareas. Celia Bastidas, supervisora del centro de atención, es quien hace la pregunta y quien aprueba el resultado.</p><p>Las dos tareas recorren todo el curso. Con ellas, cada framework se mira igual.</p><h3>Tarea 1: <code>agente-indicadores</code></h3><p>Celia pregunta: <b>«¿Por qué bajó la resolución en el primer contacto en noviembre?»</b>. La <b>resolución en el primer contacto</b> (<i>first contact resolution</i>, FCR) es el porcentaje de contactos que se resuelven sin que el cliente tenga que volver a llamar. El agente usa el alias <code>enterprise-reasoning</code> y consulta los datos con herramientas.</p><div class="tbl"><table><thead><tr><th>Mes</th><th>Contactos</th><th>Resueltos al primer contacto</th><th>Tasa</th></tr></thead><tbody><tr><td>Octubre 2026</td><td>40.000</td><td>28.800</td><td>72,0 %</td></tr><tr><td>Noviembre 2026</td><td>42.000</td><td>27.720</td><td>66,0 %</td></tr></tbody></table></div><p>La caída es de 6 puntos. Para explicarla hay que separar por motivo y mirar qué cambió en el mes:</p><div class="tbl"><table><thead><tr><th>Motivo</th><th>Octubre: contactos / resueltos / tasa</th><th>Noviembre: contactos / resueltos / tasa</th></tr></thead><tbody><tr><td>Facturación</td><td>10.000 / 7.000 / 70,0 %</td><td>14.000 / 7.000 / 50,0 %</td></tr><tr><td>Otros</td><td>30.000 / 21.800 / 72,7 %</td><td>28.000 / 20.720 / 74,0 %</td></tr></tbody></table></div><p>Entre los cambios registrados de noviembre hay dos: «2026-11-01: nuevo formato de la factura» y «2026-11-15: el chat atiende hasta las 22:00». El segundo es un <b>distractor</b>: no explica la caída. La respuesta correcta es que los contactos de facturación subieron 40 % y su tasa cayó 20 puntos después del nuevo formato de la factura, mientras el resto mejoró. Una regla manda en todo el curso: <b>las cifras las calcula el código, nunca el modelo.</b> El modelo decide qué consultar y cómo explicarlo; las divisiones las hace una función.</p><h3>Tarea 2: <code>agente-pagina-ayuda</code></h3><p>La página <code>ayuda/factura-nueva.html</code> del repositorio <code>sitio-ayuda</code> explica la factura nueva (el mismo cambio de la tarea 1). Tiene tres defectos: falta el atributo <code>lang</code> en <code>&lt;html&gt;</code>, la imagen <code>factura-ejemplo.png</code> no tiene texto alternativo y el enlace <code>formato-anterior.html</code> está roto. El agente <code>agente-pagina-ayuda</code>, con el alias <code>enterprise-code</code>, lee la página, la revisa, la corrige, vuelve a revisar hasta llegar a cero hallazgos y deja el cambio <b>para aprobación de Celia</b>: nunca publica solo. (La fábrica completa de sitios es tema del curso <a href="https://aaramirez.github.io/fabricas-de-software/12-static-web-factory.html" target="_blank" rel="noopener">Fábricas de software</a>.)</p><p>Las dos tareas son pequeñas a propósito. La primera es de <b>análisis</b>: pocas herramientas de lectura y una respuesta que hay que explicar. La segunda es de <b>acción</b>: lee, escribe y repite hasta cumplir una condición. Entre las dos aparecen casi todos los patrones que importan al elegir un framework. El capítulo 2 presenta las herramientas simuladas de ambas, en un archivo que todas las prácticas del curso reutilizan.</p></div><div class="ml"><b>En la práctica</b><p>Antes de mirar un framework, escribe en una hoja las dos o tres tareas reales de tu empresa que quieres resolver, con sus datos de ejemplo y su respuesta correcta conocida. Eso es lo que hace Rubén con estas dos tareas: sirven de vara para todo lo demás. Un framework que se prueba con «un chatbot de demostración» no enseña nada que sirva a la empresa.</p></div><div class="prose"><p>La idea que se lleva este capítulo cabe en una frase, y las preguntas de elección de los siguientes capítulos la usan una y otra vez.</p><p><b>Antes de comparar dos herramientas, pregunta qué capa resuelve cada una.</b></p></div><div class="quiz"><h3>Pruébate</h3><details><summary>¿Qué capa resuelve «dónde corre el agente y qué pasa si el proceso se cae»?</summary><p>El runtime. El SDK define cómo se comporta el agente; el runtime, dónde y cómo corre, se suspende, se recupera y escala.</p></details><details><summary>¿Por qué una tabla que califica «seguridad» para un SDK y para un servicio administrado en la misma columna engaña?</summary><p>Porque cada uno resuelve una parte distinta: el SDK define qué puede intentar el agente dentro de tu proceso; el servicio puede aportar aislamiento de sesión e identidad. Se complementan, no compiten.</p></details><details><summary>¿Qué diferencia hay entre un SDK y un harness?</summary><p>El SDK trae piezas sueltas con las que tú armas el agente; el harness es un agente ya ensamblado, con decisiones tomadas sobre contexto, memoria, herramientas y límites.</p></details><details><summary>¿Qué significa que un producto sea <i>open core</i>?</summary><p>Que su núcleo es de código abierto pero algunas funciones viven en directorios o paquetes con otra licencia, casi siempre de pago, como los directorios <code>ee/</code> de Mastra o <code>litellm/enterprise/</code> de LiteLLM.</p></details><details><summary>¿Qué capa define quién es el empleado que usa un agente y cuánto puede gastar?</summary><p>La plataforma o plano de control de la empresa. Ningún framework la trae hecha.</p></details><details><summary>¿Cuál de las dos tareas del curso es de análisis y cuál de acción?</summary><p>La del indicador es de análisis (consulta datos y explica); la de la página web es de acción (lee, corrige y repite hasta cero hallazgos, con aprobación humana al final).</p></details></div><div class="investiga"><h3>Para investigar</h3><p class="hint">Estas preguntas no se responden en el capítulo: búscalas por tu cuenta.</p><ol><li>¿Qué es OpenTelemetry y cómo viaja una traza desde un agente hasta una herramienta que la dibuja?<small>Pista: busca «OpenTelemetry traces» en opentelemetry.io.</small></li><li>¿Qué diferencia hay entre una licencia MIT, una Apache-2.0 y una licencia empresarial como la de un directorio <code>ee/</code>?<small>Pista: busca «choosealicense.com».</small></li><li>¿Qué es una máquina virtual ligera (microVM) y en qué se diferencia de un contenedor?<small>Pista: busca «microVM vs container».</small></li><li>¿Qué es una puerta de enlace de API (<i>API gateway</i>) y en qué se parece a una puerta de modelos?<small>Pista: busca «API gateway».</small></li><li>¿Qué es un servidor de identidad como Keycloak y qué es el inicio de sesión único?<small>Pista: busca «Keycloak single sign-on».</small></li></ol></div><div class="vids"><span>Para saber más</span><a class="vid" href="https://www.anthropic.com/engineering/building-effective-agents" target="_blank" rel="noopener">Building effective agents <small>lectura, en inglés</small></a><a class="vid" href="https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/what-is-bedrock-agentcore.html" target="_blank" rel="noopener">Amazon Bedrock AgentCore: qué es <small>documentación, en inglés</small></a><a class="vid" href="https://docs.langchain.com/oss/python/deepagents/overview" target="_blank" rel="noopener">Deep Agents: visión general <small>documentación, en inglés</small></a><a class="vid" href="https://aaramirez.github.io/arneses/" target="_blank" rel="noopener">Cómo construir un arnés <small>curso hermano, por dentro del harness</small></a><a class="vid" href="https://aaramirez.github.io/plataforma-agentica-empresarial/" target="_blank" rel="noopener">Plataforma agéntica empresarial <small>curso hermano, la capa 4 de la empresa ficticia</small></a></div></section>
+<label class="got"><input type="checkbox" id="got"> Lo tengo claro</label>
+<nav class="pager" id="pager" aria-label="Capítulo anterior y siguiente"></nav>
+</main>
+</div>
+<footer><span>Generado, editado y curado por <a href="https://www.linkedin.com/in/alexander-ramirez-morales/" target="_blank" rel="noopener">Alexander A. Ramírez M.</a></span><span>El contenido se comparte bajo la licencia <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.es" target="_blank" rel="noopener">CC BY-SA 4.0, Atribución/Reconocimiento-CompartirIgual 4.0 Internacional</a>.</span><span>© 2002–<span data-anio>2026</span> Alexander A. Ramírez M. · <a href="https://www.linkedin.com/in/alexander-ramirez-morales/" target="_blank" rel="noopener">LinkedIn</a> · <a href="https://github.com/aaramirez" target="_blank" rel="noopener">GitHub</a></span><script>document.querySelectorAll('[data-anio]').forEach(function (e) { e.textContent = new Date().getFullYear(); });</script></footer>
+</div>
+<script src="assets/lab.js"></script>
+<script>
+(function(){
+  const $=s=>document.querySelector(s);
+  const CAPAS=[['sdk','Framework o SDK','Piezas para programar un agente'],['har','Harness','Agente ya armado'],['run','Runtime','Dónde corre y cómo se recupera'],['pla','Plataforma','Identidad, permisos, catálogo, presupuesto']];
+  const NOM=Object.fromEntries(CAPAS.map(c=>[c[0],c[1]]));
+  const IT=[
+    ['La clase Agent de Strands Agents','Se importa en Python y se le pasan modelo, herramientas e instrucciones.','sdk','Es una pieza de biblioteca: se programa con ella, corre dentro de tu proceso.'],
+    ['create_agent de LangChain','Función que arma un agente con modelo, herramientas y middleware.','sdk','Otra pieza de SDK. Las decisiones de cómo combinarla son del desarrollador.'],
+    ['El decorador @function_tool del OpenAI Agents SDK','Convierte una función de Python en herramienta con esquema.','sdk','Declarar herramientas es una de las piezas básicas de cualquier SDK.'],
+    ['Deep Agents','Agente con archivos virtuales, skills a demanda, subagentes y planificación opcional.','har','Es un agente ya ensamblado con decisiones tomadas: un harness construido sobre LangChain.'],
+    ['Claude Code','Agente de código que se usa en la terminal.','har','Un agente completo, con permisos, contexto y herramientas ya decididos: un harness para programar.'],
+    ['AgentCore Harness','Bucle de agente administrado, definido con una sola llamada de API.','har','Su nombre lo dice: es un bucle armado con modelo, prompt y herramientas. Que lo opere un servicio cambia quién lo corre, no qué es.'],
+    ['AgentCore Runtime','Entorno sin servidor con sesiones aisladas para desplegar agentes.','run','Responde dónde y cómo corre el agente, con aislamiento de sesión. Funciona con varios frameworks.'],
+    ['Un checkpointer de LangGraph','Guarda el estado de cada paso de una conversación para continuarla después.','sdk','Es una pieza de la biblioteca: guarda el estado y la sesión (tabla 2 del capítulo 2) y corre dentro de tu proceso. Dónde corre y cómo se recupera el proceso es del runtime, y que guardar el estado alcance para no repetir efectos se ve en el capítulo 11.'],
+    ['Temporal','Motor de ejecución durable: guarda cada paso de un proceso largo.','run','No es un framework de agentes: es un runtime durable que los agentes pueden usar.'],
+    ['La puerta de modelos de la empresa (alias y presupuesto)','Un solo punto de entrada a los modelos, con alias como enterprise-fast.','pla','Decide quién usa qué modelo y con qué tope. Es de la empresa, no del framework.'],
+    ['El registro de skills de la empresa','Catálogo de skills aprobados, con dueño y versión.','pla','Catálogo y gobierno: plataforma. Los frameworks pueden cargar skills, pero no los aprueban.'],
+    ['La identidad corporativa (reino de Keycloak)','Dice quién es cada empleado y a qué grupo pertenece.','pla','Identidad y permisos: la plataforma. Ningún SDK trae a tus empleados.']
+  ];
+  let est;
+  function nuevo(){est=IT.map(()=>({sel:null,uso:false,rev:false}));pintar();}
+  function pintar(){
+    $('#c1l1-lista').innerHTML=IT.map((it,i)=>{
+      const e=est[i],ok=e.sel&&e.sel===it[2];
+      const cls=e.rev||e.sel?(ok?'ok':'mal'):'';
+      let fb='';
+      if(e.rev||e.sel){fb=ok?`✔ ${it[3]}`:`✖ ${e.sel?`No es ${NOM[e.sel]}. `:''}Es ${NOM[it[2]]}. ${it[3]}`;}
+      return `<div class="c1l1-it ${cls}"><div class="c1l1-nom">${it[0]}</div><div class="c1l1-des">${it[1]}</div>
+      <div class="c1l1-capas" role="group" aria-label="Capa de ${it[0]}">${CAPAS.map(c=>`<button type="button" data-i="${i}" data-c="${c[0]}" aria-pressed="${e.sel===c[0]}">${c[1]}</button>`).join('')}</div>
+      <label class="c1l1-uso"><input type="checkbox" data-u="${i}" ${e.uso?'checked':''}> Lo uso en mi proyecto</label>
+      <div class="c1l1-fb ${cls}">${fb}</div></div>`;}).join('');
+    document.querySelectorAll('#c1l1-lista [data-c]').forEach(b=>b.addEventListener('click',()=>{est[+b.dataset.i].sel=b.dataset.c;pintar();}));
+    document.querySelectorAll('#c1l1-lista [data-u]').forEach(b=>b.addEventListener('change',()=>{est[+b.dataset.u].uso=b.checked;pintar();}));
+    const cub={};IT.forEach((it,i)=>{if(est[i].uso){(cub[it[2]]=cub[it[2]]||[]).push(it[0]);}});
+    $('#c1l1-mapa').innerHTML=['pla','run','har','sdk'].map(k=>{
+      const c=CAPAS.find(x=>x[0]===k),l=cub[k];
+      return `<div class="c1l1-fila ${k} ${l?'cub':'vacia'}"><b>${c[1]}</b><span>${l?l.join(' · '):'Sin cubrir: será trabajo de tu equipo'}</span></div>`;}).join('');
+    const usados=Object.keys(cub).length,vac=['pla','run','har','sdk'].filter(k=>!cub[k]).map(k=>NOM[k]);
+    const resp=est.filter(e=>e.sel).length,acierto=IT.filter((it,i)=>est[i].sel===it[2]).length;
+    const nUso=est.filter(e=>e.uso).length;
+    let t=`<span>Clasificados: <b>${resp}</b> de ${IT.length} · aciertos: <b>${acierto}</b></span>`;
+    if(!nUso)t+=`<span>Marca «Lo uso en mi proyecto» en algunos elementos para ver qué capas cubre tu elección.</span>`;
+    else if(!vac.length)t+=`<span class="ok">Tu elección toca las cuatro capas. Aun así, revisa si cada capa cubre lo que tu empresa necesita.</span>`;
+    else t+=`<span class="warn">Capas sin cubrir: ${vac.join(', ')}.</span><span>Elegiste ${nUso} elemento(s) y cubren ${usados} de 4 capas. Lo que no cubren lo tendrá que resolver tu equipo o un producto adicional.</span>`;
+    $('#c1l1-out').innerHTML=t;
+  }
+  $('#c1l1-rev').addEventListener('click',()=>{est.forEach(e=>{e.rev=true;});pintar();});
+  $('#c1l1-reini').addEventListener('click',nuevo);
+  nuevo();
+})();
+</script>
+<script>
+(function(){
+  const $=s=>document.querySelector(s);
+  const F=[
+    ['Strands Agents  vs.  LangGraph','¿Cuál trae más herramientas integradas?','4 / 5','4,5 / 5',false,'Framework o SDK','Framework o SDK','Misma capa: dos SDK. La pregunta es razonable, aunque conviene decir para qué tarea.'],
+    ['OpenAI Agents SDK  vs.  Amazon Bedrock AgentCore','¿Cuál es más seguro?','4 / 5','5 / 5',true,'Framework o SDK','Runtime y plataforma (servicio)','Mezcla: el SDK define qué intenta el agente dentro de tu proceso; el servicio aporta aislamiento de sesión e identidad. Se complementan. Reformula: «¿qué aislamiento necesito?» y busca quién lo da.'],
+    ['Deep Agents  vs.  Claude Code','¿Cuál planifica mejor tareas largas?','4 / 5','5 / 5',false,'Harness','Harness','Misma capa: dos agentes ya armados. Aun así, para una tarea de la empresa se prueba con tareas propias (capítulo 13).'],
+    ['Pydantic AI  vs.  Temporal','¿Cuál se recupera mejor de una caída?','3 / 5','5 / 5',true,'Framework o SDK','Runtime (ejecución durable)','Mezcla: Temporal guarda los pasos de un proceso; Pydantic AI define el agente y se integra con motores como Temporal. No compiten.'],
+    ['CrewAI  vs.  Mastra','¿Cuál tiene mejor memoria?','4 / 5','4 / 5',false,'Framework o SDK','Framework o SDK','Misma capa. Falta aclarar qué memoria (de sesión o de largo plazo), pero la comparación es válida.'],
+    ['LangGraph  vs.  LangSmith','¿Cuál es gratis?','5 / 5','2 / 5',true,'Framework o SDK (código abierto)','Servicio comercial de observabilidad','Mezcla: una biblioteca y un servicio comercial no se califican con el mismo criterio de precio. Compara licencia con licencia y servicio con servicio.'],
+    ['Google ADK  vs.  Microsoft Agent Framework','¿Cuál soporta más lenguajes?','4 / 5','4 / 5',false,'Framework o SDK','Framework o SDK','Misma capa. La respuesta cambia con las versiones: se verifica con fecha de corte.'],
+    ['Strands Agents  vs.  la puerta de modelos de la empresa','¿Cuál soporta más proveedores de modelos?','5 / 5','5 / 5',true,'Framework o SDK','Plataforma (puerta de modelos)','Mezcla: el SDK se conecta a modelos; la puerta de modelos los reparte entre agentes con alias, claves y presupuesto. El SDK se conecta a la puerta, no compite con ella.']
+  ];
+  let marca,rev;
+  function nuevo(){marca=F.map(()=>false);rev=false;pintar();$('#c1l2-out').textContent='Marca las filas que mezclan capas y pulsa «Comprobar».';}
+  function pintar(){
+    $('#c1l2-tabla').innerHTML=F.map((f,i)=>{
+      const ok=rev&&marca[i]===f[4];
+      const cls=rev?(ok?'ok':'mal'):'';
+      let fb='';
+      if(rev){fb=`<span class="c1l2-capa">${f[5]}</span> frente a <span class="c1l2-capa">${f[6]}</span><br>${ok?'✔ ':'✖ '}${f[4]?(marca[i]?'Acertaste: mezcla capas. ':'Esta fila sí mezcla capas. '):(marca[i]?'Esta fila no mezcla capas. ':'Acertaste: es la misma capa. ')}${f[7]}`;}
+      return `<div class="c1l2-fila ${cls}"><div><div class="c1l2-par">${f[0]}</div><div class="c1l2-q">Pregunta: ${f[1]}</div></div><div class="c1l2-nota">${f[2]} · ${f[3]}</div>
+      <label class="c1l2-chk"><input type="checkbox" data-i="${i}" ${marca[i]?'checked':''} ${rev?'disabled':''}> Esta fila mezcla capas distintas</label>${fb?`<div class="c1l2-fb ${cls}">${fb}</div>`:''}</div>`;}).join('');
+    document.querySelectorAll('#c1l2-tabla input').forEach(c=>c.addEventListener('change',()=>{marca[+c.dataset.i]=c.checked;}));
+  }
+  $('#c1l2-ver').addEventListener('click',()=>{
+    rev=true;pintar();
+    const a=F.filter((f,i)=>marca[i]===f[4]).length,m=F.filter(f=>f[4]).length;
+    $('#c1l2-out').innerHTML=`<span>Aciertos: <b>${a}</b> de ${F.length}. Filas que mezclan capas: <b>${m}</b> de ${F.length}.</span><span>Las notas son inventadas para el ejercicio. Aunque la nota fuera cierta, la fila mezclada no ayuda a decidir: primero se separa la capa, después se compara.</span>`;
+  });
+  $('#c1l2-reini').addEventListener('click',nuevo);
+  nuevo();
+})();
+</script>
+</body>
+</html>

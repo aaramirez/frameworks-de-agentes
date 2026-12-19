@@ -1,0 +1,559 @@
+<!doctype html>
+<html lang="es">
+<head>
+<!-- Google Tag Manager -->
+<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+})(window,document,'script','dataLayer','GTM-KX76XF8R');</script>
+<!-- End Google Tag Manager -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Dos filosofías · Frameworks de agentes · Frameworks de agentes</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="Cómo elegir el framework con que se construyen los agentes de una empresa sin quedar atado a él: las capas que se confunden (framework, harness, runtime y plataforma), las dos filosofías (decide el modelo o decide el grafo), los patrones multiagente, ocho frameworks del mercado con sus fortalezas y riesgos, lo que ninguno trae, la matriz ponderada, la prueba de concepto reproducible y el contrato común que permite cambiar de runtime.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=JetBrains+Mono:wght@400;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400;1,8..60,600&display=swap">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<!-- Google Tag Manager (noscript) -->
+<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-KX76XF8R"
+height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+<!-- End Google Tag Manager (noscript) -->
+<div class="wrap" data-page="dos-filosofias">
+<header class="topbar"><a class="brand" href="index.html">Frameworks de <b>agentes</b></a><span class="eyebrow">Curso visual e interactivo · Datos e inteligencia artificial</span><a class="al-sitio" href="https://aaramirez.github.io/">← Todos los cursos</a></header>
+<div class="layout">
+<nav class="toc" id="toc" aria-label="Ruta de aprendizaje"></nav>
+<main>
+<header class="page-head"><span class="num">CAPÍTULO 03 DE 14</span><h1>Dos filosofías: decide el modelo o decide el grafo</h1><p class="lede">Casi todo framework de agentes parte de una apuesta: o el modelo elige el camino con las herramientas que le diste, o el código dibuja el camino y el modelo solo trabaja en algunos pasos. Este capítulo pone las dos apuestas frente a la misma pregunta de Celia, mide qué gana y qué pierde cada una, y dice qué cosas no se le dejan nunca al modelo.</p><p class="descargas"><a href="03-dos-filosofias.md" download>Descargar en Markdown (.md)</a><a href="curso-completo.md" download>El curso completo (.md)</a></p></header>
+<section><h2>Guiado por el modelo: objetivo, herramientas y límites; el modelo decide el camino</h2><div class="prose"><p>En el capítulo 1 separaste las cuatro capas (framework, <i>harness</i>, <i>runtime</i> y plataforma) y en el capítulo 2 viste las piezas que todos los frameworks comparten: modelo, instrucciones, herramientas, bucle, estado y trazas. Ahora viene la pregunta que más divide a los frameworks: <b>¿quién decide qué paso sigue?</b></p><p>Retoma la tarea 1 del curso. Celia Bastidas, la supervisora del centro de atención de la empresa ficticia, pregunta: «¿Por qué bajó la resolución en el primer contacto en noviembre?». El <b>indicador de resolución en el primer contacto</b> (<i>first contact resolution</i>, FCR) es el porcentaje de contactos que se resuelven sin que la persona vuelva a llamar. Las cifras de ejemplo: 72,0 % en octubre y 66,0 % en noviembre.</p><p>La primera filosofía se llama <b>guiada por el modelo</b> (<i>model-driven</i>). Le das al modelo tres cosas y lo dejas decidir:</p><ol class="steps"><li><span><b>Un objetivo</b>: «explica por qué cambió el indicador».</span></li><li><span><b>Herramientas</b>: <code>leer_indicador</code>, <code>desglose_por_motivo</code> y <code>cambios_del_mes</code>, las funciones del archivo <code>herramientas_empresa.py</code> del capítulo 2.</span></li><li><span><b>Límites</b>: cuántos pasos, cuántos segundos y cuánto dinero puede gastar.</span></li></ol><p>Con eso, el modelo mira octubre y noviembre, nota que la caída es de 6 puntos, decide pedir el desglose por motivo, ve que facturación cayó de 70 % a 50 %, consulta los cambios del mes y recién entonces responde. <b>Nadie escribió ese orden.</b> Lo eligió el modelo durante la conversación.</p></div><div class="analogia"><b>Imagínalo así</b><p>Piensa en un analista experimentado al que le dices: «Averigua qué pasó con la resolución en noviembre. Tienes acceso a estos tres sistemas y un día». No le entregas un procedimiento: confías en su criterio para decidir qué abrir primero y cuándo ya sabe lo suficiente. Funciona muy bien con alguien capaz, y funciona mal si el analista se distrae, si se salta una revisión o si nadie mira cómo llegó a su conclusión.</p></div><figure class="fig fig-arquitectura" id="03-diagrama-1"><div class="lienzo"><svg viewBox="0 0 760 350" role="img" aria-label="Agente guiado por el modelo en la tarea del indicador: el código fija objetivo, herramientas permitidas y límites; el modelo decide qué mirar, en qué orden y cuándo parar, llamando a tres herramientas y observando sus resultados. Abajo, un recorrido posible de cinco pasos: indicador de octubre, de noviembre, desglose, cambios y respuesta; otra ejecución podría saltarse el desglose">
+<defs><marker id="d031-m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker><marker id="d031-v" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-tra"/></marker><marker id="d031-l" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-sis"/></marker><marker id="d031-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-enl"/></marker><marker id="d031-c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-casa"/></marker><marker id="d031-r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-red"/></marker></defs>
+<rect x="20" y="50" width="190" height="140" rx="8" class="d-sis"/>
+<text x="115.0" y="86.5" class="t t-b" text-anchor="middle">Lo fija el código</text>
+<text x="115.0" y="101.5" class="t t-s t-m" text-anchor="middle">objetivo: explicar</text>
+<text x="115.0" y="116.5" class="t t-s t-m" text-anchor="middle">la caída del indicador</text>
+<text x="115.0" y="131.5" class="t t-s t-m" text-anchor="middle">herramientas permitidas</text>
+<text x="115.0" y="146.5" class="t t-s t-m" text-anchor="middle">límites: 12 pasos, 90 s</text>
+<text x="115.0" y="161.5" class="t t-s t-m" text-anchor="middle">formato de la salida</text>
+<rect x="285" y="70" width="190" height="100" rx="8" class="c-tra"/>
+<text x="380.0" y="101.5" class="t t-b" text-anchor="middle">El modelo decide</text>
+<text x="380.0" y="116.5" class="t t-s t-m" text-anchor="middle">qué mirar, en qué orden</text>
+<text x="380.0" y="131.5" class="t t-s t-m" text-anchor="middle">y cuándo parar</text>
+<text x="380.0" y="146.5" class="t t-s t-m" text-anchor="middle">(enterprise-reasoning)</text>
+<rect x="560" y="40" width="180" height="40" rx="8" class="caja"/>
+<text x="650" y="64" class="t t-s t-mono" text-anchor="middle">leer_indicador</text>
+<line x1="477" y1="120" x2="558" y2="60" class="ln s-tra" style="stroke-width:1.8" marker-start="url(#d031-v)" marker-end="url(#d031-v)"/>
+<rect x="560" y="100" width="180" height="40" rx="8" class="caja"/>
+<text x="650" y="124" class="t t-s t-mono" text-anchor="middle">desglose_por_motivo</text>
+<line x1="477" y1="120" x2="558" y2="120" class="ln s-tra" style="stroke-width:1.8" marker-start="url(#d031-v)" marker-end="url(#d031-v)"/>
+<rect x="560" y="160" width="180" height="40" rx="8" class="caja"/>
+<text x="650" y="184" class="t t-s t-mono" text-anchor="middle">cambios_del_mes</text>
+<line x1="477" y1="120" x2="558" y2="180" class="ln s-tra" style="stroke-width:1.8" marker-start="url(#d031-v)" marker-end="url(#d031-v)"/>
+<line x1="212" y1="120" x2="283" y2="120" class="ln s-sis" style="stroke-width:2.5;stroke:var(--d-sis)" marker-end="url(#d031-l)"/>
+<text x="247" y="110" class="t t-s k-sis" text-anchor="middle">reglas</text>
+<text x="518" y="24" class="t t-s k-tra" text-anchor="middle">llama y observa</text>
+<text x="20" y="238" class="t t-b" text-anchor="start">Un recorrido posible, elegido por el modelo</text>
+<rect x="15" y="252" width="128" height="42" rx="8" class="c-tra"/>
+<text x="79.0" y="270.0" class="t t-b t-s" text-anchor="middle">① indicador</text>
+<text x="79.0" y="284.0" class="t t-s t-m" text-anchor="middle">de octubre</text>
+<line x1="145" y1="273" x2="163" y2="273" class="ln" style="stroke-width:1.8" marker-end="url(#d031-m)"/>
+<rect x="165" y="252" width="128" height="42" rx="8" class="c-tra"/>
+<text x="229.0" y="270.0" class="t t-b t-s" text-anchor="middle">② indicador</text>
+<text x="229.0" y="284.0" class="t t-s t-m" text-anchor="middle">de noviembre</text>
+<line x1="295" y1="273" x2="313" y2="273" class="ln" style="stroke-width:1.8" marker-end="url(#d031-m)"/>
+<rect x="315" y="252" width="128" height="42" rx="8" class="c-tra"/>
+<text x="379.0" y="270.0" class="t t-b t-s" text-anchor="middle">③ desglose</text>
+<text x="379.0" y="284.0" class="t t-s t-m" text-anchor="middle">por motivo</text>
+<line x1="445" y1="273" x2="463" y2="273" class="ln" style="stroke-width:1.8" marker-end="url(#d031-m)"/>
+<rect x="465" y="252" width="128" height="42" rx="8" class="c-tra"/>
+<text x="529.0" y="270.0" class="t t-b t-s" text-anchor="middle">④ cambios</text>
+<text x="529.0" y="284.0" class="t t-s t-m" text-anchor="middle">del mes</text>
+<line x1="595" y1="273" x2="613" y2="273" class="ln" style="stroke-width:1.8" marker-end="url(#d031-m)"/>
+<rect x="615" y="252" width="128" height="42" rx="8" class="c-enl"/>
+<text x="679.0" y="270.0" class="t t-b t-s" text-anchor="middle">⑤ respuesta</text>
+<text x="679.0" y="284.0" class="t t-s t-m" text-anchor="middle">a Celia</text>
+<text x="20" y="326" class="t t-b k-warm" text-anchor="start">Otro día podría saltarse el ③: nada en el código lo exige.</text>
+</svg></div><figcaption><b>Un agente guiado por el modelo en la tarea del indicador.</b> A la izquierda, lo que fija el código: el objetivo, las herramientas permitidas, los límites y el formato de la salida. En el centro, el modelo, que decide qué mirar y cuándo parar. A la derecha, las tres herramientas, que llama y observa. Abajo, un recorrido posible de cinco pasos: es solo uno de muchos; otra ejecución podría saltarse el desglose y el código no lo impediría.</figcaption></figure><div class="prose"><p>La ventaja es evidente: se escribe poco código y el agente se adapta. Si mañana Celia pregunta por otro indicador, el mismo agente sirve sin programar un flujo nuevo. Frameworks como Strands lo describen así: un agente al que le pasas herramientas y el modelo conduce el bucle. En el capítulo 5 verás cómo se escribe.</p><p>La desventaja también es evidente y tiene nombre: <b>la ejecución no es previsible</b>. El camino cambia de una vez a otra, y un modelo puede saltarse un paso que a ti te parecía obligatorio.</p></div><div class="practica"><div class="practica-title"><span class="tag">En el navegador</span><h3>Lee cómo distinguen «flujo» y «agente» dos fuentes públicas</h3></div><p>Abre <a href="https://www.anthropic.com/engineering/building-effective-agents" target="_blank" rel="noopener">Building effective agents</a> y la página <a href="https://docs.langchain.com/oss/python/langgraph/workflows-agents" target="_blank" rel="noopener">Workflows and agents</a> de la documentación de LangGraph. No necesitas cuenta.</p><ol class="steps"><li><span>En la primera, busca la frase que define <i>workflows</i> y la que define <i>agents</i>. Cópialas en tus notas.</span></li><li><span>En la segunda, busca cómo describe un flujo (<i>workflow</i>) y cómo un agente. ¿Coinciden las dos definiciones?</span></li><li><span>Anota los cinco patrones de flujo que lista cada fuente (encadenar, enrutar, paralelizar, orquestador-trabajadores, evaluador-optimizador). ¿Cuál se parece más a la tarea 2, la de revisar y corregir una página?</span></li><li><span>Busca en cualquiera de las dos qué recomiendan antes de adoptar un agente.</span></li></ol><p><b>Qué observar:</b> ambas fuentes trazan la misma línea: un flujo sigue caminos decididos por el código, y un agente decide sus propios pasos. Es la distinción que organiza todo el capítulo. Las páginas de documentación cambian de redacción con el tiempo.</p></div></section>
+<section><h2>Grafo explícito: estados, nodos, transiciones y condiciones escritas en código</h2><div class="prose"><p>La segunda filosofía pone el camino en el código. Un <b>grafo explícito</b> (<i>explicit graph</i>) es un diagrama que el programador escribe: <b>nodos</b> (<i>nodes</i>, los pasos), <b>transiciones</b> (<i>transitions</i>, las flechas que dicen qué paso sigue) y <b>condiciones</b> (<i>conditions</i>, reglas del tipo «si pasa X, ve a este nodo, si no, a aquel»). Entre nodo y nodo viaja un <b>estado</b> (<i>state</i>), un conjunto de datos que cada paso va completando.</p><p>Para la tarea 1, el grafo tiene seis nodos: leer octubre y noviembre, desglosar por motivo y listar los cambios, calcular la variación, redactar las causas, validar y entregar. Solo uno usa el modelo: el de redactar. Los demás son código común. Después de «calcular» siempre viene «redactar»: no hay forma de saltarse el desglose.</p></div><figure class="fig fig-flujo" id="03-diagrama-2"><div class="lienzo"><svg viewBox="0 0 760 330" role="img" aria-label="Grafo explícito de la tarea del indicador: leer octubre y noviembre, desglosar por motivo y listar cambios, calcular la variación, redactar las causas con el modelo, validar y entregar. Solo el nodo de redactar usa el modelo; las transiciones están escritas en el código y, si la validación falla, vuelve a redactar hasta dos veces y después entrega con aviso de revisión">
+<defs><marker id="d032-m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker><marker id="d032-v" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-tra"/></marker><marker id="d032-l" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-sis"/></marker><marker id="d032-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-enl"/></marker><marker id="d032-c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-casa"/></marker><marker id="d032-r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-red"/></marker></defs>
+<rect x="25" y="70" width="100" height="80" rx="8" class="d-sis"/>
+<text x="75.0" y="99.0" class="t t-b" text-anchor="middle">Leer</text>
+<text x="75.0" y="114.0" class="t t-s t-m" text-anchor="middle">octubre y</text>
+<text x="75.0" y="129.0" class="t t-s t-m" text-anchor="middle">noviembre</text>
+<line x1="127" y1="110" x2="145" y2="110" class="ln s-sis" style="stroke-width:2.2;stroke:var(--d-sis)" marker-end="url(#d032-l)"/>
+<rect x="147" y="70" width="100" height="80" rx="8" class="d-sis"/>
+<text x="197.0" y="99.0" class="t t-b" text-anchor="middle">Desglosar</text>
+<text x="197.0" y="114.0" class="t t-s t-m" text-anchor="middle">por motivo y</text>
+<text x="197.0" y="129.0" class="t t-s t-m" text-anchor="middle">listar cambios</text>
+<line x1="249" y1="110" x2="267" y2="110" class="ln s-sis" style="stroke-width:2.2;stroke:var(--d-sis)" marker-end="url(#d032-l)"/>
+<rect x="269" y="70" width="100" height="80" rx="8" class="d-sis"/>
+<text x="319.0" y="90.0" class="t t-b" text-anchor="middle">Calcular</text>
+<text x="319.0" y="105.0" class="t t-s t-m" text-anchor="middle">la variación:</text>
+<text x="319.0" y="120.0" class="t t-s t-m" text-anchor="middle">−6,0 puntos</text>
+<text x="319.0" y="135.0" class="t t-s t-m" text-anchor="middle">porcentuales</text>
+<line x1="371" y1="110" x2="389" y2="110" class="ln s-sis" style="stroke-width:2.2;stroke:var(--d-sis)" marker-end="url(#d032-l)"/>
+<rect x="391" y="70" width="100" height="80" rx="8" class="c-tra"/>
+<text x="441.0" y="99.0" class="t t-b" text-anchor="middle">Redactar</text>
+<text x="441.0" y="114.0" class="t t-s t-m" text-anchor="middle">las causas</text>
+<text x="441.0" y="129.0" class="t t-s t-m" text-anchor="middle">(el modelo)</text>
+<line x1="493" y1="110" x2="511" y2="110" class="ln s-sis" style="stroke-width:2.2;stroke:var(--d-sis)" marker-end="url(#d032-l)"/>
+<rect x="513" y="70" width="100" height="80" rx="8" class="d-sis"/>
+<text x="563.0" y="99.0" class="t t-b" text-anchor="middle">Validar</text>
+<text x="563.0" y="114.0" class="t t-s t-m" text-anchor="middle">¿cita el motivo</text>
+<text x="563.0" y="129.0" class="t t-s t-m" text-anchor="middle">de menor tasa?</text>
+<line x1="615" y1="110" x2="633" y2="110" class="ln s-sis" style="stroke-width:2.2;stroke:var(--d-sis)" marker-end="url(#d032-l)"/>
+<rect x="635" y="70" width="100" height="80" rx="8" class="c-enl"/>
+<text x="685.0" y="106.5" class="t t-b" text-anchor="middle">Entregar</text>
+<text x="685.0" y="121.5" class="t t-s t-m" text-anchor="middle">a Celia</text>
+<text x="624" y="100" class="t t-s k-enl" text-anchor="middle">sí</text>
+<path d="M563 152 V190 H441 V154" class="ln" style="stroke-width:2;stroke:var(--d-sis)" marker-end="url(#d032-l)"/>
+<text x="502" y="210" class="t t-s k-sis" text-anchor="middle">no: vuelve a redactar (máximo 2 veces)</text>
+<text x="25" y="30" class="t t-b" text-anchor="start">Cada flecha es una transición escrita en el código</text>
+<rect x="25" y="250" width="12" height="12" rx="3" class="d-sis"/>
+<text x="44" y="260" class="t t-s" text-anchor="start">nodo de código</text>
+<rect x="170" y="250" width="12" height="12" rx="3" class="c-tra"/>
+<text x="189" y="260" class="t t-s" text-anchor="start">nodo con el modelo</text>
+<rect x="335" y="250" width="12" height="12" rx="3" class="c-enl"/>
+<text x="354" y="260" class="t t-s" text-anchor="start">fin del recorrido</text>
+<text x="25" y="296" class="t t-s t-m" text-anchor="start">Después de «Calcular» siempre viene «Redactar»: el modelo no puede saltarse el desglose ni hacer la cuenta.</text>
+</svg></div><figcaption><b>El mismo problema como grafo explícito.</b> Seis nodos en fila: cinco de código (ladrillo) y uno con el modelo (violeta). Cada flecha es una transición escrita por el programador. Si la validación falla, el flujo vuelve a «Redactar» hasta dos veces; si pasa, entrega a Celia, y si se agotan los reintentos entrega con un aviso de revisión humana (el script de la práctica lo cuenta con un contador). El modelo no puede cambiar este recorrido.</figcaption></figure><div class="analogia"><b>Imagínalo así</b><p>Piensa en una línea de montaje. Cada puesto hace una operación, la pieza pasa al siguiente en un orden que decidió el ingeniero de procesos, y hay un puesto de control al final. Un operario puede ser muy hábil en su puesto, pero no decide en qué orden se arma el producto. Es lo contrario del analista libre: menos adaptable y mucho más fácil de supervisar.</p></div><div class="prose"><p>Un grafo se puede dibujar, probar nodo por nodo, repetir y auditar: sabes qué pasó en cada paso y por qué. Su costo es la rigidez: cada pregunta nueva exige un grafo nuevo o un cambio en el que existe, y un caso que el diseñador no previó simplemente no cabe. LangGraph es el ejemplo más conocido de framework centrado en grafos de estados (capítulo 6), y la documentación de Strands también ofrece una clase de grafo (<code>GraphBuilder</code>) para cuando se quiere esa estructura (capítulo 5).</p><p>Compara las dos filosofías con código. El script siguiente resuelve la pregunta de Celia de las dos maneras, con un «modelo» simulado: no usa red, ni claves, ni instala nada. Guarda junto a él el archivo <code>herramientas_empresa.py</code> del capítulo 2.</p></div><div class="practica"><div class="practica-title"><span class="tag">En la terminal</span><h3>La misma pregunta de Celia, guiada y como grafo</h3></div><p>Necesitas Python 3 y el archivo <code>herramientas_empresa.py</code> del capítulo 2 en la misma carpeta. Crea <code>dos_filosofias.py</code> con este contenido:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln"># dos_filosofias.py: la misma pregunta de Celia, resuelta de dos maneras (sin red y sin claves)</span>
+<span class="ln">import sys</span>
+<span class="ln">import herramientas_empresa as he</span>
+<span class="ln"></span>
+<span class="ln">sys.stdout.reconfigure(encoding="utf-8")</span>
+<span class="ln">SALTA_EL_DESGLOSE = "salta" in sys.argv   # simula un modelo que decide no mirar por motivo</span>
+<span class="ln"></span>
+<span class="ln"># ---------- Manera 1: guiado por el modelo ----------</span>
+<span class="ln"># El "modelo" es un guion: cada turno propone la siguiente llamada o contesta.</span>
+<span class="ln">def modelo(historia):</span>
+<span class="ln">    hechas = [h["llamada"] for h in historia]</span>
+<span class="ln">    if ("leer_indicador", "2026-10") not in hechas:</span>
+<span class="ln">        return ("leer_indicador", "2026-10")</span>
+<span class="ln">    if ("leer_indicador", "2026-11") not in hechas:</span>
+<span class="ln">        return ("leer_indicador", "2026-11")</span>
+<span class="ln">    if not SALTA_EL_DESGLOSE and ("desglose_por_motivo", "2026-11") not in hechas:</span>
+<span class="ln">        return ("desglose_por_motivo", "2026-11")</span>
+<span class="ln">    if ("cambios_del_mes", "2026-11") not in hechas:</span>
+<span class="ln">        return ("cambios_del_mes", "2026-11")</span>
+<span class="ln">    return ("responder", None)</span>
+<span class="ln"></span>
+<span class="ln">def guiado():</span>
+<span class="ln">    herramientas = {"leer_indicador": he.leer_indicador,</span>
+<span class="ln">                    "desglose_por_motivo": he.desglose_por_motivo,</span>
+<span class="ln">                    "cambios_del_mes": he.cambios_del_mes}</span>
+<span class="ln">    historia = []</span>
+<span class="ln">    while True:</span>
+<span class="ln">        accion, mes = modelo(historia)</span>
+<span class="ln">        if accion == "responder":</span>
+<span class="ln">            break</span>
+<span class="ln">        historia.append({"llamada": (accion, mes), "resultado": herramientas[accion](mes)})</span>
+<span class="ln">        print("  el modelo eligió:", accion, mes)</span>
+<span class="ln">    visto = {h["llamada"][0] for h in historia}</span>
+<span class="ln">    if "desglose_por_motivo" in visto:</span>
+<span class="ln">        return "La resolución bajó de 72,0 a 66,0 %; facturación cayó a 50,0 % tras el formato nuevo."</span>
+<span class="ln">    return "La resolución bajó de 72,0 a 66,0 %. Posiblemente por el cambio de horario del chat."</span>
+<span class="ln"></span>
+<span class="ln"># ---------- Manera 2: grafo explícito ----------</span>
+<span class="ln"># Los nodos y las transiciones están escritos en código; el modelo solo redactaría en un nodo.</span>
+<span class="ln">def n_leer(e):</span>
+<span class="ln">    e["oct"], e["nov"] = he.leer_indicador("2026-10"), he.leer_indicador("2026-11")</span>
+<span class="ln">    return "desglosar"</span>
+<span class="ln"></span>
+<span class="ln">def n_desglosar(e):</span>
+<span class="ln">    e["desglose"] = he.desglose_por_motivo("2026-11")</span>
+<span class="ln">    e["cambios"] = he.cambios_del_mes("2026-11")</span>
+<span class="ln">    return "calcular"</span>
+<span class="ln"></span>
+<span class="ln">def n_calcular(e):   # la cuenta la hace el código, nunca el modelo</span>
+<span class="ln">    e["variacion_pp"] = round(e["nov"]["tasa"] - e["oct"]["tasa"], 1)</span>
+<span class="ln">    e["peor"] = min(e["desglose"], key=lambda f: f["tasa"])["motivo"]</span>
+<span class="ln">    return "redactar"</span>
+<span class="ln"></span>
+<span class="ln">def n_redactar(e):   # aquí iría la llamada al modelo; usamos una plantilla</span>
+<span class="ln">    e["texto"] = (f"La resolución varió {e['variacion_pp']} puntos. El motivo con la tasa más baja "</span>
+<span class="ln">                  f"es {e['peor']}; cambios del mes: {'; '.join(e['cambios'])}.")</span>
+<span class="ln">    return "validar"</span>
+<span class="ln"></span>
+<span class="ln">def n_validar(e):    # una regla fija revisa lo que escribió el modelo</span>
+<span class="ln">    if e["peor"] in e["texto"]:</span>
+<span class="ln">        return "entregar"</span>
+<span class="ln">    e["intentos"] = e.get("intentos", 0) + 1     # el tope de reintentos lo pone el código</span>
+<span class="ln">    return "redactar" if e["intentos"] &lt;= 2 else "entregar"</span>
+<span class="ln"></span>
+<span class="ln">def n_entregar(e):</span>
+<span class="ln">    if e["peor"] not in e["texto"]:</span>
+<span class="ln">        e["texto"] += " (sin validar: requiere revisión de una persona)"</span>
+<span class="ln">    return "fin"</span>
+<span class="ln"></span>
+<span class="ln">NODOS = {"leer": n_leer, "desglosar": n_desglosar, "calcular": n_calcular,</span>
+<span class="ln">         "redactar": n_redactar, "validar": n_validar, "entregar": n_entregar}</span>
+<span class="ln"></span>
+<span class="ln">def grafo():</span>
+<span class="ln">    estado, nodo = {}, "leer"</span>
+<span class="ln">    while nodo != "fin":</span>
+<span class="ln">        print("  nodo:", nodo)</span>
+<span class="ln">        nodo = NODOS[nodo](estado)</span>
+<span class="ln">    return estado["texto"]</span>
+<span class="ln"></span>
+<span class="ln">print("MANERA 1, guiado por el modelo")</span>
+<span class="ln">print(" ", guiado(), "\n")</span>
+<span class="ln">print("MANERA 2, grafo explícito")</span>
+<span class="ln">print(" ", grafo())</span></code></pre><button type="button" class="ver-todo" aria-expanded="false">Ver las 83 líneas</button><button type="button" class="copiar copiar-todo">Copiar</button></div><p>Córrelo de las dos maneras:</p><div class="cmds"><div class="cmd-tabs" role="tablist" aria-label="Sistema operativo"><button type="button" role="tab" data-so="win">Windows</button><button type="button" role="tab" data-so="mac linux">macOS y Linux</button></div><div class="cmd-panel" role="tabpanel" data-so="win"><div class="cmd-l"><code>python dos_filosofias.py</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>python dos_filosofias.py salta</code><button type="button" class="copiar">Copiar</button></div></div><div class="cmd-panel" role="tabpanel" data-so="mac linux"><div class="cmd-l"><code>python3 dos_filosofias.py</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>python3 dos_filosofias.py salta</code><button type="button" class="copiar">Copiar</button></div></div></div><ol class="steps"><li><span>En la primera corrida, cuenta cuántas llamadas hizo el «modelo» y en qué orden. Es el recorrido del diagrama.</span></li><li><span>En la segunda (<code>salta</code>), el «modelo» decide no pedir el desglose, aunque sí consulta los cambios del mes. ¿Qué responde la manera 1? ¿Detectó algo el código?</span></li><li><span>Compara con la manera 2 en las dos corridas. ¿Cambió su recorrido o su respuesta?</span></li><li><span>En la salida de la manera 2, mira qué cambios lista. Uno de ellos no explica la caída (el horario del chat). ¿Quién decide hoy cuál es la causa y cuál el distractor?</span></li></ol><p><b>Qué observar:</b> el modelo guiado adaptó su camino y, al saltarse el desglose, vio el cambio de horario del chat pero no tenía cómo medir su efecto: atribuyó la caída a la causa equivocada con una respuesta plausible, y nada avisó. El grafo repitió siempre el mismo recorrido y calculó la variación con código. Fíjate también en lo que el grafo no resuelve: separar la causa real del distractor sigue siendo un trabajo abierto, y es el que se le deja al modelo en el nodo de redactar.</p></div></section>
+<section><h2>El espectro: de un solo agente libre a un flujo fijo con un modelo en un paso</h2><div class="prose"><p>Las dos filosofías no son una elección de todo o nada: son los extremos de un espectro. Se puede ir cediendo control al código de a poco.</p></div><figure class="fig fig-comparacion" id="03-diagrama-3"><div class="lienzo"><svg viewBox="0 0 760 330" role="img" aria-label="Espectro de autonomía en cinco niveles, de izquierda a derecha: flujo fijo sin modelo, un modelo en un paso, fases con agentes que el código une, agente guiado con barreras y agente libre. Hacia la derecha crece la flexibilidad y baja la previsibilidad. La tarea del indicador se ubica en el nivel 4 y la de la página de ayuda en el nivel 3">
+<defs><marker id="d033-m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker><marker id="d033-v" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-tra"/></marker><marker id="d033-l" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-sis"/></marker><marker id="d033-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-enl"/></marker><marker id="d033-c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-casa"/></marker><marker id="d033-r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-red"/></marker></defs>
+<text x="110" y="26" class="t t-b k-sis" text-anchor="start">el código decide el camino</text>
+<text x="750" y="26" class="t t-b k-tra" text-anchor="end">el modelo decide el camino</text>
+<line x1="110" y1="40" x2="750" y2="40" class="ln" style="stroke-width:2" marker-end="url(#d033-m)"/>
+<rect x="110" y="58" width="122" height="128" rx="8" class="d-sis"/>
+<text x="171.0" y="103.5" class="t t-b" text-anchor="middle">1  Flujo fijo</text>
+<text x="171.0" y="118.5" class="t t-s t-m" text-anchor="middle">sin modelo:</text>
+<text x="171.0" y="133.5" class="t t-s t-m" text-anchor="middle">reglas y</text>
+<text x="171.0" y="148.5" class="t t-s t-m" text-anchor="middle">plantillas</text>
+<rect x="240" y="58" width="122" height="128" rx="8" class="d-sis"/>
+<text x="301.0" y="103.5" class="t t-b" text-anchor="middle">2  Un modelo</text>
+<text x="301.0" y="118.5" class="t t-s t-m" text-anchor="middle">en un paso</text>
+<text x="301.0" y="133.5" class="t t-s t-m" text-anchor="middle">el código lo llama</text>
+<text x="301.0" y="148.5" class="t t-s t-m" text-anchor="middle">solo para redactar</text>
+<rect x="370" y="58" width="122" height="128" rx="8" class="c-red"/>
+<text x="431.0" y="103.5" class="t t-b" text-anchor="middle">3  Fases con</text>
+<text x="431.0" y="118.5" class="t t-s t-m" text-anchor="middle">agentes</text>
+<text x="431.0" y="133.5" class="t t-s t-m" text-anchor="middle">el código une</text>
+<text x="431.0" y="148.5" class="t t-s t-m" text-anchor="middle">las fases</text>
+<rect x="500" y="58" width="122" height="128" rx="8" class="c-tra"/>
+<text x="561.0" y="103.5" class="t t-b" text-anchor="middle">4  Agente guiado</text>
+<text x="561.0" y="118.5" class="t t-s t-m" text-anchor="middle">con barreras</text>
+<text x="561.0" y="133.5" class="t t-s t-m" text-anchor="middle">elige el camino</text>
+<text x="561.0" y="148.5" class="t t-s t-m" text-anchor="middle">dentro de límites</text>
+<rect x="630" y="58" width="122" height="128" rx="8" class="c-tra"/>
+<text x="691.0" y="96.0" class="t t-b" text-anchor="middle">5  Agente libre</text>
+<text x="691.0" y="111.0" class="t t-s t-m" text-anchor="middle">sin barreras:</text>
+<text x="691.0" y="126.0" class="t t-s t-m" text-anchor="middle">elige camino,</text>
+<text x="691.0" y="141.0" class="t t-s t-m" text-anchor="middle">herramientas y</text>
+<text x="691.0" y="156.0" class="t t-s t-m" text-anchor="middle">cuándo parar</text>
+<text x="20" y="222" class="t t-s t-m" text-anchor="start">Previsible</text>
+<text x="20" y="252" class="t t-s t-m" text-anchor="start">Flexible</text>
+<circle cx="139" cy="217" r="5" style="fill:var(--accent);stroke:var(--accent)"/>
+<circle cx="139" cy="247" r="5" style="fill:var(--accent);stroke:var(--accent)"/>
+<circle cx="155" cy="217" r="5" style="fill:var(--accent);stroke:var(--accent)"/>
+<circle cx="155" cy="247" r="5" class="caja"/>
+<circle cx="171" cy="217" r="5" style="fill:var(--accent);stroke:var(--accent)"/>
+<circle cx="171" cy="247" r="5" class="caja"/>
+<circle cx="187" cy="217" r="5" style="fill:var(--accent);stroke:var(--accent)"/>
+<circle cx="187" cy="247" r="5" class="caja"/>
+<circle cx="203" cy="217" r="5" style="fill:var(--accent);stroke:var(--accent)"/>
+<circle cx="203" cy="247" r="5" class="caja"/>
+<circle cx="269" cy="217" r="5" style="fill:var(--accent);stroke:var(--accent)"/>
+<circle cx="269" cy="247" r="5" style="fill:var(--accent);stroke:var(--accent)"/>
+<circle cx="285" cy="217" r="5" style="fill:var(--accent);stroke:var(--accent)"/>
+<circle cx="285" cy="247" r="5" style="fill:var(--accent);stroke:var(--accent)"/>
+<circle cx="301" cy="217" r="5" style="fill:var(--accent);stroke:var(--accent)"/>
+<circle cx="301" cy="247" r="5" class="caja"/>
+<circle cx="317" cy="217" r="5" style="fill:var(--accent);stroke:var(--accent)"/>
+<circle cx="317" cy="247" r="5" class="caja"/>
+<circle cx="333" cy="217" r="5" class="caja"/>
+<circle cx="333" cy="247" r="5" class="caja"/>
+<circle cx="399" cy="217" r="5" style="fill:var(--accent);stroke:var(--accent)"/>
+<circle cx="399" cy="247" r="5" style="fill:var(--accent);stroke:var(--accent)"/>
+<circle cx="415" cy="217" r="5" style="fill:var(--accent);stroke:var(--accent)"/>
+<circle cx="415" cy="247" r="5" style="fill:var(--accent);stroke:var(--accent)"/>
+<circle cx="431" cy="217" r="5" style="fill:var(--accent);stroke:var(--accent)"/>
+<circle cx="431" cy="247" r="5" style="fill:var(--accent);stroke:var(--accent)"/>
+<circle cx="447" cy="217" r="5" class="caja"/>
+<circle cx="447" cy="247" r="5" class="caja"/>
+<circle cx="463" cy="217" r="5" class="caja"/>
+<circle cx="463" cy="247" r="5" class="caja"/>
+<circle cx="529" cy="217" r="5" style="fill:var(--accent);stroke:var(--accent)"/>
+<circle cx="529" cy="247" r="5" style="fill:var(--accent);stroke:var(--accent)"/>
+<circle cx="545" cy="217" r="5" style="fill:var(--accent);stroke:var(--accent)"/>
+<circle cx="545" cy="247" r="5" style="fill:var(--accent);stroke:var(--accent)"/>
+<circle cx="561" cy="217" r="5" class="caja"/>
+<circle cx="561" cy="247" r="5" style="fill:var(--accent);stroke:var(--accent)"/>
+<circle cx="577" cy="217" r="5" class="caja"/>
+<circle cx="577" cy="247" r="5" style="fill:var(--accent);stroke:var(--accent)"/>
+<circle cx="593" cy="217" r="5" class="caja"/>
+<circle cx="593" cy="247" r="5" class="caja"/>
+<circle cx="659" cy="217" r="5" style="fill:var(--accent);stroke:var(--accent)"/>
+<circle cx="659" cy="247" r="5" style="fill:var(--accent);stroke:var(--accent)"/>
+<circle cx="675" cy="217" r="5" class="caja"/>
+<circle cx="675" cy="247" r="5" style="fill:var(--accent);stroke:var(--accent)"/>
+<circle cx="691" cy="217" r="5" class="caja"/>
+<circle cx="691" cy="247" r="5" style="fill:var(--accent);stroke:var(--accent)"/>
+<circle cx="707" cy="217" r="5" class="caja"/>
+<circle cx="707" cy="247" r="5" style="fill:var(--accent);stroke:var(--accent)"/>
+<circle cx="723" cy="217" r="5" class="caja"/>
+<circle cx="723" cy="247" r="5" style="fill:var(--accent);stroke:var(--accent)"/>
+<line x1="431" y1="268" x2="431" y2="260" class="ln" style="stroke-width:1.5" marker-end="url(#d033-m)"/>
+<rect x="370" y="268" width="122" height="44" rx="8" class="caja"/>
+<text x="431.0" y="286.5" class="t t-b" text-anchor="middle">Tarea 2</text>
+<text x="431.0" y="301.5" class="t t-s t-m" text-anchor="middle">página de ayuda</text>
+<rect x="500" y="268" width="122" height="44" rx="8" class="caja"/>
+<text x="561.0" y="286.5" class="t t-b" text-anchor="middle">Tarea 1</text>
+<text x="561.0" y="301.5" class="t t-s t-m" text-anchor="middle">indicadores</text>
+<line x1="561" y1="268" x2="561" y2="260" class="ln" style="stroke-width:1.5" marker-end="url(#d033-m)"/>
+</svg></div><figcaption><b>Cinco niveles de autonomía.</b> De izquierda a derecha, el modelo decide cada vez más: 1) flujo fijo sin modelo; 2) flujo con un modelo en un paso; 3) fases que el código une, con agentes dentro; 4) un agente guiado con barreras; 5) un agente libre, sin barreras. Los puntos de abajo muestran cómo baja la previsibilidad y sube la flexibilidad. Las tarjetas ubican las dos tareas del curso: la página de ayuda en el nivel 3 y el indicador en el nivel 4.</figcaption></figure><div class="prose"><p>Dos tareas, dos lugares distintos:</p><ul><li><b>Tarea 1, el indicador</b> (nivel 4): la pregunta es abierta, nadie sabe de antemano qué causa se va a encontrar y por eso conviene un agente que explore. Pero la cuenta de la variación no es abierta: la calcula el código antes de armar la salida estructurada (capítulo 7).</li><li><b>Tarea 2, la página de ayuda</b> (nivel 3): revisar, corregir y volver a revisar hasta cero hallazgos tiene forma de proceso, con un ciclo claro y una aprobación al final. Un agente corrige dentro de una fase; el código une las fases.</li></ul><p>Mueve el control y mira qué cambia con la tarea del indicador. Las cifras de costo son ilustrativas: parten de que cada llamada reenvía toda la historia, a los precios del alias <code>enterprise-reasoning</code> de la empresa ficticia (5 USD de entrada y 25 de salida por millón de <b>tokens</b>, la unidad de texto en que el modelo cuenta lo que lee y escribe, y por la que se cobra).</p></div><div class="lab" id="03-lab-1"><div class="lab-title"><span class="tag">Laboratorio</span><h3>El deslizador de autonomía: cuánto decide el modelo en la tarea del indicador</h3></div><p class="hint">Mueve el deslizador del nivel 1 al 5 y mira el costo, la <b>latencia</b> (<i>latency</i>, el tiempo que pasa hasta tener la respuesta) y los riesgos que aparecen o desaparecen. Después activa la pregunta que nadie previó y compara qué niveles la pueden responder.</p><style>
+[id="03-lab-1"] .c3l1-lienzo{border-radius:8px;overflow:hidden}
+[id="03-lab-1"] .c3l1-svg{width:100%;height:auto;display:block;background:var(--card);border:1px solid var(--line);border-radius:8px}
+[id="03-lab-1"] .c3l1-svg text{font:500 11px var(--f-display);fill:var(--muted)}
+[id="03-lab-1"] .c3l1-svg text.b{font-weight:700;fill:var(--ink)}
+[id="03-lab-1"] .c3l1-chk{display:flex;flex-wrap:wrap;gap:8px 20px;font:600 .86rem var(--f-display)}
+[id="03-lab-1"] .c3l1-chk label{display:flex;align-items:center;gap:6px}
+[id="03-lab-1"] .c3l1-riesgos{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+[id="03-lab-1"] .c3l1-riesgos li{display:flex;gap:8px;align-items:baseline;font:500 .9rem/1.4 var(--f-body)}
+[id="03-lab-1"] .c3l1-riesgos b{font:700 .72rem var(--f-display);letter-spacing:.06em;padding:2px 7px;border-radius:4px;flex:none;color:var(--card)}
+[id="03-lab-1"] .c3l1-riesgos b.si{background:var(--warm)}
+[id="03-lab-1"] .c3l1-riesgos b.no{background:var(--good)}
+[id="03-lab-1"] .c3l1-riesgos b.med{background:var(--muted)}
+</style>
+<div class="ctls">
+  <label class="ctl">Cuánto decide el modelo <output id="c3l1-v"></output><input type="range" id="c3l1-n" min="1" max="5" step="1" value="3"></label>
+</div>
+<div class="c3l1-chk">
+  <label><input type="checkbox" id="c3l1-nueva"> Celia hace una pregunta que nadie previó: «¿y por qué subieron los contactos de facturación?»</label>
+</div>
+<div class="c3l1-lienzo"><svg class="c3l1-svg" id="c3l1-svg" viewBox="0 0 620 250" role="img" aria-label="Barras del costo en dólares y de la latencia en segundos de la tarea del indicador en cada uno de los cinco niveles de autonomía; el nivel elegido está resaltado"></svg></div>
+<ul class="c3l1-riesgos" id="c3l1-riesgos"></ul>
+<div class="readout texto" id="c3l1-out" aria-live="polite"></div></div><div class="prose"><p>Tres cosas que notarás: el costo y la latencia suben con la libertad; los riesgos (saltarse un paso, hacer mal la cuenta) aparecen en el nivel 4 y se agravan en el 5; y los niveles bajos no responden la pregunta nueva. Ningún punto del espectro es «el correcto»: cada uno compra algo y lo paga con otra cosa.</p></div></section>
+<section><h2>Qué nunca se deja al modelo: fórmulas, autorizaciones, montos y escrituras en sistemas</h2><div class="prose"><p>Hay un criterio que sirve en cualquier nivel: <b>el modelo propone, el código decide</b> lo que cuesta dinero o confianza si sale mal. En concreto, no se le deja al modelo:</p><ul><li><b>Las cuentas.</b> Un modelo puede equivocarse en una suma o una división con varios dígitos, y lo hace con la misma seguridad con la que acierta. La variación de 66,0 − 72,0 la calcula el código.</li><li><b>Las autorizaciones.</b> Quién puede aprobar qué es una regla, no una opinión. Si «más de 5.000 USD lo aprueba la directora» vive en una instrucción de texto, un correo o un documento bien armado puede convencer al modelo de lo contrario. Esa <b>inyección de instrucciones</b> (<i>prompt injection</i>) tiene su propio curso: <a href="https://aaramirez.github.io/aplicaciones-con-ia/18-seguridad.html" target="_blank" rel="noopener">Aplicaciones con IA, capítulo 18</a>.</li><li><b>Los montos.</b> Totales, descuentos, impuestos y saldos salen del código o de un sistema.</li><li><b>Las escrituras en sistemas y las acciones externas.</b> Publicar una página, emitir una orden o enviar un correo al proveedor son hechos que no se retiran. El modelo prepara el contenido; el código lo ejecuta cuando están cumplidas las condiciones.</li><li><b>Los límites.</b> El tope de pasos, tiempo y gasto no se negocia en una conversación.</li></ul></div><figure class="fig fig-esquema" id="03-diagrama-4"><div class="lienzo"><svg viewBox="0 0 760 380" role="img" aria-label="Dos columnas separadas por una barrera. A la izquierda lo que el modelo puede proponer: interpretar la pregunta, elegir qué mirar, redactar, sugerir una causa y proponer el texto corregido. A la derecha lo que decide el código: la cuenta de la variación, los montos y totales, quién puede aprobar, las escrituras en sistemas y los límites de pasos, tiempo y gasto">
+<defs><marker id="d034-m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker><marker id="d034-v" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-tra"/></marker><marker id="d034-l" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-sis"/></marker><marker id="d034-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-enl"/></marker><marker id="d034-c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-casa"/></marker><marker id="d034-r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-red"/></marker></defs>
+<text x="180" y="36" class="t t-b k-tra" text-anchor="middle">El modelo propone</text>
+<text x="580" y="36" class="t t-b k-sis" text-anchor="middle">El código decide</text>
+<rect x="20" y="56" width="320" height="46" rx="8" class="c-tra"/>
+<text x="180.0" y="83.0" class="t t-s" text-anchor="middle">interpretar la pregunta de Celia</text>
+<rect x="420" y="56" width="320" height="46" rx="8" class="d-sis"/>
+<text x="580.0" y="83.0" class="t t-s" text-anchor="middle">la cuenta: 66,0 − 72,0 = −6,0 puntos</text>
+<line x1="342" y1="79" x2="418" y2="79" class="ln" style="stroke-width:1.6" marker-end="url(#d034-m)"/>
+<rect x="20" y="116" width="320" height="46" rx="8" class="c-tra"/>
+<text x="180.0" y="143.0" class="t t-s" text-anchor="middle">elegir qué datos mirar</text>
+<rect x="420" y="116" width="320" height="46" rx="8" class="d-sis"/>
+<text x="580.0" y="143.0" class="t t-s" text-anchor="middle">los totales: 50 × 120 + 180 = 6.180 USD</text>
+<line x1="342" y1="139" x2="418" y2="139" class="ln" style="stroke-width:1.6" marker-end="url(#d034-m)"/>
+<rect x="20" y="176" width="320" height="46" rx="8" class="c-tra"/>
+<text x="180.0" y="203.0" class="t t-s" text-anchor="middle">redactar la explicación</text>
+<rect x="420" y="176" width="320" height="46" rx="8" class="d-sis"/>
+<text x="580.0" y="203.0" class="t t-s" text-anchor="middle">quién aprueba: más de 5.000 USD, la directora</text>
+<line x1="342" y1="199" x2="418" y2="199" class="ln" style="stroke-width:1.6" marker-end="url(#d034-m)"/>
+<rect x="20" y="236" width="320" height="46" rx="8" class="c-tra"/>
+<text x="180.0" y="263.0" class="t t-s" text-anchor="middle">sugerir la causa más probable</text>
+<rect x="420" y="236" width="320" height="46" rx="8" class="d-sis"/>
+<text x="580.0" y="263.0" class="t t-s" text-anchor="middle">escribir en un sistema: publicar la página</text>
+<line x1="342" y1="259" x2="418" y2="259" class="ln" style="stroke-width:1.6" marker-end="url(#d034-m)"/>
+<rect x="20" y="296" width="320" height="46" rx="8" class="c-tra"/>
+<text x="180.0" y="323.0" class="t t-s" text-anchor="middle">proponer el texto de la página corregida</text>
+<rect x="420" y="296" width="320" height="46" rx="8" class="d-sis"/>
+<text x="580.0" y="323.0" class="t t-s" text-anchor="middle">límites de pasos, tiempo y gasto</text>
+<line x1="342" y1="319" x2="418" y2="319" class="ln" style="stroke-width:1.6" marker-end="url(#d034-m)"/>
+<line x1="380" y1="48" x2="380" y2="354" class="ln" style="stroke:var(--d-sis);stroke-width:4"/>
+<text x="380" y="372" class="t t-s k-sis" text-anchor="middle">barrera: el código verifica, calcula y autoriza</text>
+</svg></div><figcaption><b>Lo que se propone y lo que se decide.</b> A la izquierda, en violeta, lo que el modelo puede hacer: interpretar la pregunta, elegir qué mirar, redactar, sugerir una causa y proponer un texto. A la derecha, en ladrillo, lo que decide el código: la cuenta, los totales, quién aprueba, las escrituras y los límites. Toda propuesta cruza una barrera donde el código verifica, calcula y autoriza.</figcaption></figure><div class="prose"><p>Pon a prueba el criterio con un caso nuevo y ficticio de la empresa: una compra de kits de instalación. Son 50 kits a 120 USD, más 180 USD de envío, con un presupuesto disponible de 9.500 USD; toda compra de más de 5.000 USD la aprueba la directora de operaciones. Reparte los ocho pasos entre el agente y el código.</p></div><div class="lab" id="03-lab-2"><div class="lab-title"><span class="tag">Laboratorio</span><h3>¿Modelo o código? Reparte los pasos de una compra y mira qué controles quedan</h3></div><p class="hint">Elige para cada paso quién lo hace. Mira qué controles se conservan y cuáles se pierden, y qué pasa si entregas todo al código o todo al agente.</p><style>
+[id="03-lab-2"] .c3l2-svg{width:100%;height:auto;display:block;background:var(--card);border:1px solid var(--line);border-radius:8px}
+[id="03-lab-2"] .c3l2-svg text{font:600 10.5px var(--f-display);fill:var(--ink)}
+[id="03-lab-2"] .c3l2-svg text.m{fill:var(--muted);font-weight:500}
+[id="03-lab-2"] .c3l2-datos{font:500 .88rem/1.45 var(--f-body);background:var(--paper);border-radius:8px;padding:8px 12px;border:1px solid var(--line)}
+[id="03-lab-2"] .c3l2-pasos{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:10px 14px}
+[id="03-lab-2"] .c3l2-pasos label{display:grid;gap:4px;font:600 .82rem/1.3 var(--f-display);color:var(--ink)}
+[id="03-lab-2"] .c3l2-ctl{display:flex;flex-wrap:wrap;gap:8px}
+[id="03-lab-2"] .c3l2-chips{display:flex;flex-wrap:wrap;gap:6px}
+[id="03-lab-2"] .c3l2-chips span{font:600 .76rem var(--f-display);padding:3px 9px;border-radius:999px;border:1.5px solid}
+[id="03-lab-2"] .c3l2-chips .ok{color:var(--good);border-color:var(--good);background:var(--good-soft)}
+[id="03-lab-2"] .c3l2-chips .no{color:var(--warm);border-color:var(--warm);background:var(--warm-soft)}
+</style>
+<div class="c3l2-datos"><b>La compra (ficticia):</b> 50 kits de instalación a 120 USD cada uno, más 180 USD de envío. Presupuesto de instalaciones disponible: 9.500 USD. Toda compra de más de 5.000 USD la aprueba la directora de operaciones.</div>
+<div class="c3l2-ctl btns">
+  <button type="button" id="c3l2-prop">Ver un reparto razonable</button>
+  <button type="button" id="c3l2-agente">Todo al agente</button>
+  <button type="button" id="c3l2-codigo">Todo al código</button>
+</div>
+<div class="c3l2-pasos opciones" id="c3l2-pasos"></div>
+<svg class="c3l2-svg" id="c3l2-svg" viewBox="0 0 620 120" role="img" aria-label="Ocho pasos de la compra en fila, cada uno pintado de violeta si lo hace el agente o de ladrillo si lo hace el código; los pasos críticos en manos del agente llevan borde rojo"></svg>
+<div class="c3l2-chips" id="c3l2-chips" aria-label="Controles que quedan o se pierden"></div>
+<div class="readout texto" id="c3l2-out" aria-live="polite"></div></div><div class="prose"><p>Observa que el agente hace bien los pasos abiertos (buscar, comparar, redactar) y el código se queda con las cifras, la aprobación y las escrituras. Y fíjate en la lección contraria: si le das todo al código, los controles quedan perfectos pero el flujo se vuelve rígido y no encuentra proveedores nuevos. El juicio está en el reparto. Cuando una persona debe aprobar a mitad del flujo, el código espera su respuesta antes de seguir: cómo se construye esa pausa está en <a href="https://aaramirez.github.io/arneses/09-humano-en-el-bucle.html" target="_blank" rel="noopener">Cómo construir un arnés, capítulo 9</a> y los frameworks la traen con distintos nombres (capítulo 6).</p></div></section>
+<section><h2>Autonomía dentro de cada fase, control entre fases</h2><div class="prose"><p>La mayoría de los sistemas reales no están en un extremo: <b>mezclan las dos filosofías</b>. Dividen el trabajo en fases y deciden cuánta libertad tiene cada una. Es el nivel 3 del espectro y suele ser el más útil para tareas con forma de proceso.</p><p>La tarea 2 lo muestra. El agente de la página de ayuda revisa la página, corrige y vuelve a revisar hasta que no queden hallazgos, y deja el cambio para que Celia lo apruebe. Cinco fases, cuatro compuertas:</p><ul><li><b>Revisar y corregir</b> son del agente: tiene autonomía, porque redactar un texto alternativo para una imagen es trabajo abierto.</li><li><b>Verificar</b> es código: ejecuta la revisión (<code>revisar_html</code>) y exige cero hallazgos. Si quedan, el flujo vuelve a corregir.</li><li><b>Aprobar</b> es una persona: Celia. Ningún agente puede darla por ella.</li><li><b>Publicar</b> es código y solo actúa si existe la aprobación.</li></ul></div><figure class="fig fig-flujo" id="03-diagrama-5"><div class="lienzo"><svg viewBox="0 0 760 310" role="img" aria-label="Tarea de la página de ayuda en cinco fases con compuertas entre ellas: revisar y corregir las hace un agente con autonomía alta, verificar es código que ejecuta revisar_html y exige cero hallazgos, aprobar es una persona, Celia, y publicar es código que solo actúa con aprobación. Si quedan hallazgos, el flujo vuelve a corregir">
+<defs><marker id="d035-m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker><marker id="d035-v" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-tra"/></marker><marker id="d035-l" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-sis"/></marker><marker id="d035-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-enl"/></marker><marker id="d035-c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-casa"/></marker><marker id="d035-r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-red"/></marker></defs>
+<rect x="20" y="80" width="120" height="92" rx="8" class="c-tra"/>
+<text x="80.0" y="107.5" class="t t-b" text-anchor="middle">Revisar</text>
+<text x="80.0" y="122.5" class="t t-s t-m" text-anchor="middle">agente</text>
+<text x="80.0" y="137.5" class="t t-s t-m" text-anchor="middle">lee la página</text>
+<text x="80.0" y="152.5" class="t t-s t-m" text-anchor="middle">y busca defectos</text>
+<line x1="142" y1="126" x2="163" y2="126" class="ln" style="stroke-width:1.8" marker-end="url(#d035-m)"/>
+<circle cx="48" cy="262" r="5" style="fill:var(--accent);stroke:var(--accent)"/>
+<circle cx="64" cy="262" r="5" style="fill:var(--accent);stroke:var(--accent)"/>
+<circle cx="80" cy="262" r="5" style="fill:var(--accent);stroke:var(--accent)"/>
+<circle cx="96" cy="262" r="5" class="caja"/>
+<circle cx="112" cy="262" r="5" class="caja"/>
+<rect x="165" y="80" width="120" height="92" rx="8" class="c-tra"/>
+<text x="225.0" y="107.5" class="t t-b" text-anchor="middle">Corregir</text>
+<text x="225.0" y="122.5" class="t t-s t-m" text-anchor="middle">agente</text>
+<text x="225.0" y="137.5" class="t t-s t-m" text-anchor="middle">propone el</text>
+<text x="225.0" y="152.5" class="t t-s t-m" text-anchor="middle">cambio</text>
+<line x1="287" y1="126" x2="308" y2="126" class="ln" style="stroke-width:1.8" marker-end="url(#d035-m)"/>
+<circle cx="193" cy="262" r="5" style="fill:var(--accent);stroke:var(--accent)"/>
+<circle cx="209" cy="262" r="5" style="fill:var(--accent);stroke:var(--accent)"/>
+<circle cx="225" cy="262" r="5" style="fill:var(--accent);stroke:var(--accent)"/>
+<circle cx="241" cy="262" r="5" style="fill:var(--accent);stroke:var(--accent)"/>
+<circle cx="257" cy="262" r="5" class="caja"/>
+<rect x="310" y="80" width="120" height="92" rx="8" class="d-sis"/>
+<text x="370.0" y="107.5" class="t t-b" text-anchor="middle">Verificar</text>
+<text x="370.0" y="122.5" class="t t-s t-m" text-anchor="middle">código</text>
+<text x="370.0" y="137.5" class="t t-s t-m" text-anchor="middle">revisar_html</text>
+<text x="370.0" y="152.5" class="t t-s t-m" text-anchor="middle">¿0 hallazgos?</text>
+<line x1="432" y1="126" x2="453" y2="126" class="ln" style="stroke-width:1.8" marker-end="url(#d035-m)"/>
+<circle cx="338" cy="262" r="5" class="caja"/>
+<circle cx="354" cy="262" r="5" class="caja"/>
+<circle cx="370" cy="262" r="5" class="caja"/>
+<circle cx="386" cy="262" r="5" class="caja"/>
+<circle cx="402" cy="262" r="5" class="caja"/>
+<rect x="455" y="80" width="120" height="92" rx="8" class="d-casa"/>
+<text x="515.0" y="107.5" class="t t-b" text-anchor="middle">Aprobar</text>
+<text x="515.0" y="122.5" class="t t-s t-m" text-anchor="middle">persona</text>
+<text x="515.0" y="137.5" class="t t-s t-m" text-anchor="middle">Celia revisa</text>
+<text x="515.0" y="152.5" class="t t-s t-m" text-anchor="middle">el cambio</text>
+<line x1="577" y1="126" x2="598" y2="126" class="ln" style="stroke-width:1.8" marker-end="url(#d035-m)"/>
+<circle cx="483" cy="262" r="5" class="caja"/>
+<circle cx="499" cy="262" r="5" class="caja"/>
+<circle cx="515" cy="262" r="5" class="caja"/>
+<circle cx="531" cy="262" r="5" class="caja"/>
+<circle cx="547" cy="262" r="5" class="caja"/>
+<rect x="600" y="80" width="120" height="92" rx="8" class="d-sis"/>
+<text x="660.0" y="107.5" class="t t-b" text-anchor="middle">Publicar</text>
+<text x="660.0" y="122.5" class="t t-s t-m" text-anchor="middle">código</text>
+<text x="660.0" y="137.5" class="t t-s t-m" text-anchor="middle">solo con</text>
+<text x="660.0" y="152.5" class="t t-s t-m" text-anchor="middle">aprobación</text>
+<circle cx="628" cy="262" r="5" class="caja"/>
+<circle cx="644" cy="262" r="5" class="caja"/>
+<circle cx="660" cy="262" r="5" class="caja"/>
+<circle cx="676" cy="262" r="5" class="caja"/>
+<circle cx="692" cy="262" r="5" class="caja"/>
+<line x1="152.5" y1="72" x2="152.5" y2="180" class="ln" style="stroke:var(--d-sis);stroke-width:4"/>
+<text x="152.5" y="198" class="t t-s k-sis" text-anchor="middle">formato</text>
+<text x="152.5" y="211" class="t t-s k-sis" text-anchor="middle">válido</text>
+<line x1="297.5" y1="72" x2="297.5" y2="180" class="ln" style="stroke:var(--d-sis);stroke-width:4"/>
+<text x="297.5" y="198" class="t t-s k-sis" text-anchor="middle">solo cambios</text>
+<text x="297.5" y="211" class="t t-s k-sis" text-anchor="middle">permitidos</text>
+<line x1="442.5" y1="72" x2="442.5" y2="180" class="ln" style="stroke:var(--d-sis);stroke-width:4"/>
+<text x="442.5" y="198" class="t t-s k-sis" text-anchor="middle">cero</text>
+<text x="442.5" y="211" class="t t-s k-sis" text-anchor="middle">hallazgos</text>
+<line x1="587.5" y1="72" x2="587.5" y2="180" class="ln" style="stroke:var(--d-sis);stroke-width:4"/>
+<text x="587.5" y="198" class="t t-s k-sis" text-anchor="middle">aprobación</text>
+<text x="587.5" y="211" class="t t-s k-sis" text-anchor="middle">de Celia</text>
+<path d="M370 78 V52 H225 V76" class="ln" style="stroke-width:2;stroke:var(--d-sis)" marker-end="url(#d035-l)"/>
+<text x="297" y="44" class="t t-s k-sis" text-anchor="middle">quedan hallazgos: vuelve a corregir</text>
+<text x="20" y="244" class="t t-s t-m" text-anchor="start">Autonomía del modelo en la fase</text>
+<text x="20" y="24" class="t t-b" text-anchor="start">Libertad dentro de cada fase; compuertas entre fases</text>
+<text x="20" y="296" class="t t-s t-m" text-anchor="start">Las barras gruesas son compuertas: el código no deja pasar sin cumplirlas.</text>
+</svg></div><figcaption><b>La tarea 2 en cinco fases con compuertas.</b> Revisar y corregir las hace un agente con autonomía alta; verificar y publicar son código; aprobar es una persona. Las barras gruesas son compuertas entre fases: formato válido, solo cambios permitidos, cero hallazgos y aprobación de Celia. Abajo, cuánta autonomía tiene el modelo en cada fase. La flecha de arriba es el ciclo: si quedan hallazgos, vuelve a corregir.</figcaption></figure><div class="prose"><p>La idea es simple y poderosa: <b>libertad dentro de cada fase, control entre fases</b>. El agente puede explorar y equivocarse dentro de su fase; el código revisa lo que sale antes de que pase a la siguiente. Así una falla del modelo queda contenida en una fase en vez de propagarse hasta una escritura en un sistema. La fábrica completa de sitios, con esta misma idea llevada más lejos, se cuenta en <a href="https://aaramirez.github.io/fabricas-de-software/12-static-web-factory.html" target="_blank" rel="noopener">Fábricas de software, capítulo 12</a>.</p><p>Los frameworks lo reconocen. La documentación de LangGraph, de Strands y de CrewAI ofrece algo para cada lado: una estructura de flujo (grafo, <i>workflow</i>, <i>Flow</i>) y agentes que se usan dentro. CrewAI lo dice con claridad: recomienda comenzar por un <i>Flow</i> para una aplicación de producción y usar un <i>Crew</i> (un equipo de agentes) dentro de un paso cuando hace falta.</p></div><div class="ml"><b>En la práctica</b><p><b>Cómo lo plantean algunas documentaciones públicas</b> (fecha de corte: diciembre de 2026; los frameworks son ejemplos del mercado, no recomendaciones).</p><div class="tbl"><table><thead><tr><th>Fuente</th><th>Qué ofrece</th><th>Enlace</th></tr></thead><tbody><tr><td>Anthropic, <i>Building effective agents</i></td><td>Define flujos (caminos fijos en el código) y agentes (el modelo dirige); lista cinco patrones de flujo</td><td><a href="https://www.anthropic.com/engineering/building-effective-agents" target="_blank" rel="noopener">artículo</a></td></tr><tr><td>LangGraph</td><td>Grafos de estados con <code>StateGraph</code>, nodos, aristas y aristas condicionales; también agentes</td><td><a href="https://docs.langchain.com/oss/python/langgraph/workflows-agents" target="_blank" rel="noopener">documentación</a></td></tr><tr><td>Strands Agents</td><td>Agentes que usan herramientas; flujo en tu código, <code>GraphBuilder</code> y <code>Swarm</code></td><td><a href="https://strandsagents.com/latest/documentation/docs/user-guide/concepts/multi-agent/multi-agent-patterns/" target="_blank" rel="noopener">documentación</a></td></tr><tr><td>CrewAI</td><td><i>Flows</i> para controlar el proceso y <i>Crews</i> para equipos de agentes</td><td><a href="https://docs.crewai.com/en/introduction" target="_blank" rel="noopener">documentación</a></td></tr></tbody></table></div><p>La conclusión práctica es la misma en todas: no se trata de elegir un bando, sino de decidir dónde va cada pieza.</p></div></section>
+<section><h2>El costo de cada lado: tokens, latencia, mantenimiento y auditoría</h2><div class="prose"><p>Cada filosofía cobra en una moneda distinta.</p><p><b>Tokens y dinero.</b> Un agente guiado hace varias llamadas, y cada una reenvía toda la historia, así que el costo crece más que proporcionalmente. Anthropic reporta, en su <a href="https://www.anthropic.com/engineering/multi-agent-research-system" target="_blank" rel="noopener">artículo sobre un sistema de investigación con varios agentes</a>, que los agentes usan alrededor de cuatro veces más tokens que una conversación simple. En un grafo, los pasos de código no gastan tokens: en el laboratorio, el nivel 2 cuesta unos 0,017 USD y el nivel 5 unos 0,22, trece veces más, por la misma pregunta.</p><p><b>Latencia.</b> Cada llamada al modelo tarda segundos. Cuantos más turnos, más espera. Un grafo puede además paralelizar ramas.</p><p><b>Mantenimiento.</b> Aquí el cuadro se invierte. Un grafo pide más código: cada cambio en el proceso es un cambio en el diagrama. Un agente guiado se adapta con solo cambiar las instrucciones o agregar una herramienta, pero sus instrucciones se vuelven un lugar frágil que hay que probar con casos (capítulo 13).</p><p><b>Auditoría.</b> Un grafo se explica solo: la traza es el diagrama recorrido. Un agente guiado deja una traza distinta cada vez, y quien audite tiene que reconstruir por qué el modelo eligió ese camino. Cuando una decisión debe poder defenderse ante un tercero, esto pesa mucho.</p><div class="tbl"><table><thead><tr><th></th><th>Costo en tokens</th><th>Latencia</th><th>Mantenimiento</th><th>Auditoría</th></tr></thead><tbody><tr><td>Grafo explícito</td><td>bajo (el código no gasta tokens)</td><td>baja, con ramas paralelas</td><td>más código por cada cambio</td><td>el recorrido está escrito</td></tr><tr><td>Guiado por el modelo</td><td>alto y creciente</td><td>alta</td><td>pocas líneas, pero hay que probar las instrucciones</td><td>trazas distintas cada vez</td></tr></tbody></table></div><p>Por eso la empresa ficticia termina usando <b>los dos</b>: un agente guiado donde el problema es abierto, y un grafo donde el proceso es conocido, el error cuesta dinero o confianza, o alguien tendrá que explicar lo que pasó. En el capítulo 4 verás qué pasa cuando, además, hay varios agentes que colaboran, y en el capítulo 11, cómo se cubre lo que ningún framework trae.</p><p>La idea que se lleva este capítulo cabe en una línea, y los siguientes la usan para mirar cada framework.</p><p><b>Autonomía donde el problema es abierto; código donde el error cuesta dinero o confianza.</b></p></div><div class="quiz"><h3>Pruébate</h3><details><summary>¿Qué define a un agente «guiado por el modelo»?</summary><p>Que el modelo decide el camino: recibe un objetivo, herramientas y límites, y elige qué llamar, en qué orden y cuándo parar. El programador no escribe las transiciones.</p></details><details><summary>¿Qué es un grafo explícito y qué parte la decide el modelo?</summary><p>Un conjunto de nodos y transiciones escritas en el código. El modelo solo trabaja dentro de algunos nodos, como redactar; las transiciones y condiciones las decide el programador.</p></details><details><summary>En el script del capítulo, ¿qué respondió la manera guiada cuando el «modelo» se saltó el desglose, y qué muestra eso?</summary><p>Dio una respuesta plausible pero equivocada (atribuyó la caída al horario del chat) sin que nada avisara. Muestra que un paso omitido por el modelo no se detecta si el código no lo exige.</p></details><details><summary>Menciona tres cosas que nunca se le dejan al modelo.</summary><p>Las cuentas, las autorizaciones, los montos, las escrituras en sistemas y los límites de pasos, tiempo y gasto (cualquiera de tres).</p></details><details><summary>¿Qué significa «libertad dentro de cada fase, control entre fases»?</summary><p>Que un agente puede explorar y equivocarse dentro de su fase, pero el código revisa lo que sale antes de pasar a la siguiente, así una falla queda contenida.</p></details><details><summary>¿Por qué un agente libre cuesta más tokens que un flujo con un modelo en un paso?</summary><p>Porque hace más llamadas y cada una reenvía toda la historia; en el flujo, el código hace las lecturas sin gastar tokens.</p></details></div><div class="investiga"><h3>Para investigar</h3><p class="hint">Estas preguntas no se responden en el capítulo: búscalas por tu cuenta.</p><ol><li>¿Qué es la temperatura de un modelo de lenguaje y por qué dos ejecuciones con la misma pregunta pueden seguir caminos distintos?<small>Pista: busca «LLM temperature sampling».</small></li><li>¿Qué diferencia hay entre un grafo acíclico dirigido (DAG) y un grafo que admite ciclos, y por qué importa para un ciclo de corrección?<small>Pista: busca «directed acyclic graph vs cyclic graph».</small></li><li>¿Por qué los modelos de lenguaje suelen equivocarse en la aritmética de varios dígitos aunque expliquen bien los conceptos?<small>Pista: busca «LLM arithmetic tokenization».</small></li><li>¿Qué es una compuerta (<i>gate</i>) en un proceso de integración continua y en qué se parece a las compuertas de este capítulo?<small>Pista: busca «quality gate CI/CD».</small></li><li>¿Qué es una máquina de estados finita y qué tiene que ver con un grafo de estados?<small>Pista: busca «finite state machine».</small></li></ol></div><div class="vids"><span>Para saber más</span><a class="vid" href="https://www.anthropic.com/engineering/building-effective-agents" target="_blank" rel="noopener">Building effective agents <small>artículo de Anthropic, en inglés</small></a><a class="vid" href="https://docs.langchain.com/oss/python/langgraph/workflows-agents" target="_blank" rel="noopener">Workflows and agents (LangGraph) <small>documentación, en inglés</small></a><a class="vid" href="https://strandsagents.com/latest/documentation/docs/user-guide/concepts/multi-agent/multi-agent-patterns/" target="_blank" rel="noopener">Multi-agent patterns (Strands Agents) <small>documentación, en inglés</small></a><a class="vid" href="https://docs.crewai.com/en/introduction" target="_blank" rel="noopener">Introduction (CrewAI) <small>documentación, en inglés</small></a><a class="vid" href="https://aaramirez.github.io/arneses/02-el-bucle.html" target="_blank" rel="noopener">Cómo construir un arnés: el bucle <small>otro curso de esta biblioteca</small></a></div></section>
+<label class="got"><input type="checkbox" id="got"> Lo tengo claro</label>
+<nav class="pager" id="pager" aria-label="Capítulo anterior y siguiente"></nav>
+</main>
+</div>
+<footer><span>Generado, editado y curado por <a href="https://www.linkedin.com/in/alexander-ramirez-morales/" target="_blank" rel="noopener">Alexander A. Ramírez M.</a></span><span>El contenido se comparte bajo la licencia <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.es" target="_blank" rel="noopener">CC BY-SA 4.0, Atribución/Reconocimiento-CompartirIgual 4.0 Internacional</a>.</span><span>© 2002–<span data-anio>2026</span> Alexander A. Ramírez M. · <a href="https://www.linkedin.com/in/alexander-ramirez-morales/" target="_blank" rel="noopener">LinkedIn</a> · <a href="https://github.com/aaramirez" target="_blank" rel="noopener">GitHub</a></span><script>document.querySelectorAll('[data-anio]').forEach(function (e) { e.textContent = new Date().getFullYear(); });</script></footer>
+</div>
+<script src="assets/lab.js"></script>
+<script>
+(function(){
+  const $=s=>document.querySelector(s);
+  const PIN=5/1e6,POUT=25/1e6;
+  // Ilustrativo: tarea del indicador con enterprise-reasoning (5 y 25 USD por millón de tokens)
+  const NIV=[
+    {n:'1 Flujo fijo',ll:0,ent:0,sal:0,t:1,
+     d:'El código lee los datos, calcula la tasa y escribe una plantilla con los números. No hay modelo.',
+     nueva:'No responde: la plantilla solo conoce la pregunta original. Hay que programar otro flujo.',causa:'No explica causas: solo muestra 72,0 → 66,0 %.'},
+    {n:'2 Un modelo en un paso',ll:1,ent:1800,sal:300,t:4,
+     d:'El código lee y calcula todo, y le pasa la tabla al modelo solo para que redacte la explicación.',
+     nueva:'Responde mal o a medias: el modelo solo ve la tabla que el código le preparó para la pregunta original.',causa:'Redacta causas, pero solo con los datos que el código eligió.'},
+    {n:'3 Fases con agentes',ll:2,ent:5000,sal:450,t:8,
+     d:'El código arma las fases (datos, causas, publicación). En la fase de causas, un agente puede consultar los cambios del mes.',
+     nueva:'Responde en parte: el agente de la fase de causas puede explorar, pero las fases de datos ya vienen fijas.',causa:'Busca causas en los cambios del mes, dentro de su fase.'},
+    {n:'4 Agente guiado',ll:5,ent:13500,sal:880,t:17,
+     d:'Un solo agente con tres herramientas y límites. Elige el orden y cuándo parar; la cuenta se la da una herramienta.',
+     nueva:'Responde: el agente elige otras herramientas y otro recorrido para la pregunta nueva.',causa:'Encadena datos, desglose y cambios por su cuenta.'},
+    {n:'5 Agente libre',ll:9,ent:35100,sal:1600,t:33,
+     d:'Un agente sin barreras ni calculadora: hace la cuenta él mismo, explora todo lo que quiere y decide cuándo parar.',
+     nueva:'Responde, pero cada ejecución puede tomar otro camino y no hay quien verifique la cuenta.',causa:'Explora mucho; puede o no llegar a la causa real.'}
+  ];
+  const fmt=(x,d)=>x.toFixed(d).replace('.',',');
+  const usd=n=>n.ent*PIN+n.sal*POUT;
+  function pintar(){
+    const k=+$('#c3l1-n').value-1,N=NIV[k],nueva=$('#c3l1-nueva').checked;
+    $('#c3l1-v').textContent=N.n;
+    const X0=40,W=100,G=14,HM=150,Y0=190,CM=0.25,TM=35;
+    let s=`<line x1="${X0}" y1="${Y0}" x2="610" y2="${Y0}" style="stroke:var(--line)"/><text x="${X0}" y="16" class="b">Costo (USD, azul) y latencia (s, naranja) de una ejecución</text>`;
+    NIV.forEach((m,i)=>{
+      const x=X0+10+i*(W+G)+4,h=Math.max(2,usd(m)/CM*HM),y=Y0-h,sel=i===k;
+      s+=`<rect x="${x}" y="${y}" width="46" height="${h}" rx="3" style="fill:var(${sel?'--accent':'--line'})"/>`;
+      s+=`<text x="${x+23}" y="${y-5}" text-anchor="middle">${fmt(usd(m),3)}</text>`;
+      const ht=m.t/TM*HM;
+      s+=`<rect x="${x+50}" y="${Y0-ht}" width="22" height="${ht}" rx="3" style="fill:${sel?'var(--warm)':'var(--grid)'};stroke:var(--warm)"/>`;
+      s+=`<text x="${x+61}" y="${Y0-ht-5}" text-anchor="middle">${m.t} s</text>`;
+      s+=`<text x="${x+36}" y="${Y0+16}" text-anchor="middle" class="${sel?'b':''}">${m.n.split(' ')[0]}</text>`;
+    });
+    s+=`<text x="${X0}" y="${Y0+38}">nivel →   azul: costo en USD · naranja: segundos</text>`;
+    $('#c3l1-svg').innerHTML=s;
+    const F=[['El modelo puede saltarse el desglose por motivo',k>=3?'si':'no'],
+      ['El modelo puede hacer mal la cuenta de la variación',k===4?'si':'no'],
+      [k>=3?'El recorrido cambia de una ejecución a otra: difícil de reproducir':(k===2?'Reproducible por fase, no dentro de la fase del agente':'Se puede reproducir paso a paso'),k>=3?'si':(k===2?'med':'no')],
+      [k<=1?'Una pregunta nueva exige programar otro flujo':(k===2?'Una pregunta nueva exige cambiar parte del flujo':'Una pregunta nueva se resuelve sin programar'),k<=1?'si':(k===2?'med':'no')]];
+    const ET={si:'RIESGO',no:'OK',med:'PARCIAL'};
+    $('#c3l1-riesgos').innerHTML=F.map(([t,c])=>`<li><b class="${c}">${ET[c]}</b><span>${t}</span></li>`).join('');
+    $('#c3l1-out').innerHTML=`<span class="big">${N.n}</span><span>${N.d}</span>`+
+      `<span><b>Costo:</b> $ ${fmt(usd(N),3)} (${N.ll} llamadas al modelo, ${String(N.ent+N.sal).replace(/\B(?=(\d{3})+(?!\d))/g,'.')} tokens) · <b>latencia:</b> unos ${N.t} s.</span>`+
+      `<span><b>Con la pregunta de siempre:</b> ${N.causa}</span>`+
+      (nueva?`<span class="${k===3?'ok':'warn'}"><b>Con la pregunta nueva:</b> ${N.nueva}</span>`:`<span>Activa la casilla para probar con una pregunta que nadie previó.</span>`)+
+      `<span>Cifras ilustrativas: tokens que crecen con cada llamada, a 5 USD de entrada y 25 de salida por millón.</span>`;
+  }
+  $('#c3l1-n').addEventListener('input',pintar);$('#c3l1-nueva').addEventListener('change',pintar);pintar();
+})();
+</script>
+<script>
+(function(){
+  const $=s=>document.querySelector(s);
+  const P=[
+    ['Buscar','Buscar proveedores y reunir cotizaciones','a',null,'Explora catálogos y correos: un problema abierto, buen trabajo para el modelo.','Solo consulta una lista fija de proveedores: más previsible, pero no encuentra opciones nuevas.'],
+    ['Comparar','Comparar cotizaciones (plazo, garantía, reputación)','a',null,'Pesa criterios que no caben en una fórmula: buen trabajo para el modelo.','Solo ordena por precio: pierde los criterios que no se pueden medir.'],
+    ['Total','Calcular el total: 50 × 120 + 180 = 6.180 USD','c','La cifra es verificable','Puede sumar mal o inventar un descuento, y la cifra pasa a una orden de compra.','La cuenta es determinista y se puede verificar.'],
+    ['Presupuesto','Verificar que alcance el presupuesto (9.500 USD)','c','Tope de presupuesto','Puede dar por bueno un saldo que no consultó.','Compara con el saldo real del sistema: no hay opinión.'],
+    ['Aprobador','Decidir quién aprueba (más de 5.000 USD: la directora)','c','Aprobación obligatoria','Puede decidir que «no hace falta»: un texto bien armado podría convencerlo.','La regla es fija: 6.180 USD superan 5.000, así que la aprobación es obligatoria.'],
+    ['Solicitud','Redactar la solicitud de aprobación','a',null,'Redacta con claridad lo que la directora necesita ver.','Usa una plantilla: correcta, pero seca.'],
+    ['Orden','Emitir la orden de compra en el sistema (escritura)','c','Orden solo con aprobación','Puede emitirla antes de que apruebe la directora.','Solo emite la orden cuando existe la aprobación registrada.'],
+    ['Aviso','Enviar la orden al proveedor (acción externa)','c','Aviso solo tras la orden','Puede avisar con datos equivocados o antes de tiempo, y un aviso no se retira.','Envía exactamente la orden emitida.']
+  ];
+  const prop=[0,0,1,1,1,0,1,1]; // 0 agente, 1 código
+  $('#c3l2-pasos').innerHTML=P.map((p,i)=>`<label>${i+1}. ${p[1]}<select id="c3l2-s${i}"><option value="0">El agente</option><option value="1">El código</option></select></label>`).join('');
+  const sel=i=>$('#c3l2-s'+i);
+  function poner(v){v.forEach((x,i)=>{sel(i).value=String(x);});pintar();}
+  function pintar(){
+    const v=P.map((_,i)=>+sel(i).value);
+    let s='';const W=70,G=8;
+    P.forEach((p,i)=>{
+      const x=2+i*(W+G),cod=v[i]===1,mal=(p[2]==='c'&&!cod);
+      s+=`<rect x="${x}" y="30" width="${W}" height="56" rx="8" style="fill:var(${cod?'--d-sis-s':'--c-tra-s'});stroke:var(${mal?'--warm':(cod?'--d-sis':'--c-tra')});stroke-width:${mal?4:1.5}"/>`;
+      s+=`<text x="${x+W/2}" y="52" text-anchor="middle">${i+1}</text><text x="${x+W/2}" y="68" text-anchor="middle">${p[0]}</text><text x="${x+W/2}" y="81" text-anchor="middle" class="m">${cod?'código':'agente'}</text>`;
+      if(i<7)s+=`<line x1="${x+W}" y1="58" x2="${x+W+G}" y2="58" style="stroke:var(--muted);stroke-width:1.5"/>`;
+    });
+    s+=`<text x="2" y="16" style="font-weight:700">Orden de los pasos (violeta: agente · ladrillo: código · borde grueso rojo: paso crítico en manos del agente)</text>`;
+    s+=`<text x="2" y="108" class="m">La aprobación de la directora es una persona: ninguno de los dos la reemplaza.</text>`;
+    $('#c3l2-svg').innerHTML=s;
+    const crit=P.map((p,i)=>[p,i]).filter(([p])=>p[2]==='c');
+    $('#c3l2-chips').innerHTML=crit.map(([p,i])=>`<span class="${v[i]===1?'ok':'no'}">${v[i]===1?'✔':'✖'} ${p[3]}</span>`).join('');
+    const perdidos=crit.filter(([p,i])=>v[i]===0),abiertos=P.map((p,i)=>[p,i]).filter(([p])=>p[2]==='a');
+    const rig=abiertos.filter(([p,i])=>v[i]===1);
+    const nAg=v.filter(x=>x===0).length;
+    let h='';
+    if(nAg===0)h=`<span class="big">Es un flujo fijo, sin modelo</span><span>Todos los controles se cumplen, pero el flujo no busca proveedores nuevos ni explica su elección: lo que era abierto quedó rígido.</span>`;
+    else if(!perdidos.length)h=`<span class="big ok">Buen reparto: el agente en lo abierto, el código en lo crítico</span><span>El modelo trabaja donde el problema no tiene fórmula (${nAg} pasos) y el código se queda con las cifras, la autorización y las escrituras.</span>`;
+    else h=`<span class="big warn">${perdidos.length} control${perdidos.length>1?'es':''} perdido${perdidos.length>1?'s':''}</span><span>Un paso crítico en manos del agente es una apuesta: nada impide el error ni la manipulación.</span>`;
+    const det=[...perdidos.map(([p,i])=>`<span class="warn">Paso ${i+1} (${p[0]}) en manos del agente: ${p[4]}</span>`),...rig.map(([p,i])=>`<span>Paso ${i+1} (${p[0]}) en manos del código: ${p[5]}</span>`)];
+    $('#c3l2-out').innerHTML=h+det.join('');
+  }
+  P.forEach((_,i)=>sel(i).addEventListener('change',pintar));
+  $('#c3l2-prop').addEventListener('click',()=>poner(prop));
+  $('#c3l2-agente').addEventListener('click',()=>poner(P.map(()=>0)));
+  $('#c3l2-codigo').addEventListener('click',()=>poner(P.map(()=>1)));
+  poner(P.map(()=>0));
+})();
+</script>
+</body>
+</html>

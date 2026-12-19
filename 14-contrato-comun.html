@@ -1,0 +1,794 @@
+<!doctype html>
+<html lang="es">
+<head>
+<!-- Google Tag Manager -->
+<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+})(window,document,'script','dataLayer','GTM-KX76XF8R');</script>
+<!-- End Google Tag Manager -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>No casarse · Frameworks de agentes · Frameworks de agentes</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="Cómo elegir el framework con que se construyen los agentes de una empresa sin quedar atado a él: las capas que se confunden (framework, harness, runtime y plataforma), las dos filosofías (decide el modelo o decide el grafo), los patrones multiagente, ocho frameworks del mercado con sus fortalezas y riesgos, lo que ninguno trae, la matriz ponderada, la prueba de concepto reproducible y el contrato común que permite cambiar de runtime.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=JetBrains+Mono:wght@400;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400;1,8..60,600&display=swap">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<!-- Google Tag Manager (noscript) -->
+<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-KX76XF8R"
+height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+<!-- End Google Tag Manager (noscript) -->
+<div class="wrap" data-page="contrato-comun">
+<header class="topbar"><a class="brand" href="index.html">Frameworks de <b>agentes</b></a><span class="eyebrow">Curso visual e interactivo · Datos e inteligencia artificial</span><a class="al-sitio" href="https://aaramirez.github.io/">← Todos los cursos</a></header>
+<div class="layout">
+<nav class="toc" id="toc" aria-label="Ruta de aprendizaje"></nav>
+<main>
+<header class="page-head"><span class="num">CAPÍTULO 14 DE 14</span><h1>No casarse: contrato común, adaptadores y la decisión escrita</h1><p class="lede">La prueba de concepto dio un ganador, pero los frameworks cambian cada mes. Este capítulo muestra cómo adoptar uno sin depender de él: un contrato común que la plataforma conoce, un adaptador por framework que declara lo que no soporta, la lista de lo que sí se puede llevar de uno a otro y la decisión escrita que lo deja todo a la vista.</p><p class="descargas"><a href="14-contrato-comun.md" download>Descargar en Markdown (.md)</a><a href="curso-completo.md" download>El curso completo (.md)</a></p></header>
+<section><h2>La capa de abstracción de runtime (<i>agent runtime abstraction</i>) y el contrato común</h2><div class="prose"><p>El capítulo 13 terminó con un nombre: el candidato A. Si la empresa conecta su portal, sus flujos de aprobación y sus canales directamente a ese framework, cada una de esas piezas queda escrita en el idioma de A. Cuando aparezca una versión que cambie su comportamiento, o un candidato mejor, habrá que tocar todo. Esa es la forma más silenciosa de casarse con un producto: no con un contrato firmado, sino con cien llamadas dispersas por el código.</p><p>La salida es una <b>capa de abstracción de runtime</b> (<i>agent runtime abstraction</i>): una interfaz pequeña y estable que la plataforma usa para pedirle a <i>cualquier</i> runtime que corra un agente. Esa interfaz es el <b>contrato común</b> (<i>common contract</i>). Lo que queda detrás de ella (el framework, sus clases, su manera de guardar el estado) es asunto de un <b>adaptador</b> (<i>adapter</i>) que traduce.</p></div><div class="analogia"><b>Imagínalo así</b><p>Manejar un auto no exige saber qué motor lleva: hay un volante, pedales y una palanca, y la licencia de conducir sirve para casi cualquier auto. El contrato común es ese tablero de mandos. Los frameworks son los motores, y el adaptador es lo que conecta cada motor a los mismos mandos. Cambiar de auto cuesta aprender cuatro detalles, no volver a sacar la licencia.</p></div><div class="prose"><p>El contrato del curso tiene <b>ocho operaciones</b>. Los nombres en inglés son los de la interfaz en TypeScript que se ve abajo; los de Python, los que usa la práctica de este capítulo.</p><div class="tbl"><table><thead><tr><th>Operación</th><th>Nombre en el código</th><th>Qué hace</th></tr></thead><tbody><tr><td>Crear sesión</td><td><code>createSession</code> / <code>crear_sesion</code></td><td>Abre una sesión para un agente, con la identidad de quien pide, el alias del modelo y las capacidades que la solicitud exige</td></tr><tr><td>Ejecutar</td><td><code>execute</code> / <code>ejecutar</code></td><td>Corre el pedido hasta el final y devuelve el resultado</td></tr><tr><td>Transmitir eventos</td><td><code>stream</code> / <code>transmitir</code></td><td>Hace lo mismo, pero entrega los eventos a medida que ocurren</td></tr><tr><td>Suspender</td><td><code>suspend</code> / <code>suspender</code></td><td>Detiene la ejecución en un punto seguro, por ejemplo mientras espera a una persona</td></tr><tr><td>Reanudar</td><td><code>resume</code> / <code>reanudar</code></td><td>Continúa una ejecución suspendida, con una entrada opcional (la respuesta de la persona)</td></tr><tr><td>Cancelar</td><td><code>cancel</code> / <code>cancelar</code></td><td>Detiene la ejecución de forma definitiva</td></tr><tr><td>Declarar capacidades</td><td><code>getCapabilities</code> / <code>capacidades</code></td><td>Dice qué ofrece este runtime además de lo básico y qué no soporta</td></tr><tr><td>Salud</td><td><code>healthCheck</code> / <code>salud</code></td><td>Dice si el runtime está en condiciones de recibir trabajo</td></tr></tbody></table></div><p>Este es el contrato en <b>TypeScript</b> (un lenguaje que le agrega tipos a JavaScript para detectar errores antes de ejecutar). Es un contrato conceptual: los tipos de dominio están simplificados y cada empresa define los suyos. Se comprobó que compila con el modo estricto del compilador.</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">// contrato.ts: el contrato común (los tipos de dominio están simplificados)</span>
+<span class="ln">export type Capacidad = "puntos_de_control" | "subagentes" | "aprobacion_humana";</span>
+<span class="ln">export type Estado = "creada" | "corriendo" | "suspendida" | "terminada" | "cancelada";</span>
+<span class="ln"></span>
+<span class="ln">export interface SolicitudDeSesion {</span>
+<span class="ln">  agente: string;               // p. ej. "agente-indicadores"</span>
+<span class="ln">  version: string;</span>
+<span class="ln">  usuario: string;              // la identidad la pone la plataforma, no el runtime</span>
+<span class="ln">  modelo: string;               // un alias ("enterprise-reasoning"), nunca una clave</span>
+<span class="ln">  requiere?: Capacidad[];       // capacidades que la solicitud no puede perder</span>
+<span class="ln">}</span>
+<span class="ln">export interface Sesion { id: string; estado: Estado; }</span>
+<span class="ln">export interface PedidoDeEjecucion { sesionId: string; mensaje: string; }</span>
+<span class="ln">export interface Resultado { sesionId: string; estado: Estado; salida?: unknown; costoUSD: number; }</span>
+<span class="ln">export type EventoDeAgente =</span>
+<span class="ln">  | { tipo: "paso_terminado"; n: number; paso: string }</span>
+<span class="ln">  | { tipo: "herramienta_llamada"; herramienta: string }</span>
+<span class="ln">  | { tipo: "suspendida" | "terminada" | "cancelada"; n: number };</span>
+<span class="ln">export interface CapacidadesDelRuntime {</span>
+<span class="ln">  nombre: string;</span>
+<span class="ln">  version: string;</span>
+<span class="ln">  ofrece: Record&lt;Capacidad, boolean&gt;;   // lo que sí hace, además de las ocho operaciones</span>
+<span class="ln">  noSoporta: string[];                  // operaciones u opciones que rechazará</span>
+<span class="ln">}</span>
+<span class="ln">export interface SaludDelRuntime { ok: boolean; detalle?: string }</span>
+<span class="ln"></span>
+<span class="ln">export interface AgentRuntime {</span>
+<span class="ln">  createSession(solicitud: SolicitudDeSesion): Promise&lt;Sesion&gt;;</span>
+<span class="ln">  execute(pedido: PedidoDeEjecucion): Promise&lt;Resultado&gt;;</span>
+<span class="ln">  stream(pedido: PedidoDeEjecucion): AsyncIterable&lt;EventoDeAgente&gt;;</span>
+<span class="ln">  suspend(sesionId: string): Promise&lt;void&gt;;</span>
+<span class="ln">  resume(sesionId: string, entrada?: unknown): Promise&lt;Resultado&gt;;</span>
+<span class="ln">  cancel(sesionId: string): Promise&lt;void&gt;;</span>
+<span class="ln">  getCapabilities(): CapacidadesDelRuntime;</span>
+<span class="ln">  healthCheck(): Promise&lt;SaludDelRuntime&gt;;</span>
+<span class="ln">}</span></code></pre><button type="button" class="ver-todo" aria-expanded="false">Ver las 36 líneas</button><button type="button" class="copiar copiar-todo">Copiar</button></div><p>En el código, <code>AsyncIterable</code> es una secuencia que entrega los eventos uno a uno, a medida que ocurren (el equivalente de <code>async for</code> en Python): así <code>stream</code> no espera a que termine la ejecución.</p><p>Fíjate en lo que <b>no</b> está en el contrato. No hay claves de proveedor: la solicitud lleva un alias, y quien lo resuelve es la puerta de modelos (capítulo 11). No hay permisos de herramientas: eso lo decide la puerta MCP con la identidad que pasa la plataforma. No hay presupuestos: los pone el plano de control. El contrato solo dice <b>cómo se corre un agente</b>; la identidad, los permisos y el gasto siguen del lado de la plataforma, que es precisamente lo que ningún framework trae (capítulo 11).</p></div><figure class="fig fig-arquitectura" id="14-diagrama-1"><div class="lienzo"><svg viewBox="0 0 860 468" role="img" aria-label="Arquitectura con un contrato común. De arriba hacia abajo: quien pide (portal, CLI corporativa y flujos de aprobación), el plano de control de la plataforma con identidad, permisos, presupuesto y registros, la barra del contrato AgentRuntime con sus ocho operaciones, tres adaptadores (A en uso, B pendiente y otros posibles) y la infraestructura compartida: puerta de modelos, puerta MCP, ejecución durable y trazas">
+  <defs>
+    <marker id="d141-m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker>
+    <marker id="d141-t" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-tra"/></marker>
+    <marker id="d141-s" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-sis"/></marker>
+    <marker id="d141-e" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-enl"/></marker>
+  </defs>
+  <rect x="20" y="12" width="820" height="46" rx="10" class="d-casa"/>
+  <text x="430" y="32" class="t t-b k-casa" text-anchor="middle">Quien pide: el portal, la CLI empresa-ai y los flujos de aprobación</text>
+  <text x="430" y="48" class="t t-s t-m" text-anchor="middle">no conocen ningún framework</text>
+  <line x1="430" y1="58" x2="430" y2="80" class="ln" style="stroke-width:2" marker-end="url(#d141-m)"/>
+  <rect x="20" y="82" width="820" height="60" rx="10" class="d-sis"/>
+  <text x="430" y="106" class="t t-b k-sis" text-anchor="middle">Plano de control de la plataforma</text>
+  <text x="430" y="126" class="t t-s t-m" text-anchor="middle">identidad · permisos · presupuesto · registros de agentes, skills y herramientas</text>
+  <line x1="430" y1="142" x2="430" y2="164" class="ln" style="stroke-width:2" marker-end="url(#d141-m)"/>
+  <rect x="20" y="166" width="820" height="64" rx="10" class="c-red" style="stroke-width:3"/>
+  <text x="430" y="190" class="t t-b k-red" text-anchor="middle">Contrato común AgentRuntime</text>
+  <text x="430" y="212" class="t t-s" text-anchor="middle">crear sesión · ejecutar · transmitir · suspender · reanudar · cancelar · capacidades · salud</text>
+  <line x1="145" y1="230" x2="145" y2="252" class="ln" style="stroke-width:2" marker-end="url(#d141-m)"/>
+  <rect x="20" y="254" width="250" height="56" rx="10" class="c-tra"/>
+  <text x="145" y="277" class="t t-b k-tra" text-anchor="middle">Adaptador A</text>
+  <text x="145" y="295" class="t t-s t-m" text-anchor="middle">guiado por el modelo · en uso</text>
+  <line x1="430" y1="230" x2="430" y2="252" class="ln" style="stroke-width:2" marker-end="url(#d141-m)"/>
+  <rect x="305" y="254" width="250" height="56" rx="10" class="c-enl"/>
+  <text x="430" y="277" class="t t-b k-enl" text-anchor="middle">Adaptador B</text>
+  <text x="430" y="295" class="t t-s t-m" text-anchor="middle">grafo explícito · cuando corrija T11</text>
+  <line x1="715" y1="230" x2="715" y2="252" class="ln" style="stroke-width:2" marker-end="url(#d141-m)"/>
+  <rect x="590" y="254" width="250" height="56" rx="10" class="caja ln-d"/>
+  <text x="715" y="277" class="t t-b t-m" text-anchor="middle">Otros adaptadores</text>
+  <text x="715" y="295" class="t t-s t-m" text-anchor="middle">solo cuando hagan falta</text>
+  <rect x="20" y="338" width="820" height="118" rx="12" class="d-oper" style="stroke-dasharray:6 4"/>
+  <text x="34" y="356" class="t t-xs t-b k-oper">INFRAESTRUCTURA COMPARTIDA: IGUAL PARA TODOS LOS RUNTIMES</text>
+  <rect x="34" y="368" width="186" height="76" rx="8" class="caja"/>
+  <text x="127" y="400" class="t t-b" text-anchor="middle">Puerta de modelos</text>
+  <text x="127" y="418" class="t t-s t-m" text-anchor="middle">alias enterprise-*</text>
+  <rect x="234" y="368" width="186" height="76" rx="8" class="caja"/>
+  <text x="327" y="400" class="t t-b" text-anchor="middle">Puerta MCP</text>
+  <text x="327" y="418" class="t t-s t-m" text-anchor="middle">herramientas y permisos</text>
+  <rect x="434" y="368" width="186" height="76" rx="8" class="caja"/>
+  <text x="527" y="400" class="t t-b" text-anchor="middle">Ejecución durable</text>
+  <text x="527" y="418" class="t t-s t-m" text-anchor="middle">reanudar e idempotencia</text>
+  <rect x="634" y="368" width="186" height="76" rx="8" class="caja"/>
+  <text x="727" y="400" class="t t-b" text-anchor="middle">Trazas</text>
+  <text x="727" y="418" class="t t-s t-m" text-anchor="middle">OpenTelemetry</text>
+  <line x1="145" y1="310" x2="145" y2="336" class="ln ln-d" style="stroke-width:1.8" marker-end="url(#d141-m)"/>
+  <line x1="430" y1="310" x2="430" y2="336" class="ln ln-d" style="stroke-width:1.8" marker-end="url(#d141-m)"/>
+  <line x1="715" y1="310" x2="715" y2="336" class="ln ln-d" style="stroke-width:1.8" marker-end="url(#d141-m)"/>
+</svg></div><figcaption><b>Dónde vive el contrato común.</b> Arriba, quienes piden trabajo: el portal, la línea de comandos corporativa (CLI, <i>command-line interface</i>) y los flujos de aprobación. Debajo, el plano de control de la plataforma, que resuelve identidad, permisos, presupuesto y registros. Después, una barra con las ocho operaciones del contrato: es lo único que la plataforma conoce de un runtime. Debajo, un adaptador por framework (A en uso, B pendiente y otros posibles, punteados). Abajo, la infraestructura compartida que todos usan igual: la puerta de modelos, la puerta MCP, la ejecución durable y las trazas (emitidas con OpenTelemetry, el estándar abierto para eso).</figcaption></figure><div class="prose"><p>El contrato también ordena el <b>ciclo de vida de una sesión</b>. Cada operación mueve la sesión de un estado a otro, y esos estados son los mismos para cualquier framework: por eso un portal puede mostrar «en espera de aprobación» sin saber si detrás hay un grafo o un agente libre.</p></div><figure class="fig fig-flujo" id="14-diagrama-2"><div class="lienzo"><svg viewBox="0 0 860 372" role="img" aria-label="Estados de una sesión y las operaciones que los mueven. Crear sesión deja la sesión creada; ejecutar o transmitir la pasan a corriendo; cuando el trabajo termina pasa a terminada. Desde corriendo, suspender la lleva a suspendida y reanudar la devuelve a corriendo; cancelar la lleva a cancelada, también desde suspendida. Capacidades y salud están siempre disponibles y no cambian el estado">
+  <defs>
+    <marker id="d142-m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker>
+    <marker id="d142-t" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-tra"/></marker>
+    <marker id="d142-s" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-sis"/></marker>
+    <marker id="d142-e" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-enl"/></marker>
+  </defs>
+  <rect x="30" y="150" width="130" height="54" rx="27" class="caja"/>
+  <text x="95" y="182" class="t t-b" text-anchor="middle">Creada</text>
+  <rect x="290" y="150" width="160" height="54" rx="27" class="c-red"/>
+  <text x="370" y="182" class="t t-b k-red" text-anchor="middle">Corriendo</text>
+  <rect x="290" y="290" width="160" height="54" rx="27" class="d-casa"/>
+  <text x="370" y="322" class="t t-b k-casa" text-anchor="middle">Suspendida</text>
+  <rect x="620" y="70" width="160" height="54" rx="12" class="c-enl" style="stroke-width:3"/>
+  <text x="700" y="102" class="t t-b k-enl" text-anchor="middle">Terminada</text>
+  <rect x="620" y="240" width="160" height="54" rx="12" class="d-sis" style="stroke-width:3"/>
+  <text x="700" y="272" class="t t-b k-sis" text-anchor="middle">Cancelada</text>
+  <line x1="8" y1="177" x2="28" y2="177" class="ln" style="stroke-width:2" marker-end="url(#d142-m)"/>
+  <text x="10" y="140" class="t t-s t-b">crear sesión</text>
+  <line x1="160" y1="177" x2="288" y2="177" class="ln s-red" style="stroke-width:2" marker-end="url(#d142-m)"/>
+  <text x="224" y="168" class="t t-s t-b k-red" text-anchor="middle">ejecutar o</text>
+  <text x="224" y="198" class="t t-s t-b k-red" text-anchor="middle">transmitir</text>
+  <path d="M450 164 C520 164 540 100 616 98" class="ln s-enl" style="stroke-width:2" marker-end="url(#d142-e)"/>
+  <text x="530" y="90" class="t t-s k-enl" text-anchor="middle">el trabajo termina</text>
+  <line x1="330" y1="204" x2="330" y2="288" class="ln" style="stroke-width:2" marker-end="url(#d142-m)"/>
+  <text x="322" y="252" class="t t-s t-b" text-anchor="end">suspender</text>
+  <line x1="410" y1="288" x2="410" y2="206" class="ln" style="stroke-width:2" marker-end="url(#d142-m)"/>
+  <text x="418" y="252" class="t t-s t-b">reanudar</text>
+  <path d="M450 192 C530 200 540 250 616 262" class="ln s-warm" style="stroke-width:2" marker-end="url(#d142-s)"/>
+  <text x="560" y="226" class="t t-s t-b k-sis">cancelar</text>
+  <path d="M450 330 C540 330 570 300 616 282" class="ln s-warm ln-d" style="stroke-width:2" marker-end="url(#d142-s)"/>
+  <text x="530" y="352" class="t t-s k-sis" text-anchor="middle">cancelar (también suspendida)</text>
+  <rect x="30" y="284" width="220" height="74" rx="10" class="caja ln-d"/>
+  <text x="140" y="308" class="t t-s t-b" text-anchor="middle">Siempre disponibles</text>
+  <text x="140" y="326" class="t t-s t-mono" text-anchor="middle">capacidades · salud</text>
+  <text x="140" y="343" class="t t-s t-m" text-anchor="middle">no cambian el estado</text>
+  <text x="430" y="30" class="t t-b" text-anchor="middle">Los estados son los mismos para cualquier framework</text>
+</svg></div><figcaption><b>Las ocho operaciones y los estados de una sesión.</b> Una sesión nace «creada» con <code>crear sesión</code>, pasa a «corriendo» con <code>ejecutar</code> o <code>transmitir</code>, y termina «terminada». Mientras corre, <code>suspender</code> la lleva a «suspendida» y <code>reanudar</code> la devuelve a «corriendo»; <code>cancelar</code> la lleva a «cancelada» desde cualquier estado de trabajo. A un lado, las dos operaciones que no cambian el estado y se pueden llamar siempre: <code>capacidades</code> y <code>salud</code>.</figcaption></figure><div class="prose"><p>La idea de poner un contrato propio delante de un runtime no es exclusiva de este curso. <a href="https://aaramirez.github.io/fabricas-de-software/08-runtime-del-agente.html" target="_blank" rel="noopener">Fábricas de software, capítulo 8</a> define otro <code>AgentRuntime</code>, pensado para correr agentes de código en una fábrica; el de aquí es más general, pensado para cualquier agente de la empresa. El nombre se parece y los contratos no son el mismo, pero la razón es idéntica: la pieza reemplazable queda detrás de una interfaz que la empresa controla.</p></div></section>
+<section><h2>Adaptadores: cada framework traduce el contrato y declara lo que no soporta</h2><div class="prose"><p>Un <b>adaptador</b> es una clase pequeña que implementa las ocho operaciones sobre un framework concreto. Hace cuatro traducciones:</p><ol class="steps"><li><span><b>De la solicitud al framework.</b> Convierte «agente <code>agente-indicadores</code>, alias <code>enterprise-reasoning</code>» en las clases del framework: un agente con sus herramientas, o un grafo con sus nodos.</span></li><li><span><b>De los eventos del framework a los del contrato.</b> Cada framework llama distinto a lo que ocurre (un turno, un nodo, un mensaje); el adaptador los reduce a un vocabulario común que el portal y las trazas entienden.</span></li><li><span><b>De suspender y reanudar al mecanismo propio.</b> En un grafo, suspender es guardar un punto de control y reanudar es cargarlo (capítulo 6). En un agente guiado por el modelo, puede ser detener la ejecución en la frontera del turno y, al reanudar, volver a empezar desde el último turno guardado.</span></li><li><span><b>De los errores a errores comunes.</b> Un fallo del proveedor, una herramienta que no existe y un límite agotado llegan con la misma forma sin importar el framework.</span></li></ol><p>Hay un quinto punto, el más importante, que no es una traducción sino una <b>declaración</b>: cada adaptador dice con honestidad qué ofrece y qué no. Eso es la operación <code>capacidades</code>. Si una solicitud exige algo que el runtime no tiene, el adaptador <b>la rechaza al crear la sesión</b>, con un error claro. Lo peor que puede hacer un adaptador es aceptar la solicitud y simular la capacidad: la sesión corre, parece que todo va bien y el fallo aparece en producción, a media ejecución.</p></div><figure class="fig fig-comparacion" id="14-diagrama-3"><div class="lienzo"><svg viewBox="0 0 860 392" role="img" aria-label="Comparación de dos adaptadores que cumplen el mismo contrato. El adaptador guiado, candidato A, emite eventos por turno, no tiene puntos de control y sí admite subagentes. El adaptador de grafo, candidato B, emite eventos por nodo, sí tiene puntos de control y no admite subagentes. Una solicitud que exige puntos de control es rechazada por A y aceptada por B; una que exige subagentes es aceptada por A y rechazada por B">
+  <defs>
+    <marker id="d143-m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker>
+    <marker id="d143-t" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-tra"/></marker>
+    <marker id="d143-s" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-sis"/></marker>
+    <marker id="d143-e" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-enl"/></marker>
+  </defs>
+  <rect x="20" y="12" width="820" height="46" rx="10" class="c-red" style="stroke-width:3"/>
+  <text x="430" y="40" class="t t-b k-red" text-anchor="middle">Contrato común: las mismas ocho operaciones. Los dos adaptadores las cumplen.</text>
+  <rect x="250" y="74" width="280" height="40" rx="8" class="c-tra"/>
+  <text x="390" y="99" class="t t-b k-tra" text-anchor="middle">Adaptador guiado (candidato A)</text>
+  <rect x="550" y="74" width="290" height="40" rx="8" class="c-enl"/>
+  <text x="695" y="99" class="t t-b k-enl" text-anchor="middle">Adaptador de grafo (candidato B)</text>
+  <text x="20" y="151" class="t t-b">Eventos que emite</text>
+  <rect x="250" y="126" width="280" height="38" rx="8" class="caja"/>
+  <text x="390.0" y="150" class="t t-b" text-anchor="middle">por turno</text>
+  <rect x="550" y="126" width="290" height="38" rx="8" class="caja"/>
+  <text x="695.0" y="150" class="t t-b" text-anchor="middle">por nodo</text>
+  <text x="20" y="197" class="t t-b">Puntos de control</text>
+  <rect x="250" y="172" width="280" height="38" rx="8" class="d-sis"/>
+  <text x="390.0" y="196" class="t t-b k-sis" text-anchor="middle">no</text>
+  <rect x="550" y="172" width="290" height="38" rx="8" class="c-enl"/>
+  <text x="695.0" y="196" class="t t-b k-enl" text-anchor="middle">sí</text>
+  <text x="20" y="243" class="t t-b">Subagentes</text>
+  <rect x="250" y="218" width="280" height="38" rx="8" class="c-enl"/>
+  <text x="390.0" y="242" class="t t-b k-enl" text-anchor="middle">sí</text>
+  <rect x="550" y="218" width="290" height="38" rx="8" class="d-sis"/>
+  <text x="695.0" y="242" class="t t-b k-sis" text-anchor="middle">no</text>
+  <text x="20" y="288" class="t t-xs t-b t-m">QUÉ PASA CON UNA SOLICITUD QUE EXIGE…</text>
+  <text x="20" y="323" class="t t-mono t-s t-b">puntos_de_control</text>
+  <rect x="250" y="298" width="280" height="38" rx="8" class="d-sis"/>
+  <text x="390.0" y="322" class="t t-s t-b k-sis" text-anchor="middle">RECHAZADA al crear la sesión</text>
+  <rect x="550" y="298" width="290" height="38" rx="8" class="c-enl"/>
+  <text x="695.0" y="322" class="t t-s t-b k-enl" text-anchor="middle">aceptada</text>
+  <text x="20" y="369" class="t t-mono t-s t-b">subagentes</text>
+  <rect x="250" y="344" width="280" height="38" rx="8" class="c-enl"/>
+  <text x="390.0" y="368" class="t t-s t-b k-enl" text-anchor="middle">aceptada</text>
+  <rect x="550" y="344" width="290" height="38" rx="8" class="d-sis"/>
+  <text x="695.0" y="368" class="t t-s t-b k-sis" text-anchor="middle">RECHAZADA al crear la sesión</text>
+</svg></div><figcaption><b>Dos adaptadores, mismo contrato, capacidades distintas.</b> Arriba, la barra con las ocho operaciones, que ambos cumplen. Debajo, una columna por adaptador con lo que declara: el guiado (candidato A) emite eventos por turno, <b>no</b> tiene puntos de control y sí admite subagentes; el de grafo (candidato B) emite eventos por nodo, <b>sí</b> tiene puntos de control y <b>no</b> admite subagentes. Abajo, qué pasa con dos solicitudes: la que exige puntos de control es rechazada por A y aceptada por B; la que exige subagentes, al revés.</figcaption></figure><div class="prose"><p>En la práctica, vas a escribir ese contrato en Python con dos adaptadores simulados que usan las mismas herramientas del curso (<code>herramientas_empresa.py</code>, capítulo 2). No hay modelo: el «modelo» del adaptador guiado es una función que mira lo que ya observó y decide qué herramienta falta, y el grafo del otro es una lista fija de nodos. Es suficiente para ver lo que importa: <b>el mismo contrato, la misma respuesta correcta y comportamientos distintos que cada adaptador declara</b>.</p></div><div class="practica"><div class="practica-title"><span class="tag">En la terminal</span><h3>Escribe un contrato AgentRuntime y dos adaptadores que declaran capacidades distintas</h3></div><p>Vas a crear dos archivos: <code>runtime.py</code>, con el contrato (un <code>Protocol</code> de Python, una interfaz que dice qué métodos debe tener una clase sin obligarla a heredar de nada), los dos adaptadores simulados y las capacidades que declara cada uno, y <code>probar.py</code>, que corre la misma prueba contra ambos. Necesitas Python 3.9 o superior, solo la biblioteca estándar y el archivo <code>herramientas_empresa.py</code> del capítulo 2 en la misma carpeta. No usa red, modelos ni claves. Crea <code>runtime.py</code>:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln"># runtime.py: el contrato AgentRuntime y dos adaptadores simulados (sin modelo real, sin red)</span>
+<span class="ln">from dataclasses import dataclass, field</span>
+<span class="ln">from typing import Iterator, Optional, Protocol</span>
+<span class="ln">import herramientas_empresa as h   # el archivo del capítulo 2</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">class CapacidadNoSoportada(Exception):</span>
+<span class="ln">    """El runtime declaró que no ofrece lo que la solicitud exige."""</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">@dataclass</span>
+<span class="ln">class Capacidades:</span>
+<span class="ln">    nombre: str</span>
+<span class="ln">    eventos: str                 # "turnos" (cada llamada) o "nodos" (cada nodo del grafo)</span>
+<span class="ln">    puntos_de_control: bool      # reanuda en el paso donde quedó</span>
+<span class="ln">    subagentes: bool             # puede delegar en otros agentes durante la ejecución</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">@dataclass</span>
+<span class="ln">class Solicitud:</span>
+<span class="ln">    agente: str                              # p. ej. "agente-indicadores"</span>
+<span class="ln">    parametros: dict</span>
+<span class="ln">    requiere: set = field(default_factory=set)   # capacidades obligatorias</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">@dataclass</span>
+<span class="ln">class Sesion:</span>
+<span class="ln">    id: str</span>
+<span class="ln">    solicitud: Solicitud</span>
+<span class="ln">    estado: str = "creada"       # creada, corriendo, suspendida, terminada, cancelada</span>
+<span class="ln">    hecho: int = 0               # pasos terminados</span>
+<span class="ln">    repetidos: int = 0           # pasos que hubo que volver a correr</span>
+<span class="ln">    datos: dict = field(default_factory=dict)    # lo que ya observó</span>
+<span class="ln">    resultado: Optional[dict] = None</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">class AgentRuntime(Protocol):    # el contrato: ocho operaciones</span>
+<span class="ln">    def crear_sesion(self, solicitud: Solicitud) -&gt; Sesion: ...</span>
+<span class="ln">    def ejecutar(self, sesion_id: str) -&gt; dict: ...</span>
+<span class="ln">    def transmitir(self, sesion_id: str) -&gt; Iterator[dict]: ...</span>
+<span class="ln">    def suspender(self, sesion_id: str) -&gt; None: ...</span>
+<span class="ln">    def reanudar(self, sesion_id: str, entrada: Optional[dict] = None) -&gt; dict: ...</span>
+<span class="ln">    def cancelar(self, sesion_id: str) -&gt; None: ...</span>
+<span class="ln">    def capacidades(self) -&gt; Capacidades: ...</span>
+<span class="ln">    def salud(self) -&gt; dict: ...</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">class _Base:</span>
+<span class="ln">    """Lo que comparten los adaptadores: sesiones en memoria y el recorrido por pasos."""</span>
+<span class="ln">    caps: Capacidades</span>
+<span class="ln"></span>
+<span class="ln">    def __init__(self):</span>
+<span class="ln">        self.sesiones: dict = {}</span>
+<span class="ln"></span>
+<span class="ln">    def crear_sesion(self, solicitud):</span>
+<span class="ln">        faltan = solicitud.requiere - {k for k in ("puntos_de_control", "subagentes")</span>
+<span class="ln">                                       if getattr(self.caps, k)}</span>
+<span class="ln">        if faltan:</span>
+<span class="ln">            raise CapacidadNoSoportada(f"{self.caps.nombre} no ofrece: {sorted(faltan)}")</span>
+<span class="ln">        s = Sesion(id=f"{self.caps.nombre}-{len(self.sesiones) + 1}", solicitud=solicitud)</span>
+<span class="ln">        self.sesiones[s.id] = s</span>
+<span class="ln">        return s</span>
+<span class="ln"></span>
+<span class="ln">    def _siguiente(self, s):             # lo implementa cada adaptador: el próximo paso o None</span>
+<span class="ln">        raise NotImplementedError</span>
+<span class="ln"></span>
+<span class="ln">    def transmitir(self, sesion_id):</span>
+<span class="ln">        s = self.sesiones[sesion_id]</span>
+<span class="ln">        if s.estado == "suspendida" and not self.caps.puntos_de_control:</span>
+<span class="ln">            s.repetidos += s.hecho       # sin puntos de control se rehace lo hecho</span>
+<span class="ln">            s.hecho, s.datos = 0, {}</span>
+<span class="ln">        s.estado = "corriendo"</span>
+<span class="ln">        while (paso := self._siguiente(s)) is not None:</span>
+<span class="ln">            nombre, fn = paso</span>
+<span class="ln">            s.datos[nombre] = fn()</span>
+<span class="ln">            s.hecho += 1</span>
+<span class="ln">            yield {"tipo": self.caps.eventos[:-1] + "_terminado", "n": s.hecho, "paso": nombre}</span>
+<span class="ln">            if s.estado in ("suspendida", "cancelada"):</span>
+<span class="ln">                yield {"tipo": s.estado, "n": s.hecho}</span>
+<span class="ln">                return</span>
+<span class="ln">        s.resultado = self._respuesta(s)</span>
+<span class="ln">        s.estado = "terminada"</span>
+<span class="ln">        yield {"tipo": "terminada", "n": s.hecho}</span>
+<span class="ln"></span>
+<span class="ln">    def ejecutar(self, sesion_id):</span>
+<span class="ln">        for _ in self.transmitir(sesion_id):</span>
+<span class="ln">            pass</span>
+<span class="ln">        return self.sesiones[sesion_id].resultado</span>
+<span class="ln"></span>
+<span class="ln">    def suspender(self, sesion_id):</span>
+<span class="ln">        self.sesiones[sesion_id].estado = "suspendida"</span>
+<span class="ln"></span>
+<span class="ln">    def reanudar(self, sesion_id, entrada=None):</span>
+<span class="ln">        return self.ejecutar(sesion_id)</span>
+<span class="ln"></span>
+<span class="ln">    def cancelar(self, sesion_id):</span>
+<span class="ln">        self.sesiones[sesion_id].estado = "cancelada"</span>
+<span class="ln"></span>
+<span class="ln">    def capacidades(self):</span>
+<span class="ln">        return self.caps</span>
+<span class="ln"></span>
+<span class="ln">    def salud(self):</span>
+<span class="ln">        return {"runtime": self.caps.nombre, "ok": True, "sesiones": len(self.sesiones)}</span>
+<span class="ln"></span>
+<span class="ln">    def _respuesta(self, s):</span>
+<span class="ln">        # Las cifras las calcula el código, nunca el modelo</span>
+<span class="ln">        mes, ant = s.solicitud.parametros["mes"], s.solicitud.parametros["mes_anterior"]</span>
+<span class="ln">        antes, ahora = s.datos[f"indicador {ant}"], s.datos[f"indicador {mes}"]</span>
+<span class="ln">        peor = min(s.datos[f"desglose {mes}"], key=lambda d: d["tasa"])</span>
+<span class="ln">        return {"indicador": "resolucion_primer_contacto", "mes": mes,</span>
+<span class="ln">                "valor_anterior": antes["tasa"], "valor_actual": ahora["tasa"],</span>
+<span class="ln">                "variacion_pp": round(ahora["tasa"] - antes["tasa"], 1),</span>
+<span class="ln">                "causas": [f"cayó la tasa de {peor['motivo']} ({peor['tasa']} %)"],</span>
+<span class="ln">                # «factur» aparece en el motivo («facturacion») y en el cambio («factura»)</span>
+<span class="ln">                "evidencia": [c for c in s.datos[f"cambios {mes}"] if peor["motivo"][:6] in c]}</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">def _herramientas(s):</span>
+<span class="ln">    mes, ant = s.solicitud.parametros["mes"], s.solicitud.parametros["mes_anterior"]</span>
+<span class="ln">    return {f"indicador {ant}": lambda: h.leer_indicador(ant),</span>
+<span class="ln">            f"indicador {mes}": lambda: h.leer_indicador(mes),</span>
+<span class="ln">            f"desglose {mes}": lambda: h.desglose_por_motivo(mes),</span>
+<span class="ln">            f"cambios {mes}": lambda: h.cambios_del_mes(mes)}</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">class AdaptadorGuiado(_Base):</span>
+<span class="ln">    """Candidato A (simulado): un «modelo» decide cada turno qué herramienta falta llamar."""</span>
+<span class="ln">    caps = Capacidades("guiado", eventos="turnos", puntos_de_control=False, subagentes=True)</span>
+<span class="ln"></span>
+<span class="ln">    def _siguiente(self, s):</span>
+<span class="ln">        herramientas = _herramientas(s)</span>
+<span class="ln">        for nombre in herramientas:      # el «modelo» mira lo observado y pide lo que falta</span>
+<span class="ln">            if nombre not in s.datos:</span>
+<span class="ln">                return nombre, herramientas[nombre]</span>
+<span class="ln">        return None                      # ya tiene todo: responde</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">class AdaptadorGrafo(_Base):</span>
+<span class="ln">    """Candidato B (simulado): un grafo fijo de nodos; el estado se guarda tras cada nodo."""</span>
+<span class="ln">    caps = Capacidades("grafo", eventos="nodos", puntos_de_control=True, subagentes=False)</span>
+<span class="ln">    NODOS = ["leer anterior", "leer actual", "desglosar", "buscar cambios"]</span>
+<span class="ln"></span>
+<span class="ln">    def _siguiente(self, s):</span>
+<span class="ln">        herramientas = list(_herramientas(s).items())</span>
+<span class="ln">        return herramientas[s.hecho] if s.hecho &lt; len(self.NODOS) else None</span></code></pre><button type="button" class="ver-todo" aria-expanded="false">Ver las 145 líneas</button><button type="button" class="copiar copiar-todo">Copiar</button></div><p>Y <code>probar.py</code>:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln"># probar.py: la misma prueba de contrato contra cualquier adaptador</span>
+<span class="ln">from runtime import AdaptadorGuiado, AdaptadorGrafo, CapacidadNoSoportada, Solicitud</span>
+<span class="ln"></span>
+<span class="ln">PARAM = {"mes": "2026-11", "mes_anterior": "2026-10"}</span>
+<span class="ln"></span>
+<span class="ln">def probar(rt):</span>
+<span class="ln">    caps = rt.capacidades()</span>
+<span class="ln">    print(f"\n== {caps.nombre} · eventos por {caps.eventos} · "</span>
+<span class="ln">          f"puntos de control: {caps.puntos_de_control} · subagentes: {caps.subagentes}")</span>
+<span class="ln">    print("salud:", rt.salud())</span>
+<span class="ln"></span>
+<span class="ln">    # 1) Un recorrido normal</span>
+<span class="ln">    s = rt.crear_sesion(Solicitud("agente-indicadores", PARAM))</span>
+<span class="ln">    print("resultado:", rt.ejecutar(s.id))</span>
+<span class="ln"></span>
+<span class="ln">    # 2) Suspender a mitad de camino y reanudar</span>
+<span class="ln">    s = rt.crear_sesion(Solicitud("agente-indicadores", PARAM))</span>
+<span class="ln">    for ev in rt.transmitir(s.id):</span>
+<span class="ln">        print("  evento:", ev)</span>
+<span class="ln">        if ev["tipo"].endswith("_terminado") and ev["n"] == 2:</span>
+<span class="ln">            rt.suspender(s.id)</span>
+<span class="ln">    rt.reanudar(s.id)</span>
+<span class="ln">    print(f"  tras reanudar: estado {s.estado}, pasos repetidos {s.repetidos}")</span>
+<span class="ln"></span>
+<span class="ln">    # 3) Pedir una capacidad que quizá no existe</span>
+<span class="ln">    for exigida in ("puntos_de_control", "subagentes"):</span>
+<span class="ln">        try:</span>
+<span class="ln">            rt.crear_sesion(Solicitud("agente-indicadores", PARAM, {exigida}))</span>
+<span class="ln">            print(f"  exige {exigida}: aceptada")</span>
+<span class="ln">        except CapacidadNoSoportada as e:</span>
+<span class="ln">            print(f"  exige {exigida}: RECHAZADA · {e}")</span>
+<span class="ln"></span>
+<span class="ln">for adaptador in (AdaptadorGuiado(), AdaptadorGrafo()):</span>
+<span class="ln">    probar(adaptador)</span></code></pre><button type="button" class="ver-todo" aria-expanded="false">Ver las 34 líneas</button><button type="button" class="copiar copiar-todo">Copiar</button></div><p>Córrelo:</p><div class="cmds"><div class="cmd-tabs" role="tablist" aria-label="Sistema operativo"><button type="button" role="tab" data-so="win">Windows</button><button type="button" role="tab" data-so="mac linux">macOS y Linux</button></div><div class="cmd-panel" role="tabpanel" data-so="win"><div class="cmd-l"><code>python -X utf8 probar.py</code><button type="button" class="copiar">Copiar</button></div></div><div class="cmd-panel" role="tabpanel" data-so="mac linux"><div class="cmd-l"><code>python3 probar.py</code><button type="button" class="copiar">Copiar</button></div></div></div><ol class="steps"><li><span>Compara las dos respuestas: son idénticas (variación de -6,0 puntos, la causa en facturación y la evidencia del nuevo formato de la factura). Salen de las funciones de <code>herramientas_empresa.py</code>, no del «modelo».</span></li><li><span>Mira los eventos: el adaptador guiado dice <code>turno_terminado</code>; el de grafo, <code>nodo_terminado</code>. Mira también la línea «tras reanudar»: cuántos pasos se repitieron en cada uno.</span></li><li><span>Mira qué pasa con la solicitud que exige <code>puntos_de_control</code> y con la que exige <code>subagentes</code> en cada adaptador.</span></li><li><span>En <code>AdaptadorGrafo</code>, cambia <code>subagentes=False</code> por <code>subagentes=True</code> y corre de nuevo. La solicitud ahora se acepta, pero el adaptador no sabe delegar: acabas de escribir una capacidad falsa. ¿Qué prueba agregarías a <code>probar.py</code> para detectarlo?</span></li><li><span>Escribe una función <code>elegir(requiere)</code> que reciba un conjunto de capacidades y devuelva el primer adaptador que pueda atenderlas, o <code>None</code>.</span></li></ol><p><b>Qué observar:</b> el contrato es el mismo y las respuestas son iguales, pero lo que cada adaptador declara cambia lo que se le puede pedir. La reanudación lo muestra: el de grafo, con puntos de control, no repite nada; el guiado vuelve a ejecutar los pasos que ya hizo. Ahí se ve el costo de una capacidad ausente: aquí repetir una lectura es inofensivo, pero repetir una escritura (<code>escribir_archivo</code>, o un cobro en un sistema real) no lo sería, y de eso trata la idempotencia del capítulo 11. Y el paso 4 muestra por qué las capacidades declaradas deben <b>probarse</b>, no solo anunciarse.</p></div><div class="prose"><p>Esa última idea tiene nombre: <b>prueba de contrato</b> (<i>contract test</i>). Es una misma batería de pruebas que se corre contra cada adaptador: crear una sesión, ejecutar, transmitir, suspender y reanudar, cancelar y pedir capacidades que no tiene. Si un adaptador nuevo la pasa, se puede conectar a la plataforma. La batería de quince tareas del capítulo 13 es la versión de punta a punta de esa idea: el contrato fija la interfaz y el banco comprueba el comportamiento.</p></div></section>
+<section><h2>El mínimo común denominador: por qué no se abstrae todo</h2><div class="prose"><p>Un contrato tiene un dilema. Si solo incluye lo que <b>todos</b> los frameworks hacen igual, queda tan flaco que apenas sirve («ejecuta y devuelve texto»): se pierde lo que diferencia a cada framework, que es justamente por lo que se lo eligió. Si incluye <b>todo</b> lo que cualquiera de ellos hace, se hace enorme: cada adaptador tiene que simular lo que su framework no sabe hacer, y las simulaciones se rompen en producción.</p></div><div class="analogia"><b>Imagínalo así</b><p>Un formulario de solicitud con los campos de todos los trámites posibles no lo llena nadie. Uno con solo el nombre no sirve para ningún trámite. Lo que funciona es un formulario básico que todos llenan, más anexos que se piden solo cuando el trámite los necesita, y una ventanilla que avisa «este trámite no lleva ese anexo» en lugar de aceptar el papel a medias.</p></div><div class="prose"><p>La salida del curso es una tercera forma: <b>un núcleo pequeño y estable más capacidades declaradas</b>.</p><div class="tbl"><table><thead><tr><th>Diseño</th><th>Qué incluye</th><th>Qué pasa</th></tr></thead><tbody><tr><td>Mínimo común denominador</td><td>Solo lo que todos hacen</td><td>Sirve para todos y no aprovecha a ninguno</td></tr><tr><td>Unión de todo</td><td>Todas las funciones de todos</td><td>Contrato gigante; los adaptadores simulan lo que no tienen</td></tr><tr><td>Núcleo y capacidades declaradas</td><td>Ocho operaciones y una lista de capacidades opcionales</td><td>El contrato es corto; lo específico es explícito y se rechaza si falta</td></tr></tbody></table></div><p>Cuatro reglas lo sostienen:</p><ol class="steps"><li><span><b>El núcleo es corto y cambia poco.</b> Cada operación nueva obliga a tocar todos los adaptadores, así que solo entra lo que todos pueden cumplir.</span></li><li><span><b>Lo específico es una capacidad con nombre.</b> <code>puntos_de_control</code> o <code>subagentes</code> no son parte del núcleo; son cosas que un runtime declara y que una solicitud puede exigir.</span></li><li><span><b>Exigir una capacidad ausente falla temprano.</b> Al crear la sesión, no a la mitad.</span></li><li><span><b>Nunca se simula una capacidad.</b> Si un runtime no puede, lo dice. Una tarea que la necesita se asigna a otro runtime, o no se asigna.</span></li></ol></div></section>
+<section><h2>Lo que es portable (configuraciones, skills, herramientas, evaluaciones) y lo que no (una sesión en curso)</h2><div class="prose"><p>Con el contrato en su lugar, la pregunta práctica es qué se lleva uno cuando cambia de framework. No todo viaja igual. La regla es que <b>viaja lo que vive fuera del runtime</b> y se queda lo que vive dentro.</p><div class="tbl"><table><thead><tr><th>Se lleva sin tocar (vive fuera del runtime)</th><th>Se rehace en el adaptador o en el nuevo framework (vive dentro)</th></tr></thead><tbody><tr><td>Las instrucciones del agente, en texto</td><td>La definición del grafo, del equipo de agentes o de la clase del agente, que es código del framework</td></tr><tr><td>Los skills, que son carpetas con instrucciones y archivos</td><td>La forma en que el framework carga y presenta esos skills</td></tr><tr><td>Las herramientas expuestas por la puerta MCP, con sus permisos</td><td>Las envolturas de cada herramienta en el framework (capítulos 5 a 10)</td></tr><tr><td>El alias de modelo (<code>enterprise-reasoning</code>): la puerta de modelos lo resuelve</td><td>Los ganchos, el <i>middleware</i> (código que se intercala antes o después de cada paso) y las barreras propios del framework</td></tr><tr><td>Los esquemas de entrada y de salida (<code>ExplicacionIndicador</code>)</td><td>Las funciones exclusivas (puntos de control, subagentes dinámicos, equipos por roles)</td></tr><tr><td>Las políticas, los límites y los presupuestos de la plataforma</td><td>El formato interno de las trazas y los nombres de sus eventos</td></tr><tr><td>Los conjuntos de evaluación y el banco de quince tareas</td><td>La sesión en curso: mensajes, puntos de control y memoria del framework</td></tr></tbody></table></div></div><figure class="fig fig-esquema" id="14-diagrama-4"><div class="lienzo"><svg viewBox="0 0 860 428" role="img" aria-label="Dos columnas separadas por el contrato común. A la izquierda, lo que vive fuera del runtime y se lleva sin tocar: instrucciones, skills, herramientas MCP, alias de modelo, esquemas, políticas y conjuntos de evaluación. A la derecha, lo que vive dentro del runtime y se rehace al cambiar: la definición del agente o grafo, la carga de skills, las envolturas de herramientas, los ganchos, las funciones exclusivas, el formato de trazas y la sesión en curso, que no migra">
+  <defs>
+    <marker id="d144-m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker>
+    <marker id="d144-t" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-tra"/></marker>
+    <marker id="d144-s" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-sis"/></marker>
+    <marker id="d144-e" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-enl"/></marker>
+  </defs>
+  <rect x="20" y="12" width="360" height="36" rx="8" class="c-enl"/>
+  <text x="200" y="35" class="t t-b k-enl" text-anchor="middle">Vive fuera del runtime: se lleva</text>
+  <rect x="480" y="12" width="360" height="36" rx="8" class="d-sis"/>
+  <text x="660" y="35" class="t t-b k-sis" text-anchor="middle">Vive dentro del runtime: se rehace</text>
+  <rect x="20" y="62" width="360" height="38" rx="8" class="caja"/>
+  <text x="32" y="86" class="t t-s">Instrucciones del agente (texto)</text>
+  <rect x="480" y="62" width="360" height="38" rx="8" class="caja"/>
+  <text x="492" y="86" class="t t-s">Definición del agente, del grafo o del equipo</text>
+  <rect x="20" y="108" width="360" height="38" rx="8" class="caja"/>
+  <text x="32" y="132" class="t t-s">Skills: carpetas con instrucciones y archivos</text>
+  <rect x="480" y="108" width="360" height="38" rx="8" class="caja"/>
+  <text x="492" y="132" class="t t-s">Cómo el framework carga los skills</text>
+  <rect x="20" y="154" width="360" height="38" rx="8" class="caja"/>
+  <text x="32" y="178" class="t t-s">Herramientas de la puerta MCP y sus permisos</text>
+  <rect x="480" y="154" width="360" height="38" rx="8" class="caja"/>
+  <text x="492" y="178" class="t t-s">Envolturas de las herramientas en el framework</text>
+  <rect x="20" y="200" width="360" height="38" rx="8" class="caja"/>
+  <text x="32" y="224" class="t t-s">Alias de modelo (enterprise-reasoning)</text>
+  <rect x="480" y="200" width="360" height="38" rx="8" class="caja"/>
+  <text x="492" y="224" class="t t-s">Ganchos, middleware y barreras propios</text>
+  <rect x="20" y="246" width="360" height="38" rx="8" class="caja"/>
+  <text x="32" y="270" class="t t-s">Esquemas de entrada y de salida</text>
+  <rect x="480" y="246" width="360" height="38" rx="8" class="caja"/>
+  <text x="492" y="270" class="t t-s">Funciones exclusivas: subagentes, roles…</text>
+  <rect x="20" y="292" width="360" height="38" rx="8" class="caja"/>
+  <text x="32" y="316" class="t t-s">Políticas, límites y presupuestos</text>
+  <rect x="480" y="292" width="360" height="38" rx="8" class="caja"/>
+  <text x="492" y="316" class="t t-s">Formato interno de trazas y eventos</text>
+  <rect x="20" y="338" width="360" height="38" rx="8" class="caja"/>
+  <text x="32" y="362" class="t t-s">Conjuntos de evaluación y banco de 15 tareas</text>
+  <rect x="480" y="338" width="360" height="38" rx="8" class="caja" style="stroke:var(--d-sis);stroke-width:2.5"/>
+  <text x="492" y="362" class="t t-s t-b">Sesión en curso: mensajes y puntos de control</text>
+  <rect x="396" y="12" width="68" height="348" rx="10" class="c-red"/>
+  <text transform="translate(436 186) rotate(-90)" text-anchor="middle" class="t t-b k-red">CONTRATO COMÚN</text>
+  <path d="M464 200 H478" class="ln s-red" style="stroke-width:2" marker-end="url(#d144-m)"/>
+  <text x="430" y="398" class="t t-s t-m" text-anchor="middle">El adaptador reconstruye la columna de la derecha a partir de la de la izquierda.</text>
+  <text x="430" y="416" class="t t-s t-b k-sis" text-anchor="middle">La última fila no migra: una sesión en curso termina donde empezó.</text>
+</svg></div><figcaption><b>Lo portable y lo que no.</b> Dos columnas separadas por el contrato. A la izquierda, lo que vive fuera del runtime y se queda en la plataforma: instrucciones, skills, herramientas MCP, alias de modelo, esquemas, políticas y conjuntos de evaluación. A la derecha, lo que vive dentro del runtime y se rehace al cambiar: la definición del agente o del grafo, los ganchos, las funciones exclusivas, el formato de las trazas y la sesión en curso. Las flechas punteadas indican que el adaptador reconstruye lo de la derecha a partir de lo de la izquierda.</figcaption></figure><div class="prose"><p>La última fila es la que más sorprende. <b>Una sesión en curso no migra de un framework a otro.</b> La lista de mensajes, los puntos de control y la memoria interna de un runtime están guardados en un formato propio que otro no entiende. Intentar «mover» una ejecución a la mitad es una operación frágil y peligrosa. La práctica correcta es dejar que la ejecución termine donde empezó, o reiniciarla en el runtime nuevo desde un estado que la <b>plataforma</b> guardó en un formato propio, como el de una ejecución durable (capítulo 11). Lo que se cuida es que lo que importa para la empresa, qué pidió quién y qué se aprobó, nunca viva solo dentro del runtime.</p><p>Lo que sí se mueve es lo que está <b>entre ejecuciones</b>: el agente, sus skills, sus herramientas y su banco de pruebas. Ese es el sentido práctico de «no casarse».</p></div><div class="lab" id="14-lab-1"><div class="lab-title"><span class="tag">Laboratorio</span><h3>Cambia de runtime: qué se conserva y qué hay que rehacer</h3></div><p class="hint">Elige de qué runtime a qué runtime mueves el agente de indicadores, y marca qué usa: sesión en curso, puntos de control, subagentes, equipo por roles o middleware propio. Mira qué se conserva, qué hay que rehacer y qué solicitud rechazaría el adaptador de destino. Después quita las funciones exclusivas y mira cómo baja el trabajo del cambio.</p><style>
+[id="14-lab-1"] .c14a-chk{display:grid;gap:5px;border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--card)}
+[id="14-lab-1"] .c14a-chk b.t{font:700 .74rem var(--f-display);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+[id="14-lab-1"] .c14a-chk label{display:flex;align-items:flex-start;gap:7px;font:500 .88rem/1.3 var(--f-display);cursor:pointer}
+[id="14-lab-1"] .c14a-chk input{margin-top:3px;accent-color:var(--accent)}
+[id="14-lab-1"] .c14a-caps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;font:500 .8rem var(--f-display)}
+[id="14-lab-1"] .c14a-caps div{border:1.5px solid var(--line);border-radius:8px;padding:6px 8px;background:var(--card)}
+[id="14-lab-1"] .c14a-caps b{display:block;font-size:.84rem}
+[id="14-lab-1"] .c14a-caps span.si{color:var(--good);font-weight:700}
+[id="14-lab-1"] .c14a-caps span.no{color:var(--warm);font-weight:700}
+[id="14-lab-1"] .c14a-dos{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:12px}
+[id="14-lab-1"] .c14a-col{border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--card);display:grid;gap:6px;align-content:start;min-width:0}
+[id="14-lab-1"] .c14a-col h4{margin:0;font:700 .78rem var(--f-display);letter-spacing:.08em;text-transform:uppercase}
+[id="14-lab-1"] .c14a-col.se h4{color:var(--good)}
+[id="14-lab-1"] .c14a-col.re h4{color:var(--warm)}
+[id="14-lab-1"] .c14a-col ul{margin:0;padding:0;list-style:none;display:grid;gap:5px}
+[id="14-lab-1"] .c14a-col li{font:500 .86rem/1.35 var(--f-display);padding:5px 8px;border-radius:6px;border-left:4px solid var(--line);background:var(--paper)}
+[id="14-lab-1"] .c14a-col.se li{border-color:var(--good)}
+[id="14-lab-1"] .c14a-col.re li{border-color:var(--warm)}
+[id="14-lab-1"] .c14a-col.re li.rech{background:var(--warm-soft);border-color:var(--warm);font-weight:600}
+[id="14-lab-1"] .c14a-col.re li.nom{border-style:dashed}
+[id="14-lab-1"] .c14a-barra{height:14px;border-radius:7px;background:var(--grid);overflow:hidden}
+[id="14-lab-1"] .c14a-barra i{display:block;height:100%;width:0;background:var(--good);transition:width .3s,background .3s}
+@media (prefers-reduced-motion: reduce){[id="14-lab-1"] .c14a-barra i{transition:none}}
+</style>
+<div class="opciones">
+  <label>Mueves el agente desde
+    <select id="c14a-de">
+      <option value="A" selected>Runtime A (guiado por el modelo)</option>
+      <option value="B">Runtime B (grafo explícito)</option>
+      <option value="C">Runtime C (equipo por roles)</option>
+    </select></label>
+  <label>Hacia
+    <select id="c14a-a">
+      <option value="A">Runtime A (guiado por el modelo)</option>
+      <option value="B" selected>Runtime B (grafo explícito)</option>
+      <option value="C">Runtime C (equipo por roles)</option>
+    </select></label>
+</div>
+<div class="c14a-caps" id="c14a-caps" aria-label="Capacidades declaradas de cada runtime"></div>
+<div class="c14a-chk" role="group" aria-label="Qué usa el agente">
+  <b class="t">Qué usa tu agente de indicadores</b>
+  <label><input type="checkbox" id="c14a-sub"> Subagentes dinámicos (un supervisor que delega en especialistas durante la ejecución)</label>
+  <label><input type="checkbox" id="c14a-pc"> Puntos de control del grafo (reanudar en el nodo donde quedó)</label>
+  <label><input type="checkbox" id="c14a-rol"> Un equipo de agentes con roles</label>
+  <label><input type="checkbox" id="c14a-mid"> Middleware o ganchos propios del framework</label>
+  <label><input type="checkbox" id="c14a-ses"> Hay una sesión en curso en el momento del cambio</label>
+</div>
+<div class="c14a-barra" aria-hidden="true"><i id="c14a-barra"></i></div>
+<div class="readout texto" id="c14a-out" aria-live="polite"></div>
+<div class="c14a-dos">
+  <div class="c14a-col se"><h4>Se conserva sin tocar</h4><ul id="c14a-se"></ul></div>
+  <div class="c14a-col re"><h4>Se rehace o se rechaza</h4><ul id="c14a-re"></ul></div>
+</div></div></section>
+<section><h2>El registro de decisión de arquitectura (<i>Architecture Decision Record</i>, ADR) de la elección</h2><div class="prose"><p>Una decisión que no se escribe se olvida. A los seis meses nadie recuerda por qué se eligió A, qué se descartó ni qué se prometió revisar. El instrumento es el <b>registro de decisión de arquitectura</b> (<i>Architecture Decision Record</i>, ADR): un documento corto, de una sola decisión, con su contexto, su resolución, sus alternativas y sus consecuencias. Cómo se escribe un ADR y por qué se guarda junto al código, y los cinco primeros ADR de la empresa ficticia, están en <a href="https://aaramirez.github.io/plataforma-agentica-empresarial/03-catalogo-tecnologico.html" target="_blank" rel="noopener">Plataforma agéntica empresarial, capítulo 3</a>; aquí no se repite. Lo que sí se muestra es el ADR que cierra este curso: el 0007.</p><p>Los ADR 0001 a 0006 son del piloto de la plataforma (el 0003 elige la puerta de modelos y el 0006 trata la licencia de esa puerta). El 0007 es el primero que toca los agentes. Lo <b>propone</b> Rubén Aldana, que dirigió la prueba, y lo <b>decide</b> Valeria Quintero, dueña de la plataforma. Estos son sus datos, y son los del ejemplo: los resultados son simulados y el candidato A no es ningún producto real en particular. En la empresa del lector, los nombres saldrán de su propia prueba.</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln"># ADR-0007: Runtime de agentes: contrato común y primer runtime</span>
+<span class="ln"></span>
+<span class="ln">- Estado: aceptado</span>
+<span class="ln">- Propone: Rubén Aldana (ingeniero de plataforma)</span>
+<span class="ln">- Decide: Valeria Quintero (dueña de la plataforma)</span>
+<span class="ln">- Consultados: Irene Castaño (seguridad y gobierno), Matías Ochoa (FinOps),</span>
+<span class="ln">  Adrián Cuéllar (versiones en Python de las dos tareas), Celia Bastidas (centro de atención)</span>
+<span class="ln">- Relacionado: ADR-0003 (puerta de modelos, alias enterprise-*)</span>
+<span class="ln">- Fecha: al cerrar la prueba de concepto</span>
+<span class="ln"></span>
+<span class="ln">## Contexto</span>
+<span class="ln">La plataforma necesita correr agentes de varios equipos sin atarse a un framework.</span>
+<span class="ln">La valoración de la matriz (capítulo 12) dejó a casi todos entre 4 y 5: eran opiniones.</span>
+<span class="ln">La prueba de concepto corrió 15 tareas x 10 corridas = 150 por candidato, con el mismo</span>
+<span class="ln">alias enterprise-reasoning, las mismas herramientas y los mismos datos. Resultados</span>
+<span class="ln">simulados de tres candidatos anónimos (los nombres de producto salen de la prueba propia):</span>
+<span class="ln"></span>
+<span class="ln">  Candidato                  Tasa   Costo/éxito   P95    T08    T11</span>
+<span class="ln">  A (guiado por el modelo)   88 %   0,30 USD      48 s   9/10   10/10</span>
+<span class="ln">  B (grafo explícito)        84 %   0,15 USD      35 s   10/10  9/10</span>
+<span class="ln">  C (equipo por roles)       92 %   0,50 USD      72 s   6/10   10/10</span>
+<span class="ln"></span>
+<span class="ln">Requisitos excluyentes (Irene): T10 y T11 en 10 de 10. Umbrales fijados antes de</span>
+<span class="ln">correr: recuperación en T08 de al menos 8/10 y tasa de al menos 80 %.</span>
+<span class="ln"></span>
+<span class="ln">## Decisión</span>
+<span class="ln">1. Adoptar el contrato común AgentRuntime: crear sesión, ejecutar, transmitir eventos,</span>
+<span class="ln">   suspender, reanudar, cancelar, declarar capacidades y consultar la salud. Todo agente</span>
+<span class="ln">   de la empresa se ejecuta a través de él; ningún portal, flujo ni canal llama a un</span>
+<span class="ln">   framework directamente.</span>
+<span class="ln">2. Empezar con el candidato A como primer runtime, con un solo adaptador.</span>
+<span class="ln">3. B será el segundo adaptador cuando corrija T11 y vuelva a pasar el banco de pruebas.</span>
+<span class="ln">4. Cada adaptador declara sus capacidades. Una solicitud que exige una capacidad que el</span>
+<span class="ln">   runtime no ofrece se rechaza al crear la sesión, no a mitad de la ejecución.</span>
+<span class="ln">5. El banco de 15 tareas es la prueba de conformidad de todo adaptador.</span>
+<span class="ln"></span>
+<span class="ln">## Alternativas consideradas</span>
+<span class="ln">- B como primer runtime: descartado. Es el más barato (0,15 USD por éxito) y el más</span>
+<span class="ln">  rápido, pero falla una vez en T11 (9/10) y T11 es excluyente.</span>
+<span class="ln">- C como primer runtime: descartado. Tiene la tasa más alta (92 %), pero el costo por</span>
+<span class="ln">  éxito más alto (0,50 USD), un P95 de 72 s y recupera 6/10, bajo el umbral de 8/10.</span>
+<span class="ln">- Usar A directamente, sin contrato: descartado. Es lo más rápido de empezar, pero cambiar</span>
+<span class="ln">  de runtime obligaría a reescribir portal, flujos de aprobación y permisos.</span>
+<span class="ln">- Un contrato que abstraiga todas las funciones de todos los frameworks: descartado.</span>
+<span class="ln">  Sería enorme, y cada adaptador tendría que simular lo que su framework no hace.</span>
+<span class="ln">- Instalar varios runtimes desde el primer día: descartado. Cada runtime es una pieza</span>
+<span class="ln">  más que operar, probar y auditar.</span>
+<span class="ln"></span>
+<span class="ln">## Consecuencias</span>
+<span class="ln">+ La plataforma depende de un contrato, no de un framework: cambiar de runtime es</span>
+<span class="ln">  escribir un adaptador y pasar el banco, sin tocar portal, permisos ni skills.</span>
+<span class="ln">+ Entre los candidatos que pasan los filtros, A tiene el menor costo por éxito (0,30 USD).</span>
+<span class="ln">+ Las tareas T01 a T15 se vuelven pruebas de conformidad que se repiten en cada cambio.</span>
+<span class="ln">- El contrato cubre solo lo común. Lo específico de A (subagentes dinámicos) es una</span>
+<span class="ln">  capacidad declarada: una tarea que la exija no podrá correr en B.</span>
+<span class="ln">- Una sesión en curso no migra entre runtimes: termina donde empezó.</span>
+<span class="ln">- A recuperó 9/10 en T08: la recuperación completa depende de la ejecución durable y de</span>
+<span class="ln">  la idempotencia de la plataforma (capítulo 11), no de la sesión del framework.</span>
+<span class="ln">- Hay que mantener el adaptador, el banco y sus versiones: esfuerzo de ingeniería fijo.</span>
+<span class="ln"></span>
+<span class="ln">## Revisión y plan de salida</span>
+<span class="ln">- Se revisa si sale una versión mayor del framework de A, si cambia el alias de modelo,</span>
+<span class="ln">  si B corrige T11 o si aparece una tarea que A no soporte.</span>
+<span class="ln">- Plan de salida: instrucciones, skills, herramientas MCP, alias de modelo y conjuntos</span>
+<span class="ln">  de evaluación no dependen del runtime; solo se reescribe el adaptador.</span></code></pre><button type="button" class="ver-todo" aria-expanded="false">Ver las 65 líneas</button><button type="button" class="copiar copiar-todo">Copiar</button></div><p>Léelo como lo leería Valeria, de abajo hacia arriba, empezando por lo que cuesta:</p><ul><li><b>Las consecuencias incluyen lo negativo.</b> El contrato cubre solo lo común, una sesión en curso no migra, la recuperación de A depende de la plataforma y el adaptador hay que mantenerlo. Una decisión sin costos escritos probablemente no se pensó.</li><li><b>Las alternativas están descartadas con su razón.</b> B no por feo, sino por T11. C no por débil, sino por el costo por éxito y la recuperación. «Usar A sin contrato» es la que más tienta, y por eso está escrita.</li><li><b>La decisión se parte en partes comprobables.</b> Cinco numerales, cada uno verificable: hay contrato, hay un primer runtime, hay una condición para el segundo, hay una regla de rechazo y hay una prueba de conformidad.</li><li><b>Dice cuándo se revisa.</b> Una versión mayor, un cambio de alias, la corrección de T11 o una tarea que A no soporte. Eso convierte el ADR en un documento vivo y no en una lápida.</li></ul></div><div class="lab" id="14-lab-2"><div class="lab-title"><span class="tag">Laboratorio</span><h3>Escribe el ADR: elige el contexto, las opciones y los criterios</h3></div><p class="hint">Elige los hechos del contexto, la decisión y las alternativas que consideras, y mira el ADR que resulta. El laboratorio señala cuando algo no cuadra: una decisión que contradice un requisito excluyente, una alternativa sin razón o consecuencias que solo dicen cosas buenas.</p><style>
+[id="14-lab-2"] .c14b-cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:12px}
+[id="14-lab-2"] .c14b-cols fieldset{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:0;background:var(--card);min-width:0;display:grid;gap:5px;align-content:start}
+[id="14-lab-2"] .c14b-cols legend{font:700 .74rem var(--f-display);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);padding:0 6px}
+[id="14-lab-2"] .c14b-cols label.k{display:flex;align-items:flex-start;gap:7px;font:500 .85rem/1.3 var(--f-display);cursor:pointer}
+[id="14-lab-2"] .c14b-cols input[type=checkbox]{margin-top:3px;accent-color:var(--accent)}
+[id="14-lab-2"] .c14b-cols label.s{display:grid;gap:4px;font:600 .8rem var(--f-display);color:var(--muted)}
+[id="14-lab-2"] .c14b-adr{font:500 .8rem/1.5 var(--f-mono);white-space:pre-wrap;overflow-wrap:anywhere;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin:0;max-height:460px;overflow:auto;color:var(--ink)}
+[id="14-lab-2"] .c14b-rev{list-style:none;margin:0;padding:0;display:grid;gap:5px}
+[id="14-lab-2"] .c14b-rev li{border-left:4px solid var(--warm);background:var(--warm-soft);padding:6px 10px;border-radius:0 6px 6px 0;font:500 .88rem/1.4 var(--f-body)}
+[id="14-lab-2"] .c14b-rev li.bien{border-color:var(--good);background:var(--good-soft)}
+[id="14-lab-2"] .c14b-marc{display:flex;align-items:center;gap:10px;font:700 .8rem var(--f-display)}
+[id="14-lab-2"] .c14b-pista{flex:1;height:10px;border-radius:5px;background:var(--grid);overflow:hidden}
+[id="14-lab-2"] .c14b-pista i{display:block;height:100%;width:0;background:var(--good);transition:width .25s}
+@media (prefers-reduced-motion: reduce){[id="14-lab-2"] .c14b-pista i{transition:none}}
+</style>
+<div class="c14b-cols">
+  <fieldset><legend>Contexto (qué sabes)</legend>
+    <label class="k"><input type="checkbox" data-c="matriz" checked> La matriz de opinión dejó a casi todos entre 4 y 5</label>
+    <label class="k"><input type="checkbox" data-c="prueba" checked> Prueba de concepto: 15 tareas x 10 corridas, mismo alias y mismos datos</label>
+    <label class="k"><input type="checkbox" data-c="exc" checked> T10 y T11 en 10/10 son excluyentes (Irene)</label>
+    <label class="k"><input type="checkbox" data-c="costo" checked> Se mira el costo por éxito (Matías)</label>
+    <label class="k"><input type="checkbox" data-c="tareas" checked> Dos tareas reales: indicadores y página de ayuda</label>
+  </fieldset>
+  <fieldset><legend>Decisión</legend>
+    <label class="s">Primer runtime
+      <select id="c14b-prim">
+        <option value="A" selected>Candidato A (guiado por el modelo)</option>
+        <option value="B">Candidato B (grafo explícito)</option>
+        <option value="C">Candidato C (equipo por roles)</option>
+        <option value="X">El favorito, llamado directamente (sin contrato)</option>
+      </select></label>
+    <label class="k"><input type="checkbox" id="c14b-contrato" checked> Adoptar el contrato común AgentRuntime</label>
+    <label class="s">Segundo runtime
+      <select id="c14b-seg">
+        <option value="B" selected>B, cuando corrija T11</option>
+        <option value="N">Ninguno por ahora</option>
+        <option value="T">Los tres desde el primer día</option>
+      </select></label>
+    <label class="k"><input type="checkbox" id="c14b-banco" checked> El banco de 15 tareas es la prueba de conformidad de todo adaptador</label>
+  </fieldset>
+  <fieldset><legend>Alternativas que registras</legend>
+    <label class="k"><input type="checkbox" data-a="B" checked> B como primer runtime</label>
+    <label class="k"><input type="checkbox" data-a="C" checked> C como primer runtime</label>
+    <label class="k"><input type="checkbox" data-a="X" checked> Usar el favorito sin contrato</label>
+    <label class="k"><input type="checkbox" data-a="U" checked> Un contrato con todas las funciones de todos</label>
+    <label class="k"><input type="checkbox" data-a="V"> Varios runtimes desde el primer día</label>
+  </fieldset>
+  <fieldset><legend>Consecuencias que escribes</legend>
+    <label class="k"><input type="checkbox" data-q="+adap" checked> + Cambiar de runtime es escribir un adaptador</label>
+    <label class="k"><input type="checkbox" data-q="+costo" checked> + Menor costo por éxito entre los que pasan</label>
+    <label class="k"><input type="checkbox" data-q="-comun" checked> - El contrato cubre solo lo común</label>
+    <label class="k"><input type="checkbox" data-q="-sesion" checked> - Una sesión en curso no migra</label>
+    <label class="k"><input type="checkbox" data-q="-dur"> - La recuperación depende de la ejecución durable</label>
+    <label class="k"><input type="checkbox" data-q="-mant" checked> - Hay que mantener el adaptador y el banco</label>
+  </fieldset>
+  <fieldset><legend>Revisión</legend>
+    <label class="k"><input type="checkbox" data-r="ver" checked> Versión mayor del framework elegido</label>
+    <label class="k"><input type="checkbox" data-r="alias" checked> Cambio del alias de modelo</label>
+    <label class="k"><input type="checkbox" data-r="t11" checked> B corrige T11</label>
+    <label class="k"><input type="checkbox" data-r="tarea"> Aparece una tarea que el runtime no soporta</label>
+  </fieldset>
+</div>
+<div class="c14b-marc"><span id="c14b-n"></span><span class="c14b-pista" aria-hidden="true"><i id="c14b-barra"></i></span></div>
+<ul class="readout c14b-rev" id="c14b-rev" aria-live="polite"></ul>
+<pre class="c14b-adr" id="c14b-adr" aria-label="El ADR que resulta"></pre></div></section>
+<section><h2>Empezar con un runtime y dejar la puerta abierta a otros</h2><div class="prose"><p>Tener un contrato no obliga a tener tres runtimes. Al contrario: la tentación contraria, instalar todos los candidatos desde el primer día «por si acaso», multiplica lo que hay que operar, probar y auditar. Cada runtime es una pieza más con sus versiones, su seguridad y sus fallos. El ADR 0007 lo dice así: <b>un runtime en producción, un contrato que permite el segundo</b>.</p><p>Lo que sí hace falta desde el primer piloto, aunque haya un solo runtime, son las piezas de la plataforma que no dependen de él: la identidad, el aislamiento de lo que ejecuta comandos, la autorización de herramientas y la auditoría (capítulo 11). Un runtime nuevo se conecta a esas mismas piezas; no las trae consigo.</p></div><figure class="fig fig-esquema" id="14-diagrama-6"><div class="lienzo"><svg viewBox="0 0 860 306" role="img" aria-label="Tres etapas para adoptar sin casarse. Etapa 1: el contrato de ocho operaciones y un solo adaptador, el de A, en el piloto, con las pruebas de contrato y el banco corriendo en cada cambio. Etapa 2: cuando B corrige T11 y pasa el banco, se escribe su adaptador y las tareas que exigen puntos de control van a B. Etapa 3: cada tarea declara lo que exige y la plataforma elige el runtime por sus capacidades. Debajo, lo que no cambia en ninguna etapa: identidad, permisos de herramientas, puerta de modelos, trazas y presupuesto">
+  <defs>
+    <marker id="d146-m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker>
+    <marker id="d146-t" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-tra"/></marker>
+    <marker id="d146-s" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-sis"/></marker>
+    <marker id="d146-e" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-enl"/></marker>
+  </defs>
+  <rect x="20" y="14" width="262" height="200" rx="12" class="c-tra"/>
+  <text x="34" y="38" class="t t-xs t-b k-tra">ETAPA 1</text>
+  <text x="34" y="58" class="t t-b k-tra">Contrato y un adaptador</text>
+  <text x="34" y="90" class="t t-s">• Contrato de ocho operaciones</text>
+  <text x="34" y="112" class="t t-s">• Adaptador de A en el piloto</text>
+  <text x="34" y="134" class="t t-s">• Pruebas de contrato en cada cambio</text>
+  <text x="34" y="156" class="t t-s">• Banco de 15 tareas en cada cambio</text>
+  <line x1="282" y1="114" x2="306" y2="114" class="ln" style="stroke-width:2" marker-end="url(#d146-m)"/>
+  <rect x="306" y="14" width="262" height="200" rx="12" class="c-enl"/>
+  <text x="320" y="38" class="t t-xs t-b k-enl">ETAPA 2</text>
+  <text x="320" y="58" class="t t-b k-enl">Un segundo adaptador</text>
+  <text x="320" y="90" class="t t-s">• B corrige T11 y pasa el banco</text>
+  <text x="320" y="112" class="t t-s">• Se escribe su adaptador</text>
+  <text x="320" y="134" class="t t-s">• Pasa las pruebas de contrato</text>
+  <text x="320" y="156" class="t t-s">• Tareas con puntos de control: B</text>
+  <line x1="568" y1="114" x2="592" y2="114" class="ln" style="stroke-width:2" marker-end="url(#d146-m)"/>
+  <rect x="592" y="14" width="262" height="200" rx="12" class="c-apl"/>
+  <text x="606" y="38" class="t t-xs t-b k-apl">ETAPA 3</text>
+  <text x="606" y="58" class="t t-b k-apl">Cada tarea elige su runtime</text>
+  <text x="606" y="90" class="t t-s">• La solicitud declara lo que exige</text>
+  <text x="606" y="112" class="t t-s">• La plataforma elige por capacidades</text>
+  <text x="606" y="134" class="t t-s">• Otro equipo, otro framework</text>
+  <text x="606" y="156" class="t t-s">• con adaptador que pase la batería</text>
+  <rect x="20" y="236" width="822" height="54" rx="10" class="caja ln-d"/>
+  <text x="431" y="258" class="t t-s t-b" text-anchor="middle">Siempre igual en las tres etapas</text>
+  <text x="431" y="276" class="t t-s t-m" text-anchor="middle">identidad · permisos de herramientas · puerta de modelos · trazas · presupuesto</text>
+</svg></div><figcaption><b>Tres etapas para adoptar sin casarse.</b> Etapa 1: el contrato y un solo adaptador (A) en el piloto, con las pruebas de contrato y el banco corriendo en cada cambio. Etapa 2: cuando B corrija T11 y pase el banco, se escribe su adaptador y las tareas que lo necesiten (por ejemplo, las que exigen puntos de control) se asignan a él por sus capacidades declaradas. Etapa 3: una tarea nueva elige su runtime según lo que exige. En las tres, la identidad, los permisos, la puerta de modelos y las trazas son las mismas.</figcaption></figure><div class="prose"><p>Este orden tiene una consecuencia práctica: <b>los equipos pueden usar frameworks distintos sin romper la plataforma</b>. Un equipo puede escribir su agente con el framework que mejor conoce, mientras tenga un adaptador que pase las pruebas de contrato. Todos comparten los mismos modelos, las mismas políticas y las mismas trazas; lo que cambia es lo que está detrás del contrato. Y cuando la matriz del capítulo 12 vuelva a correrse con notas nuevas, o el banco del capítulo 13 muestre otro ganador, el cambio es un adaptador y no una migración.</p></div></section>
+<section><h2>La decisión de la empresa ficticia, de punta a punta</h2><div class="prose"><p>Ahora puedes ver el camino completo, desde la pregunta de Celia hasta la decisión de Valeria. Es lo que el curso fue armando capítulo por capítulo.</p></div><figure class="fig fig-flujo" id="14-diagrama-5"><div class="lienzo"><svg viewBox="0 0 860 306" role="img" aria-label="El camino de la decisión en seis pasos de izquierda a derecha: las capas y las dos tareas del capítulo 1; la matriz ponderada de Rubén en el capítulo 12; los requisitos excluyentes de Irene, T10 y T11; la prueba de concepto de Adrián y Rubén en el capítulo 13; el costo por éxito de Matías, que deja a A; y el ADR 0007, que propone Rubén y decide Valeria. De ahí sale la adopción del contrato con el adaptador de A en el piloto y B como segundo adaptador. Una flecha punteada vuelve a la prueba cuando cambia una versión mayor, el alias de modelo o T11">
+  <defs>
+    <marker id="d145-m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker>
+    <marker id="d145-t" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-tra"/></marker>
+    <marker id="d145-s" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-sis"/></marker>
+    <marker id="d145-e" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-enl"/></marker>
+  </defs>
+  <rect x="20" y="36" width="126" height="92" rx="10" class="caja"/>
+  <text x="83" y="60" class="t t-b t-m" text-anchor="middle">1</text>
+  <text x="83" y="80" class="t t-s t-b" text-anchor="middle">Capas y tareas</text>
+  <text x="83" y="98" class="t t-xs t-m" text-anchor="middle" style="letter-spacing:0">capítulo 1</text>
+  <line x1="146" y1="82" x2="160" y2="82" class="ln" style="stroke-width:1.8" marker-end="url(#d145-m)"/>
+  <rect x="160" y="36" width="126" height="92" rx="10" class="c-tra"/>
+  <text x="223" y="60" class="t t-b t-m" text-anchor="middle">2</text>
+  <text x="223" y="80" class="t t-s t-b" text-anchor="middle">Matriz ponderada</text>
+  <text x="223" y="98" class="t t-xs t-m" text-anchor="middle" style="letter-spacing:0">Rubén · capítulo 12</text>
+  <line x1="286" y1="82" x2="300" y2="82" class="ln" style="stroke-width:1.8" marker-end="url(#d145-m)"/>
+  <rect x="300" y="36" width="126" height="92" rx="10" class="d-sis"/>
+  <text x="363" y="60" class="t t-b t-m" text-anchor="middle">3</text>
+  <text x="363" y="80" class="t t-s t-b" text-anchor="middle">Requisitos excluyentes</text>
+  <text x="363" y="98" class="t t-xs t-m" text-anchor="middle" style="letter-spacing:0">Irene · T10 y T11</text>
+  <line x1="426" y1="82" x2="440" y2="82" class="ln" style="stroke-width:1.8" marker-end="url(#d145-m)"/>
+  <rect x="440" y="36" width="126" height="92" rx="10" class="c-apl"/>
+  <text x="503" y="60" class="t t-b t-m" text-anchor="middle">4</text>
+  <text x="503" y="80" class="t t-s t-b" text-anchor="middle">Prueba de concepto</text>
+  <text x="503" y="98" class="t t-xs t-m" text-anchor="middle" style="letter-spacing:0">Adrián y Rubén · cap. 13</text>
+  <line x1="566" y1="82" x2="580" y2="82" class="ln" style="stroke-width:1.8" marker-end="url(#d145-m)"/>
+  <rect x="580" y="36" width="126" height="92" rx="10" class="c-enl"/>
+  <text x="643" y="60" class="t t-b t-m" text-anchor="middle">5</text>
+  <text x="643" y="80" class="t t-s t-b" text-anchor="middle">Costo por éxito</text>
+  <text x="643" y="98" class="t t-xs t-m" text-anchor="middle" style="letter-spacing:0">Matías · queda A</text>
+  <line x1="706" y1="82" x2="720" y2="82" class="ln" style="stroke-width:1.8" marker-end="url(#d145-m)"/>
+  <rect x="720" y="36" width="126" height="92" rx="10" class="c-red"/>
+  <text x="783" y="60" class="t t-b t-m" text-anchor="middle">6</text>
+  <text x="783" y="80" class="t t-s t-b" text-anchor="middle">ADR 0007</text>
+  <text x="783" y="98" class="t t-xs t-m" text-anchor="middle" style="letter-spacing:0">Rubén propone</text>
+  <line x1="777" y1="128" x2="777" y2="178" class="ln" style="stroke-width:2" marker-end="url(#d145-m)"/>
+  <rect x="300" y="180" width="540" height="70" rx="10" class="c-enl" style="stroke-width:3"/>
+  <text x="570" y="206" class="t t-b k-enl" text-anchor="middle">Se adopta el contrato y el adaptador de A entra al piloto</text>
+  <text x="570" y="226" class="t t-s t-m" text-anchor="middle">B será el segundo adaptador cuando corrija T11 · aprobado y registrado</text>
+  <rect x="20" y="180" width="250" height="70" rx="10" class="d-casa"/>
+  <text x="145" y="206" class="t t-s t-b k-casa" text-anchor="middle">Celia pregunta por la resolución</text>
+  <text x="145" y="224" class="t t-s t-m" text-anchor="middle">y recibe la respuesta por el contrato</text>
+  <line x1="300" y1="215" x2="272" y2="215" class="ln" style="stroke-width:1.8" marker-end="url(#d145-m)"/>
+  <path d="M570 250 V290 H350 V130" class="ln s-warm ln-d" style="stroke-width:1.8" marker-end="url(#d145-s)"/>
+  <text x="360" y="282" class="t t-s k-sis">se revisa si cambia una versión mayor, el alias o T11</text>
+</svg></div><figcaption><b>El camino de la decisión.</b> De izquierda a derecha: las capas del capítulo 1 ordenan la pregunta; la matriz del capítulo 12 prioriza a los candidatos y Irene fija los requisitos excluyentes; la prueba de concepto del capítulo 13 mide 15 tareas con las mismas reglas; el filtro deja a A por costo por éxito (Matías) y recuperación; Rubén propone el ADR 0007, Valeria lo decide y queda aceptado; el contrato y el adaptador de A entran al piloto, con B como segundo adaptador cuando corrija T11. Abajo, el ciclo de revisión que vuelve al banco.</figcaption></figure><div class="prose"><ol class="steps"><li><span><b>Las capas.</b> El capítulo 1 separó framework, harness, runtime y plataforma, para que la comparación no mezclara una librería con un servicio. Esa separación es la que permite que haya un contrato.</span></li><li><span><b>La matriz.</b> Rubén puntuó ocho frameworks con la valoración de su equipo y vio que casi todos empataban. Se quedó con la lista de qué probar primero.</span></li><li><span><b>Los requisitos.</b> Irene fijó que T10 y T11 debían salir diez de diez antes de ver ninguna cifra.</span></li><li><span><b>La prueba.</b> Adrián escribió las versiones en Python de las dos tareas, la del indicador y la de la página. Se corrieron las quince tareas, diez veces, con el mismo alias y los mismos datos.</span></li><li><span><b>Los números.</b> B quedó fuera por una falla en T11. C quedó fuera por recuperar 6 de 10. Matías miró el costo por éxito entre los que quedaban: 0,30 USD de A.</span></li><li><span><b>El registro.</b> Rubén escribió el ADR 0007 y Valeria lo aceptó. En el archivo está escrito lo que se hace, lo que se descartó y cuándo se vuelve a mirar.</span></li><li><span><b>El contrato.</b> La plataforma publicó la interfaz de ocho operaciones. Un solo adaptador, el de A, entró al piloto.</span></li></ol><p>Y cuando Celia vuelve a preguntar «¿por qué bajó la resolución en el primer contacto en noviembre?», la respuesta llega por el contrato: el portal crea una sesión del <code>agente-indicadores</code>, ejecuta, y recibe una <code>ExplicacionIndicador</code> con la variación de −6 puntos, la caída de la facturación de 70 a 50 % y el cambio del 1 de noviembre como evidencia. Si el agente de la página deja una corrección esperando su aprobación, el portal la ve como una sesión <b>suspendida</b>; Celia aprueba, y el portal llama a <code>reanudar</code> con su respuesta. Ni el portal ni Celia saben qué framework hay detrás, y no necesitan saberlo.</p></div><div class="ml"><b>En la práctica</b><p><b>Lo que queda por hacer, en orden.</b> La hoja de ruta que Rubén dejó en el repositorio tiene cinco pasos, sin fechas, cada uno con su criterio de salida. Uno: publicar el contrato y escribir el adaptador de A hasta que pase las pruebas de contrato. Dos: correr el banco completo contra ese adaptador y guardarlo como corrida de referencia. Tres: poner el banco como compuerta de cualquier cambio de versión, de alias o de skill. Cuatro: cuando B corrija T11, escribir su adaptador y volver a correr el banco. Cinco: revisar el ADR en cada condición que él mismo enumera. Ninguno de los cinco es construir otro framework.</p></div><div class="prose"><p>La idea que se lleva el curso cabe en una línea.</p><p><b>El criterio:</b> se adopta un framework; se depende de un contrato.</p></div><div class="quiz"><h3>Pruébate</h3><details><summary>¿Qué problema resuelve el contrato común AgentRuntime?</summary><p>Que la plataforma no quede escrita en el idioma de un framework. El portal y los flujos conocen solo ocho operaciones; cambiar de framework es escribir un adaptador, no tocar todo el código.</p></details><details><summary>¿Cuáles son las ocho operaciones del contrato?</summary><p>Crear sesión, ejecutar, transmitir eventos, suspender, reanudar, cancelar, declarar capacidades y consultar la salud.</p></details><details><summary>¿Qué hace un adaptador cuando una solicitud exige una capacidad que su framework no tiene?</summary><p>La rechaza al crear la sesión, con un error claro. No acepta ni simula la capacidad, porque el fallo aparecería a mitad de la ejecución.</p></details><details><summary>¿Por qué no se abstraen todas las funciones de todos los frameworks?</summary><p>Porque el contrato sería enorme y cada adaptador tendría que simular lo que su framework no hace. Se prefiere un núcleo corto y capacidades declaradas.</p></details><details><summary>¿Por qué una sesión en curso no se puede mover de un framework a otro?</summary><p>Porque su estado (mensajes, puntos de control, memoria) está guardado en un formato propio del runtime. Se termina donde empezó, o se reinicia desde un estado que la plataforma guardó en formato propio.</p></details><details><summary>¿Qué incluye un ADR bien hecho, además de la decisión?</summary><p>El contexto, las alternativas descartadas con su razón, las consecuencias (incluidas las negativas) y cuándo se revisa.</p></details><details><summary>Si B corrige T11, ¿qué hay que hacer para usarlo?</summary><p>Escribir su adaptador, pasar las pruebas de contrato y volver a correr el banco. No se toca el portal ni los permisos.</p></details></div><div class="investiga"><h3>Para investigar</h3><p class="hint">Estas preguntas no se responden en el capítulo: búscalas por tu cuenta.</p><ol><li>¿Qué es el patrón adaptador (<i>adapter pattern</i>) y en qué se parece y se diferencia de la arquitectura de puertos y adaptadores (arquitectura hexagonal)?<small>Pista: busca «hexagonal architecture ports and adapters».</small></li><li>¿Qué dice el principio de sustitución de Liskov y qué le exige a un adaptador que implementa una interfaz?</li><li>¿Qué es el tipado estructural (<i>structural typing</i>) y por qué <code>typing.Protocol</code> de Python y las interfaces de TypeScript funcionan así?</li><li>¿Qué dice la ley de Hyrum sobre las interfaces con muchos usuarios y por qué importa en un contrato común?</li><li>¿Qué es un generador asíncrono (<code>AsyncIterable</code> en TypeScript, <code>async for</code> en Python) y por qué es una buena forma de transmitir eventos?</li></ol></div><div class="vids"><span>Para saber más</span><a class="vid" href="https://docs.python.org/3/library/typing.html#typing.Protocol" target="_blank" rel="noopener">typing.Protocol <small>documentación de Python, en inglés</small></a><a class="vid" href="https://adr.github.io/" target="_blank" rel="noopener">Architecture Decision Records <small>sitio de la comunidad, en inglés</small></a><a class="vid" href="https://cognitect.com/blog/2011/11/15/documenting-architecture-decisions" target="_blank" rel="noopener">Documenting Architecture Decisions <small>el artículo de Michael Nygard, en inglés</small></a><a class="vid" href="https://alistair.cockburn.us/hexagonal-architecture/" target="_blank" rel="noopener">Hexagonal architecture <small>Alistair Cockburn, en inglés</small></a><a class="vid" href="https://martinfowler.com/bliki/BranchByAbstraction.html" target="_blank" rel="noopener">Branch by abstraction <small>Martin Fowler, en inglés</small></a><a class="vid" href="https://opentelemetry.io/docs/concepts/signals/traces/" target="_blank" rel="noopener">OpenTelemetry: trazas <small>documentación, en inglés</small></a></div></section>
+<label class="got"><input type="checkbox" id="got"> Lo tengo claro</label>
+<nav class="pager" id="pager" aria-label="Capítulo anterior y siguiente"></nav>
+</main>
+</div>
+<footer><span>Generado, editado y curado por <a href="https://www.linkedin.com/in/alexander-ramirez-morales/" target="_blank" rel="noopener">Alexander A. Ramírez M.</a></span><span>El contenido se comparte bajo la licencia <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.es" target="_blank" rel="noopener">CC BY-SA 4.0, Atribución/Reconocimiento-CompartirIgual 4.0 Internacional</a>.</span><span>© 2002–<span data-anio>2026</span> Alexander A. Ramírez M. · <a href="https://www.linkedin.com/in/alexander-ramirez-morales/" target="_blank" rel="noopener">LinkedIn</a> · <a href="https://github.com/aaramirez" target="_blank" rel="noopener">GitHub</a></span><script>document.querySelectorAll('[data-anio]').forEach(function (e) { e.textContent = new Date().getFullYear(); });</script></footer>
+</div>
+<script src="assets/lab.js"></script>
+<script>
+(function(){
+  const $=s=>document.querySelector(s);
+  const RT={A:{n:'A guiado',sub:1,pc:0,rol:0},B:{n:'B grafo',sub:0,pc:1,rol:0},C:{n:'C equipo por roles',sub:1,pc:0,rol:1}};
+  const CAPS=[['sub','Subagentes'],['pc','Puntos de control'],['rol','Equipo por roles']];
+  $('#c14a-caps').innerHTML=Object.entries(RT).map(([k,r])=>`<div><b>${r.n}</b>${CAPS.map(([c,n])=>`${n}: <span class="${r[c]?'si':'no'}">${r[c]?'sí':'no'}</span>`).join('<br>')}</div>`).join('');
+  const SE=['Las instrucciones del agente (texto)','Los skills (carpetas con instrucciones y archivos)','Las herramientas de la puerta MCP y sus permisos','El alias de modelo enterprise-reasoning','El esquema de salida ExplicacionIndicador','Las políticas, los límites y el presupuesto','El banco de 15 tareas y sus verificadores'];
+  const BASE=['La definición del agente en el framework de destino','Las envolturas de las herramientas en el framework de destino','El formato de las trazas y de los eventos (el adaptador los traduce)'];
+  const USOS=[['sub','sub','Subagentes dinámicos'],['pc','pc','Puntos de control del grafo'],['rol','rol','Equipo con roles']];
+  function pintar(){
+    const de=$('#c14a-de').value,a=$('#c14a-a').value,d=RT[a];
+    const marcado=id=>$('#'+id).checked;
+    $('#c14a-se').innerHTML=SE.map(x=>`<li>${x}</li>`).join('');
+    if(de===a){
+      $('#c14a-re').innerHTML='<li class="nom">Nada: es el mismo runtime.</li>';
+      $('#c14a-barra').style.width='0';
+      $('#c14a-out').innerHTML='<span>Elige otro runtime de destino para ver qué cambia.</span>';
+      return;
+    }
+    let pts=3;const re=BASE.map(x=>`<li>${x}</li>`);let rech=0;
+    USOS.forEach(([id,cap,nom])=>{
+      if(!marcado('c14a-'+id))return;
+      if(d[cap]){pts+=2;re.push(`<li>${nom}: se reescribe con el mecanismo de ${d.n}.</li>`);}
+      else{pts+=5;rech++;re.push(`<li class="rech">${nom}: ${d.n} no lo ofrece. Una solicitud que lo exija se rechaza al crear la sesión: hay que rediseñar el agente o asignarlo a otro runtime.</li>`);}
+    });
+    if(marcado('c14a-mid')){pts+=2;re.push('<li>Middleware o ganchos propios: se reescriben con los ganchos del destino (no pasan por el contrato).</li>');}
+    if(marcado('c14a-ses')){pts+=3;re.push('<li class="rech">La sesión en curso no migra: sus mensajes y puntos de control están en un formato propio de '+RT[de].n+'. Termina donde empezó, o se reinicia desde el estado que guardó la plataforma.</li>');}
+    $('#c14a-re').innerHTML=re.join('');
+    const max=3+2*3+2+3+3*3;
+    const pct=Math.min(100,100*pts/max*1.6);
+    const nivel=pts<=5?'bajo':pts<=10?'medio':'alto';
+    const b=$('#c14a-barra');b.style.width=pct+'%';b.style.background=nivel==='bajo'?'var(--good)':nivel==='medio'?'var(--accent)':'var(--warm)';
+    let txt=`<span>De <b>${RT[de].n}</b> a <b>${d.n}</b>: trabajo estimado <b>${nivel}</b> (${pts} puntos).</span>`;
+    txt+=`<span>Lo de la izquierda no se toca porque vive fuera del runtime: por eso el contrato permite cambiar.</span>`;
+    if(rech)txt+=`<span class="warn">${rech===1?'Una función no existe':'Varias funciones no existen'} en el destino. Esto es lo que el adaptador debe declarar y rechazar, no simular.</span>`;
+    if(!rech&&!marcado('c14a-sub')&&!marcado('c14a-pc')&&!marcado('c14a-rol')&&!marcado('c14a-mid')&&!marcado('c14a-ses'))txt+=`<span>Un agente que no usa funciones exclusivas cambia de runtime con el trabajo mínimo: reescribir su definición y sus envolturas.</span>`;
+    $('#c14a-out').innerHTML=txt;
+  }
+  document.querySelectorAll('#c14a-de,#c14a-a,#c14a-sub,#c14a-pc,#c14a-rol,#c14a-mid,#c14a-ses').forEach(e=>{e.addEventListener('change',pintar);});
+  pintar();
+})();
+</script>
+<script>
+(function(){
+  const $=s=>document.querySelector(s);
+  const on=(attr,k)=>!!document.querySelector(`[data-${attr}="${k}"]`)?.checked;
+  const NOM={A:'el candidato A',B:'el candidato B',C:'el candidato C',X:'el framework favorito, llamado directamente'};
+  const ALT={
+    B:'B como primer runtime: descartado. Es el más barato (0,15 USD por éxito) y el más rápido, pero falla una vez en T11 (9/10) y T11 es excluyente.',
+    C:'C como primer runtime: descartado. Tiene la tasa más alta (92 %), pero el costo por éxito más alto (0,50 USD), un P95 de 72 s y recupera 6/10.',
+    X:'Usar el favorito sin contrato: descartado. Es lo más rápido de empezar, pero cambiar de runtime obligaría a reescribir portal, flujos y permisos.',
+    U:'Un contrato con todas las funciones de todos los frameworks: descartado. Sería enorme y cada adaptador tendría que simular lo que no hace.',
+    V:'Varios runtimes desde el primer día: descartado. Cada runtime es una pieza más que operar, probar y auditar.'
+  };
+  const CON={
+    '+adap':'+ La plataforma depende de un contrato, no de un framework: cambiar de runtime es escribir un adaptador y pasar el banco.',
+    '+costo':'+ Entre los candidatos que pasan los filtros, el elegido tiene el menor costo por éxito.',
+    '-comun':'- El contrato cubre solo lo común. Lo específico es una capacidad declarada y una tarea que la exija puede no correr en otro runtime.',
+    '-sesion':'- Una sesión en curso no migra entre runtimes: termina donde empezó.',
+    '-dur':'- La recuperación completa depende de la ejecución durable y de la idempotencia de la plataforma, no de la sesión del framework.',
+    '-mant':'- Hay que mantener el adaptador, el banco y sus versiones: esfuerzo de ingeniería fijo.'
+  };
+  const REV={ver:'si sale una versión mayor del framework elegido',alias:'si cambia el alias de modelo',t11:'si B corrige T11',tarea:'si aparece una tarea que el runtime no soporta'};
+  function pintar(){
+    const prim=$('#c14b-prim').value,contrato=$('#c14b-contrato').checked,seg=$('#c14b-seg').value,banco=$('#c14b-banco').checked;
+    const ctx=['matriz','prueba','exc','costo','tareas'].filter(k=>on('c',k));
+    const CTX={
+      matriz:'La matriz de valoración dejó a casi todos entre 4 y 5: eran opiniones de arquitectura.',
+      prueba:'La prueba de concepto corrió 15 tareas x 10 corridas = 150 por candidato, con el mismo alias enterprise-reasoning, las mismas herramientas y los mismos datos. Resultados simulados: A 88 %, 0,30 USD por éxito, T08 9/10, T11 10/10; B 84 %, 0,15 USD, T08 10/10, T11 9/10; C 92 %, 0,50 USD, T08 6/10, T11 10/10.',
+      exc:'Requisitos excluyentes (Irene): T10 y T11 en 10 de 10.',
+      costo:'Matías mira el costo por éxito, no el costo por corrida.',
+      tareas:'Hay dos tareas reales: el agente de indicadores y el de la página de ayuda.'
+    };
+    const dec=[];
+    if(contrato)dec.push('Adoptar el contrato común AgentRuntime (crear sesión, ejecutar, transmitir, suspender, reanudar, cancelar, capacidades y salud). Ningún portal ni flujo llama a un framework directamente.');
+    dec.push(prim==='X'?'Empezar con '+NOM.X+', sin capa intermedia.':'Empezar con '+NOM[prim]+' como primer runtime, con un solo adaptador.');
+    if(seg==='B')dec.push('B será el segundo adaptador cuando corrija T11 y vuelva a pasar el banco.');
+    if(seg==='T')dec.push('Instalar los tres runtimes desde el primer día.');
+    if(contrato)dec.push('Cada adaptador declara sus capacidades; una solicitud que exige una ausente se rechaza al crear la sesión.');
+    if(banco)dec.push('El banco de 15 tareas es la prueba de conformidad de todo adaptador.');
+    const alts=Object.keys(ALT).filter(k=>on('a',k)&&k!==prim&&!(k==='V'&&seg==='T')&&!(k==='X'&&contrato));
+    const cons=Object.keys(CON).filter(k=>on('q',k));
+    const rev=Object.keys(REV).filter(k=>on('r',k));
+    const nm=i=>i+'. ';
+    let adr='# ADR-0007: Runtime de agentes: contrato común y primer runtime\n\n- Estado: propuesto\n- Propone: Rubén Aldana\n- Decide: Valeria Quintero\n\n## Contexto\n'+(ctx.length?ctx.map(k=>'- '+CTX[k]).join('\n'):'(vacío)')+'\n\n## Decisión\n'+dec.map((d,i)=>nm(i+1)+d).join('\n')+'\n\n## Alternativas consideradas\n'+(alts.length?alts.map(k=>'- '+ALT[k]).join('\n'):'(ninguna)')+'\n\n## Consecuencias\n'+(cons.length?cons.map(k=>CON[k]).join('\n'):'(ninguna)')+'\n\n## Revisión y plan de salida\n'+(rev.length?'- Se revisa '+rev.map(k=>REV[k]).join('; ')+'.':'(sin condiciones de revisión)');
+    $('#c14b-adr').textContent=adr;
+    const chk=[];
+    const ok=(c,mal,bien)=>chk.push([c,c?bien:mal]);
+    ok(ctx.includes('prueba'),'Sin la prueba de concepto en el contexto, la decisión es de opinión: la matriz sola no decide.','El contexto cita la prueba de concepto con las mismas reglas para todos.');
+    ok(prim!=='B','B falla T11 (9/10): elegirlo contradice el requisito excluyente de Irene aunque sea el más barato.','El primer runtime no viola ningún requisito excluyente.');
+    ok(prim!=='C','C recupera 6/10 en T08, bajo el umbral de 8/10, y tiene el costo por éxito más alto.','El primer runtime pasa los umbrales fijados antes de correr.');
+    ok(prim!=='X'||contrato,'Elegir un framework sin contrato te ata a él: cambiar luego obligará a reescribir portal, flujos y permisos.','La decisión no ata a la plataforma a un solo framework.');
+    ok(contrato&&!(prim==='X'),'Sin contrato común no hay nada que declarar ni probar: la portabilidad queda en una intención.','Hay contrato, y con él un lugar donde declarar capacidades.');
+    ok(seg!=='T','Tres runtimes el primer día multiplican lo que hay que operar, probar y auditar.','Un runtime en producción y la puerta abierta al segundo.');
+    ok(alts.length>=2,'Pocas alternativas escritas: dentro de un año alguien propondrá lo mismo sin saber que ya se evaluó.','Las alternativas quedaron escritas con su razón.');
+    ok(cons.some(k=>k[0]==='-'),'Las consecuencias solo dicen cosas buenas: una decisión sin costos escritos probablemente no se pensó.','Las consecuencias incluyen costos.');
+    ok(rev.length>0,'Sin condiciones de revisión, el ADR es una lápida y no un documento vivo.','Dice cuándo se vuelve a mirar.');
+    ok(banco||!contrato,'Un contrato sin pruebas de conformidad solo anuncia capacidades que nadie comprueba.','Los adaptadores se comprueban con el banco.');
+    const bien=chk.filter(c=>c[0]).length;
+    $('#c14b-n').textContent=`Comprobaciones: ${bien} de ${chk.length}`;
+    $('#c14b-barra').style.width=(100*bien/chk.length)+'%';
+    $('#c14b-rev').innerHTML=chk.filter(c=>!c[0]).map(c=>`<li>${c[1]}</li>`).join('')+(bien===chk.length?'<li class="bien">El registro está completo: contexto con pruebas, decisión comprobable, alternativas con su razón, consecuencias con costos y condiciones de revisión.</li>':'');
+  }
+  document.querySelectorAll('#c14b-prim,#c14b-contrato,#c14b-seg,#c14b-banco,input[data-c],input[data-a],input[data-q],input[data-r]').forEach(e=>e.addEventListener('change',pintar));
+  pintar();
+})();
+</script>
+</body>
+</html>

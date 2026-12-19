@@ -30,7 +30,7 @@ Por qué comparar frameworks sin separar capas lleva a malas decisiones, qué re
 
 **Laboratorios**
 
-- Clasifica las capas: arrastra cada producto o función a su capa y mira qué capa queda sin cubrir
+- Clasifica las capas: toca cada producto o función a su capa y mira qué capa queda sin cubrir
 - Lee una tabla comparativa: marca qué filas comparan cosas de capas distintas
 
 **El criterio:** Antes de comparar dos herramientas, pregunta qué capa resuelve cada una.

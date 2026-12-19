@@ -1,0 +1,511 @@
+<!doctype html>
+<html lang="es">
+<head>
+<!-- Google Tag Manager -->
+<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+})(window,document,'script','dataLayer','GTM-KX76XF8R');</script>
+<!-- End Google Tag Manager -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Patrones multiagente · Frameworks de agentes · Frameworks de agentes</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="Cómo elegir el framework con que se construyen los agentes de una empresa sin quedar atado a él: las capas que se confunden (framework, harness, runtime y plataforma), las dos filosofías (decide el modelo o decide el grafo), los patrones multiagente, ocho frameworks del mercado con sus fortalezas y riesgos, lo que ninguno trae, la matriz ponderada, la prueba de concepto reproducible y el contrato común que permite cambiar de runtime.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=JetBrains+Mono:wght@400;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400;1,8..60,600&display=swap">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<!-- Google Tag Manager (noscript) -->
+<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-KX76XF8R"
+height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+<!-- End Google Tag Manager (noscript) -->
+<div class="wrap" data-page="patrones-multiagente">
+<header class="topbar"><a class="brand" href="index.html">Frameworks de <b>agentes</b></a><span class="eyebrow">Curso visual e interactivo · Datos e inteligencia artificial</span><a class="al-sitio" href="https://aaramirez.github.io/">← Todos los cursos</a></header>
+<div class="layout">
+<nav class="toc" id="toc" aria-label="Ruta de aprendizaje"></nav>
+<main>
+<header class="page-head"><span class="num">CAPÍTULO 04 DE 14</span><h1>Patrones multiagente: jerarquía, traspaso, enjambre, grafo y A2A</h1><p class="lede">Cuando una tarea parece grande, la tentación es repartirla entre varios agentes. Este capítulo muestra las formas en que colaboran, con la misma tarea en cada una, mide lo que cuesta cada conversación entre agentes y explica por qué un buen agente con buenas herramientas suele ganarle a un equipo.</p><p class="descargas"><a href="04-patrones-multiagente.md" download>Descargar en Markdown (.md)</a><a href="curso-completo.md" download>El curso completo (.md)</a></p></header>
+<section><h2>Agentes como herramientas (<i>agents as tools</i>): un supervisor y sus especialistas</h2><div class="prose"><p>En el capítulo 3 elegiste cuánto decide el modelo dentro de <b>un</b> agente. Ahora aparece otra pregunta: ¿cuántos agentes hacen falta y cómo se hablan? Un <b>sistema multiagente</b> (<i>multi-agent system</i>) es el que reparte una tarea entre varios agentes, cada uno con sus propias instrucciones, herramientas y a veces su propio modelo. Hay pocas formas de organizarlos, y casi todos los frameworks ofrecen las mismas con nombres parecidos.</p><p>Para compararlas vas a usar <b>una tarea compuesta</b> de la empresa ficticia: Celia Bastidas pide que se explique la caída de la resolución en el primer contacto de noviembre (la tarea 1) <b>y</b> que se corrija la página de ayuda de la factura nueva (la tarea 2). Hay dos especialistas posibles: el analista de indicadores, con el alias <code>enterprise-reasoning</code>, y el revisor de páginas, con <code>enterprise-code</code>.</p><p>La primera forma es <b>agentes como herramientas</b> (<i>agents as tools</i>). Un agente <b>supervisor</b> (<i>supervisor</i>, también llamado orquestador o gestor) recibe la conversación con la persona y, cuando le toca, le encarga trabajo a un especialista <b>como si fuera una herramienta</b>: le manda un encargo, el especialista trabaja por su cuenta y le devuelve un resultado. El supervisor nunca suelta la conversación.</p></div><div class="analogia"><b>Imagínalo así</b><p>Es la gerente de una oficina que atiende a un cliente. Cuando el cliente pregunta algo técnico, la gerente llama por teléfono al especialista, le dice qué necesita y espera su respuesta. Después se la explica al cliente con sus propias palabras. El cliente nunca habla con el especialista, y el especialista no ve la conversación completa, solo lo que la gerente le contó.</p></div><figure class="fig fig-flujo" id="04-diagrama-1"><div class="lienzo"><svg viewBox="0 0 760 330" role="img" aria-label="Agentes como herramientas: Celia habla solo con el supervisor. El supervisor entrega un encargo al analista de indicadores y recibe un resumen, luego entrega otro encargo al revisor de páginas y recibe otro resumen, y al final responde a Celia. Los especialistas solo ven su encargo, no la conversación completa">
+<defs><marker id="d041-m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker><marker id="d041-v" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-tra"/></marker><marker id="d041-l" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-sis"/></marker><marker id="d041-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-enl"/></marker><marker id="d041-c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-casa"/></marker><marker id="d041-r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-red"/></marker></defs>
+<rect x="20" y="150" width="120" height="60" rx="8" class="d-casa"/>
+<text x="80.0" y="176.5" class="t t-b" text-anchor="middle">Celia</text>
+<text x="80.0" y="191.5" class="t t-s t-m" text-anchor="middle">supervisora</text>
+<rect x="215" y="50" width="170" height="240" rx="8" class="c-red"/>
+<text x="300.0" y="121.5" class="t t-b" text-anchor="middle">Supervisor</text>
+<text x="300.0" y="136.5" class="t t-s t-m" text-anchor="middle">conserva la</text>
+<text x="300.0" y="151.5" class="t t-s t-m" text-anchor="middle">conversación,</text>
+<text x="300.0" y="166.5" class="t t-s t-m" text-anchor="middle">decide a quién</text>
+<text x="300.0" y="181.5" class="t t-s t-m" text-anchor="middle">llamar y arma</text>
+<text x="300.0" y="196.5" class="t t-s t-m" text-anchor="middle">la respuesta</text>
+<text x="300.0" y="211.5" class="t t-s t-m" text-anchor="middle"></text>
+<text x="300.0" y="226.5" class="t t-s t-m" text-anchor="middle">enterprise-fast</text>
+<rect x="455" y="36" width="200" height="94" rx="8" class="c-red"/>
+<text x="555.0" y="72.0" class="t t-b" text-anchor="middle">Analista de indicadores</text>
+<text x="555.0" y="87.0" class="t t-s t-m" text-anchor="middle">herramientas de datos</text>
+<text x="555.0" y="102.0" class="t t-s t-m" text-anchor="middle">enterprise-reasoning</text>
+<rect x="455" y="200" width="200" height="94" rx="8" class="c-red"/>
+<text x="555.0" y="236.0" class="t t-b" text-anchor="middle">Revisor de páginas</text>
+<text x="555.0" y="251.0" class="t t-s t-m" text-anchor="middle">leer, revisar y escribir</text>
+<text x="555.0" y="266.0" class="t t-s t-m" text-anchor="middle">enterprise-code</text>
+<line x1="142" y1="166" x2="213" y2="166" class="ln" style="stroke-width:2" marker-end="url(#d041-m)"/>
+<text x="177" y="158" class="t t-s" text-anchor="middle">① pregunta</text>
+<line x1="213" y1="196" x2="142" y2="196" class="ln s-enl" style="stroke-width:2" marker-end="url(#d041-g)"/>
+<text x="177" y="214" class="t t-s k-enl" text-anchor="middle">⑥ respuesta</text>
+<line x1="387" y1="72" x2="453" y2="72" class="ln s-tra" style="stroke-width:2" marker-end="url(#d041-v)"/>
+<text x="420" y="64" class="t t-s k-tra" text-anchor="middle">② encargo</text>
+<line x1="453" y1="102" x2="387" y2="102" class="ln s-enl" style="stroke-width:2" marker-end="url(#d041-g)"/>
+<text x="420" y="118" class="t t-s k-enl" text-anchor="middle">③ resumen</text>
+<line x1="387" y1="236" x2="453" y2="236" class="ln s-tra" style="stroke-width:2" marker-end="url(#d041-v)"/>
+<text x="420" y="228" class="t t-s k-tra" text-anchor="middle">④ encargo</text>
+<line x1="453" y1="266" x2="387" y2="266" class="ln s-enl" style="stroke-width:2" marker-end="url(#d041-g)"/>
+<text x="420" y="282" class="t t-s k-enl" text-anchor="middle">⑤ resumen</text>
+<text x="20" y="318" class="t t-s t-m" text-anchor="start">Los especialistas solo ven su encargo: no ven la conversación con Celia.</text>
+</svg></div><figcaption><b>Agentes como herramientas.</b> Celia habla solo con el supervisor (①). El supervisor entrega un encargo al analista (②) y recibe un resumen (③); entrega otro al revisor (④) y recibe otro resumen (⑤); y responde a Celia (⑥). Los especialistas ven su encargo, no la conversación con Celia. El supervisor es quien conserva el contexto y arma la respuesta.</figcaption></figure><div class="prose"><p>En la documentación pública, esta es la forma más sencilla de ir de un agente a varios. El OpenAI Agents SDK la llama el patrón «gestor» (<i>manager</i>) y la expresa con <code>agent.as_tool(tool_name=..., tool_description=...)</code>: el agente de cada especialista se convierte en una herramienta del supervisor. Strands Agents la describe como «el paso más pequeño» respecto de un solo agente: pasas el agente especialista en la lista <code>tools</code> del orquestador. LangChain la llama «subagentes» (<i>subagents</i>): un agente principal llama a otros como herramientas y todo el trabajo pasa por él.</p><p>Tiene dos ventajas. Los especialistas se <b>aíslan</b>: cada uno tiene sus herramientas, sus permisos y su modelo, y un cambio en uno no toca a los demás. Y el supervisor es un <b>punto de control</b>: toda la comunicación con la persona pasa por él. Tiene dos riesgos: el supervisor es un punto único (si decide mal a quién llamar, nada lo corrige) y cada <b>resumen</b> que devuelve un especialista pierde detalle.</p><p>Para ver cómo se vería esto en un framework sin pagar ni conectarte a un modelo, puedes inspeccionar lo que el framework le muestra al modelo. Eso hace la práctica siguiente.</p></div><div class="practica"><div class="practica-title"><span class="tag">En la terminal</span><h3>Mira qué «herramientas» ve el modelo cuando usas agentes como herramientas y cuando usas traspaso</h3></div><p>Vas a instalar el OpenAI Agents SDK y crear los agentes <b>sin llamar a ningún modelo</b>: no hay red ni claves. Solo lees las especificaciones que el SDK le generaría al modelo. Necesitas Python 3.10 o superior y el archivo <code>herramientas_empresa.py</code> del capítulo 2 en la carpeta. Se probó con <code>openai-agents</code> 0.28.0.</p><p>Crea el entorno virtual y actívalo:</p><div class="cmds"><div class="cmd-tabs" role="tablist" aria-label="Sistema operativo"><button type="button" role="tab" data-so="win">Windows</button><button type="button" role="tab" data-so="mac linux">macOS y Linux</button></div><div class="cmd-panel" role="tabpanel" data-so="win"><div class="cmd-l"><code>python -m venv .venv</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>.venv\Scripts\activate</code><button type="button" class="copiar">Copiar</button></div></div><div class="cmd-panel" role="tabpanel" data-so="mac linux"><div class="cmd-l"><code>python3 -m venv .venv</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>source .venv/bin/activate</code><button type="button" class="copiar">Copiar</button></div></div></div><p>Instala el paquete:</p><div class="cmds"><div class="cmd-panel" data-so="win mac linux"><div class="cmd-l"><code>pip install openai-agents</code><button type="button" class="copiar">Copiar</button></div></div></div><p>Crea <code>especificaciones.py</code>:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln"># especificaciones.py: qué herramientas ve el modelo según el patrón (sin red y sin claves)</span>
+<span class="ln">import json</span>
+<span class="ln">import sys</span>
+<span class="ln"></span>
+<span class="ln">sys.stdout.reconfigure(encoding="utf-8")  # que los acentos se vean bien en la terminal de Windows</span>
+<span class="ln">from agents import Agent, function_tool, handoff</span>
+<span class="ln">import herramientas_empresa as he</span>
+<span class="ln"></span>
+<span class="ln">@function_tool</span>
+<span class="ln">def leer_indicador(mes: str) -&gt; dict:</span>
+<span class="ln">    """Tasa de resolución en el primer contacto (%) de un mes, con sus totales."""</span>
+<span class="ln">    return he.leer_indicador(mes)</span>
+<span class="ln"></span>
+<span class="ln">@function_tool</span>
+<span class="ln">def revisar_html(ruta: str) -&gt; list:</span>
+<span class="ln">    """Hallazgos de una revisión simple de una página del sitio de ayuda."""</span>
+<span class="ln">    return he.revisar_html(ruta)</span>
+<span class="ln"></span>
+<span class="ln">analista = Agent(name="Analista de indicadores", instructions="Explica cambios de indicadores.",</span>
+<span class="ln">                 tools=[leer_indicador], model="enterprise-reasoning")</span>
+<span class="ln">revisor = Agent(name="Revisor de paginas", instructions="Revisa páginas de ayuda.",</span>
+<span class="ln">                tools=[revisar_html], model="enterprise-code")</span>
+<span class="ln"></span>
+<span class="ln"># Patrón 1: agentes como herramientas. El supervisor conserva la conversación.</span>
+<span class="ln">supervisor = Agent(</span>
+<span class="ln">    name="Supervisor", instructions="Responde al usuario y delega en especialistas.",</span>
+<span class="ln">    tools=[analista.as_tool(tool_name="analista_indicadores",</span>
+<span class="ln">                            tool_description="Explica por qué cambió un indicador."),</span>
+<span class="ln">           revisor.as_tool(tool_name="revisor_paginas",</span>
+<span class="ln">                           tool_description="Revisa una página de ayuda.")],</span>
+<span class="ln">    model="enterprise-fast")</span>
+<span class="ln"></span>
+<span class="ln"># Patrón 2: traspaso. La conversación pasa a otro agente.</span>
+<span class="ln">recepcion = Agent(name="Recepcion", instructions="Atiende y transfiere al especialista.",</span>
+<span class="ln">                  handoffs=[analista, handoff(revisor)], model="enterprise-fast")</span>
+<span class="ln"></span>
+<span class="ln">print("== Agentes como herramientas: lo que ve el supervisor ==")</span>
+<span class="ln">for t in supervisor.tools:</span>
+<span class="ln">    print(t.name, "|", t.description)</span>
+<span class="ln">    print("   parámetros:", json.dumps(t.params_json_schema["properties"], ensure_ascii=False))</span>
+<span class="ln"></span>
+<span class="ln">print("\n== Traspaso: lo que ve la recepción ==")</span>
+<span class="ln">for h in recepcion.handoffs:</span>
+<span class="ln">    h = h if not isinstance(h, Agent) else handoff(h)</span>
+<span class="ln">    print(h.tool_name, "|", h.tool_description)</span></code></pre><button type="button" class="ver-todo" aria-expanded="false">Ver las 45 líneas</button><button type="button" class="copiar copiar-todo">Copiar</button></div><p>Córrelo:</p><div class="cmds"><div class="cmd-panel" data-so="win mac linux"><div class="cmd-l"><code>python especificaciones.py</code><button type="button" class="copiar">Copiar</button></div></div></div><ol class="steps"><li><span>En el primer bloque, mira el nombre de cada herramienta del supervisor y sus parámetros. ¿Cuántos parámetros tiene cada especialista y de qué tipo son?</span></li><li><span>En el segundo bloque, mira cómo se llaman las herramientas de traspaso. ¿Qué patrón siguen sus nombres?</span></li><li><span>Cambia <code>name="Analista de indicadores"</code> por otro nombre y vuelve a correr. ¿Qué cambia en la herramienta de traspaso y qué no cambia en la de agente-herramienta?</span></li><li><span>Agrega <code>tool_name_override="pasar_a_analisis"</code> en un <code>handoff(...)</code> del analista (sustituye el agente suelto por <code>handoff(analista, tool_name_override="pasar_a_analisis")</code>) y observa el nombre.</span></li></ol><p><b>Qué observar:</b> para el modelo, un especialista llamado como herramienta es una función con un solo parámetro de texto (el encargo) y un traspaso es otra función con un nombre <code>transfer_to_…</code>. En los dos casos el modelo no sabe «que hay un agente al otro lado»: solo ve herramientas. La diferencia está en lo que hace el framework después: en un caso devuelve un resultado al supervisor, en el otro le entrega el control a otro agente. Los nombres y detalles pueden cambiar entre versiones.</p></div></section>
+<section><h2>Traspaso (<i>handoff</i>): un agente le entrega la conversación a otro</h2><div class="prose"><p>La segunda forma cambia <b>quién conversa con la persona</b>. En un <b>traspaso</b> (<i>handoff</i>), un agente le entrega la conversación entera a otro y se retira: el nuevo agente continúa hablando con la persona, con toda la historia a la vista.</p></div><div class="analogia"><b>Imagínalo así</b><p>Es la recepción de una clínica. La recepcionista te recibe, entiende qué necesitas y te dice: «Pase con el doctor de facturación». Desde ese momento hablas con el doctor, no con ella, y el doctor ya sabe lo que le contaste a la recepcionista. Si hace falta, el doctor te pasará a otro especialista; la recepcionista no vuelve a intervenir.</p></div><div class="prose"><p>En el OpenAI Agents SDK, los traspasos se representan <b>como herramientas para el modelo</b>: para un agente llamado «Refund Agent», la herramienta se llama <code>transfer_to_refund_agent</code>. Cuando el modelo la llama, el SDK cambia el agente activo, y la documentación dice que el agente delegado recibe el historial de la conversación y toma el control. La función <code>handoff()</code> permite renombrar la herramienta, filtrar qué historial se le pasa al siguiente agente (<code>input_filter</code>) o pedir al modelo datos al traspasar (<code>input_type</code>, por ejemplo el motivo de una escalada). LangChain lo llama «traspasos» (<i>handoffs</i>), con un estado que dice qué agente está activo.</p></div><figure class="fig fig-flujo" id="04-diagrama-2"><div class="lienzo"><svg viewBox="0 0 860 360" role="img" aria-label="Diagrama de secuencia de un traspaso: Celia pregunta a la recepción; la recepción traspasa la conversación con toda la historia al analista; el analista responde directamente a Celia; cuando Celia sigue con otra pregunta, habla con el analista y la recepción ya no interviene">
+  <defs>
+    <marker id="d042s-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-casa"/></marker>
+    <marker id="d042s-t" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-tra"/></marker>
+    <marker id="d042s-e" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-enl"/></marker>
+  </defs>
+  <g class="t t-b t-s" text-anchor="middle">
+    <rect x="15" y="14" width="150" height="38" rx="10" class="d-casa"/><text x="90" y="38">Celia</text>
+    <rect x="235" y="14" width="150" height="38" rx="10" class="c-red"/><text x="310" y="38">Recepción</text>
+    <rect x="455" y="14" width="150" height="38" rx="10" class="c-red"/><text x="530" y="38">Analista</text>
+  </g>
+  <line x1="90" y1="52" x2="90" y2="310" class="vida"/>
+  <line x1="310" y1="52" x2="310" y2="310" class="vida"/>
+  <line x1="530" y1="52" x2="530" y2="310" class="vida"/>
+
+  <g class="t t-s">
+    <line x1="92" y1="82" x2="308" y2="82" class="ln s-apl" style="stroke-width:2;stroke:var(--d-casa)" marker-end="url(#d042s-a)"/>
+    <text x="102" y="74" class="t-b">① pregunta de Celia</text>
+
+    <line x1="312" y1="130" x2="528" y2="130" class="ln s-tra" style="stroke-width:2" marker-end="url(#d042s-t)"/>
+    <text x="322" y="122" class="t-b k-tra">② traspaso + toda la historia</text>
+
+    <line x1="528" y1="190" x2="92" y2="190" class="ln s-enl" style="stroke-width:2" marker-end="url(#d042s-e)"/>
+    <text x="102" y="182" class="t-b k-enl">③ responde directamente a Celia</text>
+
+    <line x1="92" y1="240" x2="528" y2="240" class="ln" style="stroke-width:2;stroke:var(--d-casa)" marker-end="url(#d042s-a)"/>
+    <text x="102" y="232" class="t-b">④ Celia sigue con el analista</text>
+
+    <rect x="205" y="262" width="210" height="28" rx="6" class="caja"/>
+    <text x="310" y="281" class="t-b" text-anchor="middle">la recepción ya no interviene</text>
+  </g>
+
+  <g class="t t-s">
+    <rect x="640" y="62" width="210" height="44" rx="10" class="caja"/>
+    <text x="654" y="82" class="t-b">Antes</text>
+    <text x="654" y="98">habla la recepción (①)</text>
+    <rect x="640" y="112" width="210" height="44" rx="10" class="caja"/>
+    <text x="654" y="132" class="t-b">Traspaso</text>
+    <text x="654" y="148">cambia quién tiene el control (②)</text>
+    <rect x="640" y="162" width="210" height="140" rx="10" class="caja"/>
+    <text x="654" y="182" class="t-b">Después</text>
+    <text x="654" y="202">el analista conversa con Celia</text>
+    <text x="654" y="220">con la historia a la vista (③ y ④)</text>
+    <text x="654" y="250" class="t-m">En un enjambre, el analista podría</text>
+    <text x="654" y="268" class="t-m">traspasar a su vez a otro agente</text>
+    <text x="654" y="286" class="t-m">sin jefe.</text>
+  </g>
+  <text x="15" y="340" class="t t-s t-m">El tiempo corre hacia abajo. Para el modelo, el traspaso es una herramienta llamada transfer_to_…</text>
+</svg></div><figcaption><b>Un traspaso, en orden.</b> Tres participantes y el tiempo hacia abajo. Celia pregunta a la recepción (①); la recepción traspasa la conversación con toda la historia al analista (②); el analista responde directamente a Celia (③) y, cuando ella sigue, conversa con el analista (④): la recepción ya no interviene. A la derecha, las tres fases: antes, traspaso y después.</figcaption></figure><div class="prose"><p>Mira la diferencia con el patrón anterior en el simulador del final del capítulo. Aquí basta con anticipar dos consecuencias:</p><ul><li><b>La historia viaja completa.</b> Cada agente nuevo recibe todo lo anterior, incluidos los resultados de herramientas de los agentes previos. El contexto no se reinicia, y el costo crece.</li><li><b>El control cambia de manos.</b> Hay que definir qué pasa si nadie puede atender el traspaso, cómo se devuelve y quién da la respuesta final.</li></ul><p>El traspaso es la forma natural cuando <b>cambia quién habla con la persona</b>: un chat de atención que pasa a un especialista de facturación, o un agente de ventas que pasa a soporte. Cuando lo que quieres es solo una consulta a un especialista y seguir con el mismo interlocutor, es mejor el patrón anterior.</p></div></section>
+<section><h2>Enjambre (<i>swarm</i>): agentes que se pasan la responsabilidad sin jefe</h2><div class="prose"><p>El <b>enjambre</b> (<i>swarm</i>) generaliza el traspaso: no hay un supervisor ni una ruta fija. Un conjunto de agentes especializados se pasan la tarea unos a otros, y <b>cada uno decide a quién se la pasa</b>. Strands Agents lo ofrece como la clase <code>Swarm</code> y lo describe como un conjunto de agentes especializados que se traspasan las tareas y deciden el camino, útil para respuesta a incidentes o trabajo exploratorio.</p><p>El nombre viene de un experimento. OpenAI publicó hace tiempo un proyecto llamado Swarm, que su propio repositorio marca como «experimental y educativo» y reemplazado por el OpenAI Agents SDK, «su evolución lista para producción». Su aporte fue la idea de que un traspaso puede ser tan simple como una función que devuelve otro agente.</p></div><figure class="fig fig-esquema" id="04-diagrama-3"><div class="lienzo"><svg viewBox="0 0 760 400" role="img" aria-label="Dos paneles. A la izquierda, el traspaso: Celia habla con la recepción, que transfiere la conversación completa al analista, y este al revisor; quien tiene el control responde. A la derecha, el enjambre: analista, revisor y redactor se pasan la tarea unos a otros sin jefe, y existe el riesgo de que se la pasen en círculo">
+<defs><marker id="d042-m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker><marker id="d042-v" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-tra"/></marker><marker id="d042-l" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-sis"/></marker><marker id="d042-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-enl"/></marker><marker id="d042-c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-casa"/></marker><marker id="d042-r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-red"/></marker></defs>
+<text x="190" y="26" class="t t-b" text-anchor="middle">Traspaso (handoff)</text>
+<text x="570" y="26" class="t t-b" text-anchor="middle">Enjambre (swarm)</text>
+<line x1="380" y1="40" x2="380" y2="380" class="vida"/>
+<rect x="125" y="44" width="130" height="44" rx="8" class="d-casa"/>
+<text x="190.0" y="70.0" class="t t-b" text-anchor="middle">Celia</text>
+<rect x="115" y="126" width="150" height="48" rx="8" class="c-red"/>
+<text x="190.0" y="146.5" class="t t-b" text-anchor="middle">Recepción</text>
+<text x="190.0" y="161.5" class="t t-s t-m" text-anchor="middle">enterprise-fast</text>
+<rect x="25" y="246" width="150" height="48" rx="8" class="c-red"/>
+<text x="100.0" y="266.5" class="t t-b" text-anchor="middle">Analista</text>
+<text x="100.0" y="281.5" class="t t-s t-m" text-anchor="middle">recibe la historia</text>
+<rect x="205" y="246" width="150" height="48" rx="8" class="c-red"/>
+<text x="280.0" y="266.5" class="t t-b" text-anchor="middle">Revisor</text>
+<text x="280.0" y="281.5" class="t t-s t-m" text-anchor="middle">recibe la historia</text>
+<line x1="190" y1="90" x2="190" y2="124" class="ln" style="stroke-width:2" marker-end="url(#d042-m)"/>
+<line x1="160" y1="176" x2="110" y2="244" class="ln s-tra" style="stroke-width:2" marker-end="url(#d042-v)"/>
+<line x1="220" y1="176" x2="270" y2="244" class="ln s-tra" style="stroke-width:2" marker-end="url(#d042-v)"/>
+<text x="105" y="205" class="t t-s t-mono k-tra" text-anchor="end">transfer_to_</text>
+<text x="105" y="218" class="t t-s t-mono k-tra" text-anchor="end">analista…</text>
+<line x1="177" y1="270" x2="203" y2="270" class="ln s-tra" style="stroke-width:2" marker-end="url(#d042-v)"/>
+<rect x="25" y="304" width="150" height="22" rx="11" class="c-enl"/>
+<text x="100" y="319" class="t t-s k-enl" text-anchor="middle">tiene el control</text>
+<text x="190" y="356" class="t t-s t-m" text-anchor="middle">el control y la conversación</text>
+<text x="190" y="370" class="t t-s t-m" text-anchor="middle">viajan juntos</text>
+<rect x="495" y="44" width="150" height="48" rx="8" class="c-red"/>
+<text x="570.0" y="72.0" class="t t-b" text-anchor="middle">Analista</text>
+<rect x="405" y="230" width="140" height="48" rx="8" class="c-red"/>
+<text x="475.0" y="258.0" class="t t-b" text-anchor="middle">Revisor</text>
+<rect x="595" y="230" width="140" height="48" rx="8" class="c-red"/>
+<text x="665.0" y="258.0" class="t t-b" text-anchor="middle">Redactor</text>
+<line x1="520" y1="94" x2="470" y2="228" class="ln s-tra" style="stroke-width:2" marker-start="url(#d042-v)" marker-end="url(#d042-v)"/>
+<line x1="620" y1="94" x2="670" y2="228" class="ln s-tra" style="stroke-width:2" marker-start="url(#d042-v)" marker-end="url(#d042-v)"/>
+<line x1="547" y1="254" x2="593" y2="254" class="ln s-tra" style="stroke-width:2" marker-start="url(#d042-v)" marker-end="url(#d042-v)"/>
+<text x="570" y="152" class="t t-b k-tra" text-anchor="middle">sin jefe</text>
+<text x="570" y="326" class="t t-s t-m" text-anchor="middle">cada uno decide a quién pasa la tarea</text>
+<rect x="425" y="342" width="290" height="34" rx="8" class="d-sis"/>
+<text x="570" y="357" class="t t-s k-sis" text-anchor="middle">riesgo: se la pasan en círculo</text>
+<text x="570" y="370" class="t t-s k-sis" text-anchor="middle">y nadie es dueño de la respuesta</text>
+</svg></div><figcaption><b>Traspaso y enjambre, lado a lado.</b> A la izquierda, el traspaso: Celia habla con la recepción, que transfiere la conversación completa al analista o al revisor; quien tiene el control responde. A la derecha, el enjambre: analista, revisor y redactor se pasan la tarea en cualquier dirección, sin jefe. El recuadro de abajo señala el riesgo propio del enjambre: pasarse la tarea en círculo, y que nadie sea dueño de la respuesta.</figcaption></figure><div class="prose"><p>Un enjambre funciona cuando <b>no se sabe de antemano</b> qué especialista hará falta: una caída de servicio que nadie vio antes, una investigación abierta. Pero la libertad se paga:</p><ul><li><b>Ciclos.</b> Dos agentes pueden pasarse la tarea de ida y vuelta sin avanzar.</li><li><b>Sin dueño.</b> Nadie es responsable de la respuesta final.</li><li><b>Poco reproducible.</b> El camino cambia en cada ejecución, y una auditoría tiene que reconstruirlo.</li></ul><p>Por eso los enjambres necesitan topes: máximo de traspasos, de pasos y de tiempo, y alguien que decida cuándo termina. Es la misma lección del capítulo 3 aplicada a varios agentes: la autonomía necesita barreras.</p></div></section>
+<section><h2>Grafo y flujo de trabajo: dependencias, paralelo y ciclos de corrección</h2><div class="prose"><p>La cuarta forma devuelve el camino al código. Un <b>flujo de trabajo</b> (<i>workflow</i>) o <b>grafo</b> (<i>graph</i>) define de antemano qué agente o paso actúa, en qué orden, qué corre en paralelo y bajo qué condiciones se repite. Es el capítulo 3 llevado a varios agentes: los nodos pueden ser agentes, herramientas o código.</p><p>Un flujo puede tener tres cosas que los otros patrones no garantizan:</p><ul><li><b>Dependencias</b>: el paso B no empieza hasta que A termina, y los datos de A son su entrada.</li><li><b>Paralelo</b> (<i>fan-out</i> y <i>fan-in</i>): varios pasos independientes corren a la vez y se unen después.</li><li><b>Ciclos con condición de salida</b>: se repite corregir y revisar hasta que no haya hallazgos, con un tope.</li></ul><p>La tarea 2 de Celia es un ejemplo completo: se lee la página; en paralelo se revisan idioma, imágenes y enlaces; se unen los hallazgos; si los hay, un agente corrige y el flujo vuelve a leer; si no, se pide la aprobación de Celia y solo entonces se publica.</p></div><figure class="fig fig-flujo" id="04-diagrama-4"><div class="lienzo"><svg viewBox="0 0 760 370" role="img" aria-label="Flujo de trabajo para corregir la página de ayuda: se lee la página y se revisan en paralelo idioma, imágenes y enlaces; los hallazgos se unen; si hay hallazgos, un agente corrige y el flujo vuelve a leer; con cero hallazgos se pide la aprobación de Celia y solo entonces se publica">
+<defs><marker id="d043-m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker><marker id="d043-v" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-tra"/></marker><marker id="d043-l" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-sis"/></marker><marker id="d043-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-enl"/></marker><marker id="d043-c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-casa"/></marker><marker id="d043-r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-red"/></marker></defs>
+<rect x="15" y="150" width="90" height="56" rx="8" class="d-sis"/>
+<text x="60.0" y="174.5" class="t t-b" text-anchor="middle">Leer</text>
+<text x="60.0" y="189.5" class="t t-s t-m" text-anchor="middle">la página</text>
+<rect x="140" y="60" width="120" height="50" rx="8" class="d-sis"/>
+<text x="200.0" y="89.0" class="t t-b t-s" text-anchor="middle">Revisar idioma</text>
+<line x1="107" y1="178" x2="138" y2="85" class="ln s-sis" style="stroke-width:1.8;stroke:var(--d-sis)" marker-end="url(#d043-l)"/>
+<line x1="262" y1="85" x2="293" y2="178" class="ln s-sis" style="stroke-width:1.8;stroke:var(--d-sis)" marker-end="url(#d043-l)"/>
+<rect x="140" y="150" width="120" height="50" rx="8" class="d-sis"/>
+<text x="200.0" y="179.0" class="t t-b t-s" text-anchor="middle">Revisar imágenes</text>
+<line x1="107" y1="178" x2="138" y2="175" class="ln s-sis" style="stroke-width:1.8;stroke:var(--d-sis)" marker-end="url(#d043-l)"/>
+<line x1="262" y1="175" x2="293" y2="178" class="ln s-sis" style="stroke-width:1.8;stroke:var(--d-sis)" marker-end="url(#d043-l)"/>
+<rect x="140" y="240" width="120" height="50" rx="8" class="d-sis"/>
+<text x="200.0" y="269.0" class="t t-b t-s" text-anchor="middle">Revisar enlaces</text>
+<line x1="107" y1="178" x2="138" y2="265" class="ln s-sis" style="stroke-width:1.8;stroke:var(--d-sis)" marker-end="url(#d043-l)"/>
+<line x1="262" y1="265" x2="293" y2="178" class="ln s-sis" style="stroke-width:1.8;stroke:var(--d-sis)" marker-end="url(#d043-l)"/>
+<text x="200" y="44" class="t t-s k-sis" text-anchor="middle">en paralelo</text>
+<rect x="295" y="150" width="80" height="56" rx="8" class="d-sis"/>
+<text x="335.0" y="174.5" class="t t-b" text-anchor="middle">Unir</text>
+<text x="335.0" y="189.5" class="t t-s t-m" text-anchor="middle">hallazgos</text>
+<line x1="377" y1="178" x2="408" y2="178" class="ln s-sis" style="stroke-width:2;stroke:var(--d-sis)" marker-end="url(#d043-l)"/>
+<rect x="410" y="150" width="100" height="56" rx="28" class="caja"/>
+<text x="460.0" y="174.5" class="t t-b" text-anchor="middle">¿Hay</text>
+<text x="460.0" y="189.5" class="t t-s t-m" text-anchor="middle">hallazgos?</text>
+<rect x="410" y="262" width="100" height="50" rx="8" class="c-tra"/>
+<text x="460.0" y="283.5" class="t t-b" text-anchor="middle">Corregir</text>
+<text x="460.0" y="298.5" class="t t-s t-m" text-anchor="middle">(agente)</text>
+<line x1="460" y1="208" x2="460" y2="260" class="ln s-sis" style="stroke-width:2;stroke:var(--d-sis)" marker-end="url(#d043-l)"/>
+<text x="472" y="236" class="t t-s k-sis" text-anchor="start">sí</text>
+<line x1="512" y1="178" x2="543" y2="178" class="ln s-sis" style="stroke-width:2;stroke:var(--d-sis)" marker-end="url(#d043-l)"/>
+<text x="528" y="168" class="t t-s k-enl" text-anchor="middle">no</text>
+<rect x="545" y="150" width="95" height="56" rx="8" class="d-casa"/>
+<text x="592.5" y="174.5" class="t t-b" text-anchor="middle">Aprobar</text>
+<text x="592.5" y="189.5" class="t t-s t-m" text-anchor="middle">Celia</text>
+<line x1="642" y1="178" x2="668" y2="178" class="ln" style="stroke-width:2;stroke:var(--d-casa)" marker-end="url(#d043-c)"/>
+<rect x="670" y="150" width="80" height="56" rx="8" class="d-sis"/>
+<text x="710.0" y="182.0" class="t t-b" text-anchor="middle">Publicar</text>
+<path d="M460 314 V345 H60 V208" class="ln" style="stroke-width:2;stroke:var(--d-sis)" marker-end="url(#d043-l)"/>
+<text x="260" y="362" class="t t-s k-sis" text-anchor="middle">ciclo de corrección: hasta cero hallazgos</text>
+</svg></div><figcaption><b>Un flujo con paralelo y ciclo de corrección.</b> Se lee la página y tres revisiones corren en paralelo (idioma, imágenes y enlaces). Los hallazgos se unen en un solo punto y una condición decide: con hallazgos, un agente corrige y el flujo vuelve a leer la página (ciclo); con cero hallazgos, pide la aprobación de Celia y publica. Los nodos de código están en ladrillo, el agente en violeta y la persona en verde azulado.</figcaption></figure><div class="prose"><p>Los frameworks lo ofrecen con nombres distintos. Strands lo expone como <code>GraphBuilder</code> en Python, con nodos unidos por aristas fijas, paralelas o condicionales, y permite ciclos; para decisiones simples sugiere incluso escribir el flujo en tu propio código. LangGraph se construye alrededor de grafos de estados (<code>StateGraph</code>, con <code>add_node</code>, <code>add_edge</code> y <code>add_conditional_edges</code>), y se tratan en el capítulo 6. Para supervisar con plazos, cancelación y puntos de aprobación, la documentación de Strands recomienda justamente Graph o Swarm.</p><p>Anthropic, en su guía sobre cómo construir agentes, nombra los mismos bloques con otras palabras: encadenar, enrutar, paralelizar, orquestador-trabajadores y evaluador-optimizador. Son ciclos y ramas escritos en código, con un modelo en algunos pasos.</p></div></section>
+<section><h2>Equipos con roles (<i>crews</i>): la metáfora del departamento</h2><div class="prose"><p>La quinta forma usa una metáfora organizacional: un <b>equipo</b> (<i>crew</i>) de agentes, cada uno con un <b>rol</b> (<i>role</i>), un <b>objetivo</b> (<i>goal</i>) y una <b>historia</b> (<i>backstory</i>), que reciben <b>tareas</b> (<i>tasks</i>) y colaboran como un departamento. CrewAI es el ejemplo más conocido (capítulo 10).</p><p>En su documentación, un <code>Crew</code> reúne agentes y tareas, y su <code>process</code> puede ser <b>secuencial</b> (<i>sequential</i>, las tareas una tras otra, que es el valor por defecto) o <b>jerárquico</b> (<i>hierarchical</i>), donde un agente gestor coordina el equipo, delega y revisa los resultados antes de seguir; este último exige indicar <code>manager_llm</code> o <code>manager_agent</code>. CrewAI separa además dos ideas: un <i>Flow</i> controla el proceso, el estado y las condiciones, y un <i>Crew</i> es el equipo de agentes que trabaja dentro de un paso. Su propia guía de inicio recomienda comenzar por un <i>Flow</i> en las aplicaciones de producción y usar un <i>Crew</i> cuando una tarea necesita un equipo.</p><p>La metáfora ayuda a pensar en responsabilidades («quién revisa lo que escribe quién»), pero tiene un costo oculto: las historias de cada rol hacen más largas las instrucciones, y un jefe que revisa cada resultado agrega conversaciones. En el simulador del final verás cuánto.</p><div class="tbl"><table><thead><tr><th>Patrón</th><th>Quién conserva la conversación con la persona</th><th>Quién decide el camino</th><th>Cómo lo llaman algunos frameworks</th></tr></thead><tbody><tr><td>Un solo agente</td><td>El agente</td><td>El modelo</td><td><code>Agent</code> con <code>tools</code></td></tr><tr><td>Agentes como herramientas</td><td>El supervisor</td><td>El supervisor (modelo)</td><td><code>as_tool()</code> (OpenAI Agents SDK); agente en <code>tools</code> (Strands); subagentes (LangChain)</td></tr><tr><td>Traspaso</td><td>El agente que recibe el traspaso</td><td>Cada agente, al pasar</td><td><code>handoffs</code> y <code>transfer_to_…</code> (OpenAI Agents SDK); traspasos (LangChain)</td></tr><tr><td>Enjambre</td><td>El agente activo</td><td>Los propios agentes</td><td><code>Swarm</code> (Strands)</td></tr><tr><td>Grafo o flujo</td><td>El flujo</td><td>El código</td><td><code>GraphBuilder</code> (Strands); <code>StateGraph</code> (LangGraph); <i>Flows</i> (CrewAI)</td></tr><tr><td>Equipo con roles</td><td>El equipo o su gestor</td><td>Proceso fijo o un gestor</td><td><code>Crew</code> con <code>Process.sequential</code> o <code>Process.hierarchical</code> (CrewAI)</td></tr></tbody></table></div></div></section>
+<section><h2>A2A (<i>Agent2Agent</i>, protocolo entre agentes) frente a MCP (<i>Model Context Protocol</i>): agentes que hablan con agentes y agentes que usan herramientas</h2><div class="prose"><p>Hasta aquí, todos los agentes vivían en el mismo programa. Pero hay agentes que están en <b>otra organización o en otro sistema</b>: el de un contratista, el de un proveedor, el de otro equipo con otro framework. Para eso existen <b>protocolos</b> (<i>protocols</i>), reglas comunes para hablar. Dos son los que más suenan, y se confunden con frecuencia.</p><p><b>MCP</b> (<i>Model Context Protocol</i>, protocolo de contexto de modelos) conecta un agente con sus <b>herramientas y datos</b>. La especificación vigente (revisión 2026-07-28) lo define sobre mensajes <b>JSON-RPC 2.0</b> (<i>JSON Remote Procedure Call</i>, llamada a un procedimiento remoto en JSON: un formato de mensajes en el que se pide ejecutar un método con unos parámetros y se recibe un resultado o un error), entre <b>anfitriones</b> (<i>hosts</i>, las aplicaciones con el modelo), <b>clientes</b> y <b>servidores</b>; los servidores ofrecen <b>herramientas</b> (funciones que el modelo ejecuta), <b>recursos</b> (contexto y datos) e <b>indicaciones</b> (<i>prompts</i>, mensajes con plantilla). Define también extensiones opcionales, como una de <b>tareas</b> (<i>tasks</i>) para operaciones largas. La empresa ficticia ya tiene su puerta MCP en <code>https://mcp.empresa.ejemplo/mcp</code>. El detalle de MCP está en <a href="https://aaramirez.github.io/aplicaciones-con-ia/10-mcp.html" target="_blank" rel="noopener">Aplicaciones con IA, capítulo 10</a> y en <a href="https://aaramirez.github.io/plataforma-agentica-empresarial/10-herramientas-y-mcp.html" target="_blank" rel="noopener">Plataforma agéntica empresarial, capítulo 10</a>.</p><p><b>A2A</b> (<i>Agent2Agent</i>) conecta un agente con <b>otro agente</b>. Es un protocolo abierto que nació para que agentes «opacos» (que no muestran su interior) de distintos fabricantes y organizaciones colaboren; su repositorio indica que es un proyecto de la Linux Foundation y parte de la Agentic AI Foundation, con licencia Apache 2.0 y SDK en Python, Go, JavaScript, Java, .NET y Rust. La especificación publica la versión 1.0.0 como la última versión liberada.</p><p>Su documentación resume la diferencia en dos frases: MCP es <b>vertical</b> y «profundiza a un solo agente»; A2A es <b>horizontal</b> y «conecta agentes». Y la fórmula: A2A conecta a los agentes entre sí y MCP conecta a cada agente con sus herramientas. Una herramienta MCP suele ser una función estructurada y casi sin estado, como una calculadora o una consulta; un agente A2A razona, planifica, conserva estado entre intercambios y puede sostener una conversación de varios turnos.</p></div><figure class="fig fig-arquitectura" id="04-diagrama-5"><div class="lienzo"><svg viewBox="0 0 760 400" role="img" aria-label="Dos organizaciones. En la empresa, un agente usa MCP para llegar a sus herramientas y datos. En un contratista, otro agente usa MCP para llegar a sus propias herramientas. Entre los dos agentes, A2A: un agente le encarga una tarea a otro agente, que puede conversar, pedir datos y responder con estado">
+<defs><marker id="d044-m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker><marker id="d044-v" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-tra"/></marker><marker id="d044-l" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-sis"/></marker><marker id="d044-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-enl"/></marker><marker id="d044-c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-casa"/></marker><marker id="d044-r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-red"/></marker></defs>
+<rect x="20" y="40" width="290" height="270" rx="12" class="caja" style="stroke-dasharray:5 5"/>
+<text x="36" y="60" class="t t-xs t-b t-m" text-anchor="start">EMPRESA</text>
+<rect x="450" y="40" width="290" height="270" rx="12" class="caja" style="stroke-dasharray:5 5"/>
+<text x="466" y="60" class="t t-xs t-b t-m" text-anchor="start">CONTRATISTA (otra organización)</text>
+<rect x="50" y="80" width="230" height="70" rx="8" class="c-red"/>
+<text x="165.0" y="111.5" class="t t-b" text-anchor="middle">Agente de la empresa</text>
+<text x="165.0" y="126.5" class="t t-s t-m" text-anchor="middle">decide qué pedir y a quién</text>
+<rect x="480" y="80" width="230" height="70" rx="8" class="c-red"/>
+<text x="595.0" y="111.5" class="t t-b" text-anchor="middle">Agente del contratista</text>
+<text x="595.0" y="126.5" class="t t-s t-m" text-anchor="middle">decide cómo cumplir el encargo</text>
+<rect x="50" y="230" width="230" height="60" rx="8" class="d-sis"/>
+<text x="165.0" y="256.5" class="t t-b" text-anchor="middle">Herramientas y datos</text>
+<text x="165.0" y="271.5" class="t t-s t-m" text-anchor="middle">puerta MCP de negocio</text>
+<rect x="480" y="230" width="230" height="60" rx="8" class="d-sis"/>
+<text x="595.0" y="256.5" class="t t-b" text-anchor="middle">Sus herramientas y datos</text>
+<text x="595.0" y="271.5" class="t t-s t-m" text-anchor="middle">su propio servidor MCP</text>
+<line x1="165" y1="152" x2="165" y2="228" class="ln s-sis" style="stroke-width:2.5;stroke:var(--d-sis)" marker-start="url(#d044-l)" marker-end="url(#d044-l)"/>
+<text x="180" y="196" class="t t-b k-sis" text-anchor="start">MCP</text>
+<line x1="595" y1="152" x2="595" y2="228" class="ln s-sis" style="stroke-width:2.5;stroke:var(--d-sis)" marker-start="url(#d044-l)" marker-end="url(#d044-l)"/>
+<text x="610" y="196" class="t t-b k-sis" text-anchor="start">MCP</text>
+<line x1="282" y1="115" x2="478" y2="115" class="ln s-tra" style="stroke-width:3" marker-start="url(#d044-v)" marker-end="url(#d044-v)"/>
+<text x="380" y="98" class="t t-b k-tra" text-anchor="middle">A2A</text>
+<text x="380" y="136" class="t t-s k-tra" text-anchor="middle">tareas con estado</text>
+<text x="190" y="340" class="t t-b k-sis" text-anchor="middle">MCP: agente ↔ herramienta</text>
+<text x="190" y="357" class="t t-s t-m" text-anchor="middle">funciones con esquema; la herramienta no razona</text>
+<text x="570" y="340" class="t t-b k-tra" text-anchor="middle">A2A: agente ↔ agente</text>
+<text x="570" y="357" class="t t-s t-m" text-anchor="middle">el otro agente razona, conversa y tiene estado</text>
+<text x="380" y="386" class="t t-s t-m" text-anchor="middle">MCP es vertical: profundiza a un agente. A2A es horizontal: conecta agentes.</text>
+</svg></div><figcaption><b>Dos organizaciones, dos protocolos.</b> En la empresa, un agente usa MCP para llegar a sus herramientas y datos (vertical). En un contratista, otro agente usa MCP para llegar a los suyos. Entre los dos agentes está A2A (horizontal): uno encarga una tarea y el otro responde con estado. Abajo, la regla: MCP es agente con herramienta, A2A es agente con agente.</figcaption></figure><div class="prose"><p>El <b>ciclo de una tarea A2A</b> muestra qué trae de más. Según la especificación 1.0.0:</p><ol class="steps"><li><span>El cliente <b>descubre</b> al agente leyendo su <b>tarjeta del agente</b> (<i>Agent Card</i>), un documento JSON que publica el servidor, normalmente en <code>/.well-known/agent-card.json</code>. Incluye <code>name</code>, <code>description</code>, <code>skills</code>, <code>capabilities</code>, <code>supportedInterfaces</code> y <code>securitySchemes</code>, entre otros campos.</span></li><li><span>Le envía un mensaje (operación <code>SendMessage</code>; hay también <code>SendStreamingMessage</code> para recibir la respuesta por partes).</span></li><li><span>El trabajo se vuelve una <b>tarea</b> (<i>task</i>) con un identificador y un <b>estado</b>: por ejemplo <code>TASK_STATE_SUBMITTED</code>, <code>TASK_STATE_WORKING</code>, <code>TASK_STATE_INPUT_REQUIRED</code> (el agente necesita un dato), <code>TASK_STATE_AUTH_REQUIRED</code>, y los finales <code>TASK_STATE_COMPLETED</code>, <code>TASK_STATE_FAILED</code>, <code>TASK_STATE_CANCELED</code> y <code>TASK_STATE_REJECTED</code>.</span></li><li><span>El cliente puede consultar la tarea (<code>GetTask</code>, <code>ListTasks</code>), cancelarla (<code>CancelTask</code>) o suscribirse a sus cambios (<code>SubscribeToTask</code>).</span></li><li><span>El resultado llega como <b>artefactos</b> (<i>artifacts</i>), compuestos de <b>partes</b> (<i>parts</i>).</span></li></ol><p>La especificación define tres formas de transporte, llamadas <b>protocol bindings</b> (<i>protocol bindings</i>, enlaces de protocolo: la manera concreta de enviar por la red los mismos mensajes): JSON-RPC, el formato de mensajes ya visto; <b>gRPC</b> (<i>gRPC Remote Procedure Calls</i>, llamadas a procedimientos remotos de gRPC: un sistema de llamadas remotas que usa mensajes binarios compactos sobre HTTP/2); y HTTP con JSON, las peticiones web de siempre con cuerpo JSON.</p></div><figure class="fig fig-flujo" id="04-diagrama-6"><div class="lienzo"><svg viewBox="0 0 760 440" role="img" aria-label="Secuencia de una tarea A2A de ejemplo entre el agente de la empresa, que es el cliente A2A, y el agente de un contratista, que es el servidor A2A. El cliente descubre la tarjeta del agente en /.well-known/agent-card.json, envía un mensaje con SendMessage, el servidor responde con una tarea en TASK_STATE_WORKING, luego pide un dato con TASK_STATE_INPUT_REQUIRED, el cliente responde en la misma tarea y la tarea termina en TASK_STATE_COMPLETED con un artefacto">
+<defs><marker id="d045-m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker><marker id="d045-v" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-tra"/></marker><marker id="d045-l" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-sis"/></marker><marker id="d045-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-enl"/></marker><marker id="d045-c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-casa"/></marker><marker id="d045-r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-red"/></marker></defs>
+<rect x="30" y="20" width="170" height="44" rx="8" class="c-red"/>
+<text x="115.0" y="38.5" class="t t-b" text-anchor="middle">Agente de la empresa</text>
+<text x="115.0" y="53.5" class="t t-s t-m" text-anchor="middle">cliente A2A</text>
+<rect x="370" y="20" width="170" height="44" rx="8" class="c-red"/>
+<text x="455.0" y="38.5" class="t t-b" text-anchor="middle">Agente del contratista</text>
+<text x="455.0" y="53.5" class="t t-s t-m" text-anchor="middle">servidor A2A</text>
+<line x1="115" y1="66" x2="115" y2="420" class="vida"/><line x1="455" y1="66" x2="455" y2="420" class="vida"/>
+<line x1="117" y1="100" x2="453" y2="100" class="ln" style="stroke-width:2" marker-end="url(#d045-m)"/>
+<text x="285" y="93" class="t t-s" text-anchor="middle">① GET /.well-known/agent-card.json</text>
+<line x1="453" y1="150" x2="117" y2="150" class="ln s-enl" style="stroke-width:2" marker-end="url(#d045-g)"/>
+<text x="285" y="143" class="t t-s" text-anchor="middle">② Agent Card: nombre, skills, seguridad</text>
+<line x1="117" y1="200" x2="453" y2="200" class="ln s-tra" style="stroke-width:2" marker-end="url(#d045-v)"/>
+<text x="285" y="193" class="t t-s" text-anchor="middle">③ SendMessage: «agenda una visita»</text>
+<text x="562" y="204" class="t t-s t-mono k-tra" text-anchor="start">TASK_STATE_SUBMITTED</text>
+<line x1="453" y1="250" x2="117" y2="250" class="ln s-tra" style="stroke-width:2" marker-end="url(#d045-v)"/>
+<text x="285" y="243" class="t t-s" text-anchor="middle">④ la tarea queda en trabajo</text>
+<text x="562" y="254" class="t t-s t-mono k-tra" text-anchor="start">TASK_STATE_WORKING</text>
+<line x1="453" y1="300" x2="117" y2="300" class="ln s-tra" style="stroke-width:2" marker-end="url(#d045-v)"/>
+<text x="285" y="293" class="t t-s" text-anchor="middle">⑤ falta un dato: ¿qué ventana horaria?</text>
+<text x="562" y="304" class="t t-s t-mono k-tra" text-anchor="start">TASK_STATE_INPUT_REQUIRED</text>
+<line x1="117" y1="350" x2="453" y2="350" class="ln s-tra" style="stroke-width:2" marker-end="url(#d045-v)"/>
+<text x="285" y="343" class="t t-s" text-anchor="middle">⑥ SendMessage (misma tarea): «de 9 a 12»</text>
+<line x1="453" y1="400" x2="117" y2="400" class="ln s-enl" style="stroke-width:2" marker-end="url(#d045-g)"/>
+<text x="285" y="393" class="t t-s" text-anchor="middle">⑦ resultado: la visita agendada</text>
+<text x="562" y="404" class="t t-s t-mono k-tra" text-anchor="start">TASK_STATE_COMPLETED</text>
+<text x="562" y="84" class="t t-xs t-b t-m" text-anchor="start">estado de la tarea</text>
+<text x="285" y="430" class="t t-s t-m" text-anchor="middle">Las tareas A2A llevan un estado; los mensajes y resultados viajan en partes y artefactos.</text>
+</svg></div><figcaption><b>Una tarea A2A de ejemplo.</b> El agente de la empresa (cliente A2A) lee la tarjeta del agente del contratista (①②), le envía una solicitud para agendar una visita (③) y el servidor responde que la tarea está en trabajo (④). A mitad de camino, el servidor pide un dato con <code>TASK_STATE_INPUT_REQUIRED</code> (⑤); el cliente contesta en la misma tarea (⑥) y la tarea termina como <code>TASK_STATE_COMPLETED</code> con su resultado (⑦). A la derecha, el estado de la tarea en cada paso.</figcaption></figure><div class="practica"><div class="practica-title"><span class="tag">En el navegador</span><h3>Compara una tarjeta A2A con las funciones de MCP en las especificaciones oficiales</h3></div><p>No necesitas cuenta ni instalar nada. Abre la <a href="https://a2a-protocol.org/latest/specification/" target="_blank" rel="noopener">especificación de A2A</a>, la página <a href="https://a2a-protocol.org/latest/topics/a2a-and-mcp/" target="_blank" rel="noopener">A2A y MCP</a> y la <a href="https://modelcontextprotocol.io/specification/latest" target="_blank" rel="noopener">especificación de MCP</a>.</p><ol class="steps"><li><span>En la especificación de A2A, busca «Agent Card» y anota cinco de sus campos. ¿Cuál dice qué sabe hacer el agente?</span></li><li><span>Busca la ruta bien conocida donde se publica la tarjeta y los nombres de los estados de una tarea. ¿Cuáles son finales y cuáles interrumpen la tarea?</span></li><li><span>En la página «A2A y MCP», lee el ejemplo del taller de reparaciones. Anota cuáles pasos usan A2A y cuáles MCP.</span></li><li><span>En la especificación de MCP, anota qué ofrecen los servidores. Compara: ¿qué tiene A2A que MCP no tiene en su núcleo, y viceversa?</span></li><li><span>Para cada caso, escribe cuál usarías: (a) consultar el saldo de una factura, (b) pedirle a un contratista que agende una visita y te avise, (c) buscar un tiquete.</span></li></ol><p><b>Qué observar:</b> MCP describe funciones que un agente llama; A2A describe tareas con estado que un agente le pide a otro. El caso (b) necesita A2A porque hay un diálogo y un estado; (a) y (c) son herramientas MCP. Las especificaciones se actualizan: confirma la versión vigente al leer.</p></div><div class="prose"><p>El <b>costo</b> de A2A es el de cualquier integración entre organizaciones: autenticación entre agentes (la tarjeta declara sus esquemas de seguridad), confianza en lo que responde el otro lado, trazas que cruzan fronteras y un contrato que mantener. La seguridad de las herramientas MCP sigue el criterio del capítulo 3: lo que cuesta dinero o confianza lo decide el código. Strands expone A2A como una forma de usar agentes que corren como servicios separados (capítulo 5).</p></div></section>
+<section><h2>El costo oculto: conversaciones entre agentes que multiplican los tokens</h2><div class="prose"><p>Cada vez que dos agentes conversan, se paga, y se paga en <b>tokens</b> (<i>tokens</i>): la unidad de texto en que el modelo cuenta lo que lee y escribe, y por la que se cobra. Cada llamada al modelo reenvía el contexto completo de ese agente, así que <b>cada agente más es una conversación más</b> que pagar, probar y auditar. Anthropic lo midió en su sistema de investigación de varios agentes: informa que los agentes usan alrededor de 4 veces más tokens que una conversación simple, y los sistemas multiagente alrededor de 15 veces más; por eso solo conviene reservarlos para tareas de mucho valor.</p><p>Para que lo veas con la tarea compuesta de Celia, el laboratorio simula los seis patrones con reglas explícitas: instrucciones de 700 tokens por agente, cada llamada reenvía todo el contexto del agente, un traspaso copia la historia y un agente-herramienta solo recibe el encargo. Son <b>cifras ilustrativas</b>, no una medición de ningún framework.</p><div class="tbl"><table><thead><tr><th>Patrón (sin rondas extra, <code>enterprise-reasoning</code>)</th><th>Llamadas al modelo</th><th>Tokens</th><th>Costo</th><th>Tiempo</th></tr></thead><tbody><tr><td>Un solo agente</td><td>8</td><td>17.270</td><td>0,109 USD</td><td>27,5 s</td></tr><tr><td>Agentes como herramientas</td><td>12</td><td>17.660</td><td>0,125 USD</td><td>39,5 s</td></tr><tr><td>Traspaso</td><td>11</td><td>22.570</td><td>0,143 USD</td><td>36,5 s</td></tr><tr><td>Enjambre</td><td>13</td><td>31.110</td><td>0,189 USD</td><td>42,5 s</td></tr><tr><td>Equipo con roles (jefe)</td><td>17</td><td>31.720</td><td>0,205 USD</td><td>54,5 s</td></tr><tr><td>Grafo con ramas en paralelo</td><td>3</td><td>5.620</td><td>0,049 USD</td><td>7 s</td></tr></tbody></table></div></div><figure class="fig fig-comparacion" id="04-diagrama-7"><div class="lienzo"><svg viewBox="0 0 760 330" role="img" aria-label="Barras horizontales con los tokens totales de la misma tarea según el patrón, con una ejecución simulada: Un solo agente 17.270 tokens y 8 llamadas; Agentes como herramientas 17.660 tokens y 12 llamadas; Traspaso 22.570 tokens y 11 llamadas; Enjambre 31.110 tokens y 13 llamadas; Equipo con roles (jefe) 31.720 tokens y 17 llamadas; Grafo con ramas en paralelo 5.620 tokens y 3 llamadas. Los patrones con más conversaciones entre agentes gastan más; el grafo gasta menos porque el código hace las lecturas sin pasar por el modelo">
+<defs><marker id="d046-m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker><marker id="d046-v" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-tra"/></marker><marker id="d046-l" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-sis"/></marker><marker id="d046-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-enl"/></marker><marker id="d046-c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-casa"/></marker><marker id="d046-r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-red"/></marker></defs>
+<text x="20" y="24" class="t t-b" text-anchor="start">Tokens de una ejecución (entrada + salida), tarea: explicar la caída y corregir la página</text>
+<text x="20" y="70" class="t t-s" text-anchor="start">Un solo agente</text>
+<rect x="210" y="48" width="174" height="30" rx="5" class="c-enl"/>
+<text x="390.2244640605296" y="68" class="t t-s" text-anchor="start">17.270 · 8 llamadas · USD 0,109</text>
+<text x="20" y="112" class="t t-s" text-anchor="start">Agentes como herramientas</text>
+<rect x="210" y="90" width="178" height="30" rx="5" class="c-tra"/>
+<text x="394.15889029003785" y="110" class="t t-s" text-anchor="start">17.660 · 12 llamadas · USD 0,125</text>
+<text x="20" y="154" class="t t-s" text-anchor="start">Traspaso</text>
+<rect x="210" y="132" width="228" height="30" rx="5" class="c-tra"/>
+<text x="443.69230769230774" y="152" class="t t-s" text-anchor="start">22.570 · 11 llamadas · USD 0,143</text>
+<text x="20" y="196" class="t t-s" text-anchor="start">Enjambre</text>
+<rect x="210" y="174" width="314" height="30" rx="5" class="c-tra"/>
+<text x="529.8461538461538" y="194" class="t t-s" text-anchor="start">31.110 · 13 llamadas · USD 0,189</text>
+<text x="20" y="238" class="t t-s" text-anchor="start">Equipo con roles (jefe)</text>
+<rect x="210" y="216" width="320" height="30" rx="5" class="c-tra"/>
+<text x="536.0" y="236" class="t t-s" text-anchor="start">31.720 · 17 llamadas · USD 0,205</text>
+<text x="20" y="280" class="t t-s" text-anchor="start">Grafo con ramas en paralelo</text>
+<rect x="210" y="258" width="57" height="30" rx="5" class="d-sis"/>
+<text x="272.69609079445144" y="278" class="t t-s" text-anchor="start">5.620 · 3 llamadas · USD 0,049</text>
+<text x="20" y="314" class="t t-s t-m" text-anchor="start">Ilustrativo: reglas del laboratorio, con enterprise-reasoning (5 y 25 USD por millón de tokens).</text>
+</svg></div><figcaption><b>Tokens de una ejecución según el patrón.</b> Barras horizontales con los tokens totales de la misma tarea: un solo agente 17.270, agentes como herramientas 17.660, traspaso 22.570, enjambre 31.110, equipo con roles 31.720 y grafo con ramas en paralelo 5.620. A la derecha de cada barra, las llamadas y el costo simulados. El grafo gasta menos porque el código lee los datos sin pasar por el modelo.</figcaption></figure><div class="prose"><p>Dos lecturas honestas de la tabla. Primera: el grafo es el más barato porque <b>el código hace las lecturas</b> que en los demás patrones hace el modelo turno por turno. No es magia del grafo, es el capítulo 3: lo que el código puede hacer no gasta tokens. Segunda: un solo agente con buenas herramientas queda por debajo de todos los patrones con jefe o con historia compartida, y el equipo de roles cuesta casi el doble.</p><p>Ahora agrega conversaciones. Cada «ronda extra» es un intercambio de ida y vuelta entre dos agentes (¿seguro?, sí). Mira cómo crece la cuenta.</p></div><div class="lab" id="04-lab-1"><div class="lab-title"><span class="tag">Laboratorio</span><h3>Simulador de patrones: el recorrido, los tokens y dónde puede fallar</h3></div><p class="hint">Elige un patrón para la misma tarea y mira el recorrido de los mensajes. Sube las rondas extra de conversación entre agentes y compara cómo crece el costo en cada patrón. Cambia el modelo de los agentes y mira cuánto pesa el precio del alias frente al número de conversaciones.</p><style>
+[id="04-lab-1"] .c4l1-pats{display:flex;flex-wrap:wrap;gap:6px}
+[id="04-lab-1"] .c4l1-svg{width:100%;height:auto;display:block;background:var(--card);border:1px solid var(--line);border-radius:8px}
+[id="04-lab-1"] .c4l1-svg text{font:500 10.5px var(--f-display);fill:var(--ink)}
+[id="04-lab-1"] .c4l1-svg text.b{font-weight:700;font-size:11px}
+[id="04-lab-1"] .c4l1-svg text.m{fill:var(--muted)}
+[id="04-lab-1"] .c4l1-comp{display:grid;gap:5px}
+[id="04-lab-1"] .c4l1-fila{display:grid;grid-template-columns:minmax(120px,170px) 1fr minmax(70px,auto);gap:8px;align-items:center;font:600 .78rem var(--f-display)}
+[id="04-lab-1"] .c4l1-fila i{display:block;height:12px;border-radius:6px;background:var(--line);transition:width .3s}
+[id="04-lab-1"] .c4l1-fila.sel i{background:var(--accent)}
+[id="04-lab-1"] .c4l1-fila output{font-family:var(--f-mono);font-size:.76rem;text-align:right}
+[id="04-lab-1"] .c4l1-fallas{margin:0;padding-left:1.2em;font:500 .92rem/1.45 var(--f-body)}
+@media (prefers-reduced-motion: reduce){[id="04-lab-1"] .c4l1-fila i{transition:none}}
+</style>
+<div class="c4l1-pats btns" id="c4l1-pats" role="group" aria-label="Patrón multiagente"></div>
+<div class="ctls">
+  <label class="ctl">Rondas extra de conversación entre agentes <output id="c4l1-vn"></output><input type="range" id="c4l1-n" min="0" max="5" step="1" value="0"></label>
+  <label class="ctl">Modelo de todos los agentes
+    <select id="c4l1-m"><option value="fast">enterprise-fast (0,20 / 0,80)</option><option value="code">enterprise-code (3 / 15)</option><option value="reasoning" selected>enterprise-reasoning (5 / 25)</option></select></label>
+</div>
+<svg class="c4l1-svg" id="c4l1-svg" viewBox="0 0 620 300" role="img" aria-label="Diagrama de secuencia de los mensajes del patrón elegido entre Celia y los agentes"></svg>
+<div class="readout texto" id="c4l1-out" aria-live="polite"></div>
+<div class="c4l1-comp" id="c4l1-comp"></div>
+<div><b>Dónde puede fallar</b><ul class="c4l1-fallas" id="c4l1-fallas"></ul></div></div><div class="prose"><p>Con dos rondas extra, los agentes como herramientas pasan de 0,125 a unos 0,172 USD, el enjambre sube a unos 0,263 y el equipo con jefe también, mientras un solo agente no cambia. Una conversación entre agentes no es gratis ni siquiera cuando es corta, porque cada mensaje reenvía todo lo anterior. Y no solo es dinero: el equipo de Cognition, que desarrolla un agente de programación, argumenta que los sistemas multiagente son frágiles porque los subagentes toman decisiones sin ver el contexto de los demás. Propone dos principios: compartir el contexto y las trazas completas de los agentes, y recordar que las acciones llevan decisiones implícitas que pueden entrar en conflicto. Es una opinión, no una medición, pero señala el riesgo de fondo.</p><p>La otra cara del costo es el beneficio. Anthropic encontró que un sistema de varios agentes rinde bien en tareas de investigación con partes independientes que se pueden explorar en paralelo, y mal en dominios donde los agentes deben compartir el mismo contexto o tienen muchas dependencias entre sí. Eso nos lleva a la última pregunta.</p></div></section>
+<section><h2>Cuándo no hace falta más de un agente</h2><div class="prose"><p>La regla práctica es empezar por el patrón más simple que cubra el caso. Strands Agents lo dice en su guía de patrones: se parte de un solo agente y se sube un escalón solo cuando hace falta. Un agente con buenas herramientas y buenas instrucciones suele ganarle a un equipo de agentes, que es más caro, más lento y más difícil de probar.</p><p>Conviene <b>dividir en varios agentes</b> cuando se cumple al menos una de estas condiciones:</p><ul><li><b>Permisos distintos.</b> Un agente debe poder leer facturas y otro no. Separarlos pone la frontera de seguridad donde corresponde.</li><li><b>Modelos o costos distintos.</b> Una parte de la tarea se resuelve con <code>enterprise-fast</code> a un precio de 0,20 / 0,80 USD por millón de tokens y otra necesita <code>enterprise-reasoning</code> a 5 / 25.</li><li><b>Contexto que no cabe</b>, con partes independientes: cada subagente trabaja con su propio contexto y devuelve un resumen.</li><li><b>Trabajo en paralelo</b> de partes independientes.</li><li><b>Otra organización o equipo dueño</b> del agente: ahí aparece A2A.</li></ul><p>Y conviene <b>no dividir</b> cuando los pasos comparten mucho contexto, cuando los datos de un paso son la entrada del siguiente sin posibilidad de trabajar en paralelo, o cuando la única razón es que «así se ve más ordenado». Si no puedes decir qué permiso, qué modelo, qué contexto o qué dueño se separa, probablemente es un solo agente.</p><p>Una pregunta final de calidad: ¿el equipo mejora los resultados? No se contesta con una opinión, sino con el banco de pruebas del capítulo 13. Y quién orquesta los subagentes por dentro, con qué reglas, está en <a href="https://aaramirez.github.io/arneses/13-orquestador-y-subagentes.html" target="_blank" rel="noopener">Cómo construir un arnés, capítulo 13</a>.</p><p>Practica ahora la decisión con seis casos de la empresa ficticia.</p></div><div class="lab" id="04-lab-2"><div class="lab-title"><span class="tag">Laboratorio</span><h3>Elige el patrón: para cada caso de la empresa ficticia, decide y compara con la justificación</h3></div><p class="hint">Lee cada caso, elige el patrón y pulsa «Comprobar». Si el patrón que elegiste no es el más simple que cubre el caso, la justificación te dice por qué.</p><style>
+[id="04-lab-2"] .c4l2-casos{display:grid;gap:12px}
+[id="04-lab-2"] .c4l2-caso{border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--card);display:grid;gap:6px}
+[id="04-lab-2"] .c4l2-caso.bien{border-color:var(--good);background:var(--good-soft)}
+[id="04-lab-2"] .c4l2-caso.mal{border-color:var(--warm);background:var(--warm-soft)}
+[id="04-lab-2"] .c4l2-caso p{margin:0;font:500 .95rem/1.45 var(--f-body)}
+[id="04-lab-2"] .c4l2-caso label{display:grid;gap:4px;font:600 .8rem var(--f-display);color:var(--muted)}
+[id="04-lab-2"] .c4l2-just{font:500 .9rem/1.45 var(--f-body)}
+</style>
+<div class="c4l2-casos" id="c4l2-casos"></div>
+<div class="btns"><button type="button" class="primary" id="c4l2-ver">Comprobar mis respuestas</button><button type="button" id="c4l2-reini">Empezar de nuevo</button></div>
+<div class="readout texto" id="c4l2-out" aria-live="polite"></div></div><div class="ml"><b>En la práctica</b><p><b>Datos de los protocolos y frameworks citados</b> (fecha de corte: diciembre de 2026; son ejemplos del mercado, no recomendaciones).</p><div class="tbl"><table><thead><tr><th>Pieza</th><th>Lo verificado</th><th>Fuente</th></tr></thead><tbody><tr><td>A2A</td><td>Especificación 1.0.0 (última versión liberada); proyecto abierto con licencia Apache 2.0, en la Linux Foundation y la Agentic AI Foundation según su repositorio</td><td><a href="https://a2a-protocol.org/latest/specification/" target="_blank" rel="noopener">especificación</a> · <a href="https://github.com/a2aproject/A2A" target="_blank" rel="noopener">repositorio</a></td></tr><tr><td>MCP</td><td>Revisión de la especificación 2026-07-28; JSON-RPC 2.0; herramientas, recursos e indicaciones; extensión de tareas</td><td><a href="https://modelcontextprotocol.io/specification/latest" target="_blank" rel="noopener">especificación</a></td></tr><tr><td>OpenAI Agents SDK</td><td><code>as_tool()</code> y <code>handoffs</code>; probado en este capítulo con <code>openai-agents</code> 0.28.0</td><td><a href="https://openai.github.io/openai-agents-python/handoffs/" target="_blank" rel="noopener">handoffs</a> · <a href="https://openai.github.io/openai-agents-python/agents/" target="_blank" rel="noopener">agentes</a></td></tr><tr><td>Strands Agents</td><td>Agentes como herramientas, <code>GraphBuilder</code>, <code>Swarm</code> y A2A; versión publicada en PyPI al escribir: 1.70.0 (no probada aquí)</td><td><a href="https://strandsagents.com/latest/documentation/docs/user-guide/concepts/multi-agent/multi-agent-patterns/" target="_blank" rel="noopener">patrones</a></td></tr><tr><td>CrewAI</td><td><code>Crew</code>, <code>Process</code> secuencial y jerárquico, <i>Flows</i>; versión publicada en PyPI: 1.15.54 (no probada aquí)</td><td><a href="https://docs.crewai.com/en/concepts/crews" target="_blank" rel="noopener">crews</a></td></tr><tr><td>LangGraph y LangChain</td><td><code>StateGraph</code>; subagentes, traspasos, habilidades y enrutador; LangGraph 1.3.5 en PyPI (no probada aquí)</td><td><a href="https://docs.langchain.com/oss/python/langchain/multi-agent" target="_blank" rel="noopener">multiagente</a></td></tr></tbody></table></div></div><div class="prose"><p>La idea que se lleva este capítulo es una cuenta, no una moda.</p><p><b>Cada agente más es una conversación más que pagar, probar y auditar.</b></p></div><div class="quiz"><h3>Pruébate</h3><details><summary>¿Qué diferencia hay entre agentes como herramientas y traspaso en cuanto a quién conversa con la persona?</summary><p>En agentes como herramientas, el supervisor conserva la conversación y los especialistas solo reciben un encargo y devuelven un resumen. En un traspaso, el nuevo agente toma la conversación con toda la historia.</p></details><details><summary>¿Cómo ve un modelo un traspaso en el OpenAI Agents SDK?</summary><p>Como una herramienta con nombre <code>transfer_to_&lt;nombre_del_agente&gt;</code>. Cuando la llama, el SDK cambia el agente activo.</p></details><details><summary>¿Qué riesgos son propios de un enjambre?</summary><p>Que los agentes se pasen la tarea en círculo, que nadie sea dueño de la respuesta final y que el camino cambie en cada ejecución. Por eso necesita topes de traspasos, pasos y tiempo.</p></details><details><summary>¿Qué puede garantizar un grafo o flujo que los otros patrones no?</summary><p>Dependencias entre pasos, ramas en paralelo que se unen y ciclos con condición de salida y tope, todo escrito en el código.</p></details><details><summary>Según la documentación de A2A, ¿en qué se diferencian A2A y MCP?</summary><p>MCP conecta un agente con sus herramientas y datos (vertical); A2A conecta agentes entre sí (horizontal). Un agente A2A razona, conserva estado y conversa; una herramienta MCP es una función estructurada.</p></details><details><summary>¿Por qué en la tabla del capítulo el grafo gasta menos tokens que los patrones con agentes?</summary><p>Porque el código lee los datos sin pasar por el modelo, y cada llamada al modelo reenvía todo el contexto; con menos llamadas hay menos tokens.</p></details></div><div class="investiga"><h3>Para investigar</h3><p class="hint">Estas preguntas no se responden en el capítulo: búscalas por tu cuenta.</p><ol><li>¿En qué se diferencia JSON-RPC de una API REST, y cuándo conviene cada una?<small>Pista: busca «JSON-RPC vs REST».</small></li><li>¿Qué ventajas y qué desventajas tiene gRPC frente a HTTP con JSON, y qué es Protocol Buffers?<small>Pista: busca «gRPC introduction».</small></li><li>¿Qué son los eventos enviados por el servidor (SSE) y por qué se usan para transmitir respuestas por partes?<small>Pista: busca «Server-Sent Events».</small></li><li>¿Cómo se autentica un agente ante otro agente de otra organización? Investiga OAuth 2.0 y OpenID Connect.<small>Pista: busca «OAuth 2.0 client credentials».</small></li><li>¿Qué es una condición de carrera (<i>race condition</i>) y qué pasa cuando dos agentes editan el mismo archivo a la vez?<small>Pista: busca «race condition concurrent writes».</small></li></ol></div><div class="vids"><span>Para saber más</span><a class="vid" href="https://www.anthropic.com/engineering/multi-agent-research-system" target="_blank" rel="noopener">How we built our multi-agent research system <small>artículo de Anthropic, en inglés</small></a><a class="vid" href="https://cognition.com/blog/dont-build-multi-agents" target="_blank" rel="noopener">Don't Build Multi-Agents <small>artículo de Cognition, en inglés</small></a><a class="vid" href="https://openai.github.io/openai-agents-python/handoffs/" target="_blank" rel="noopener">Handoffs (OpenAI Agents SDK) <small>documentación, en inglés</small></a><a class="vid" href="https://strandsagents.com/latest/documentation/docs/user-guide/concepts/multi-agent/multi-agent-patterns/" target="_blank" rel="noopener">Multi-agent patterns (Strands Agents) <small>documentación, en inglés</small></a><a class="vid" href="https://docs.langchain.com/oss/python/langchain/multi-agent" target="_blank" rel="noopener">Multi-agent (LangChain) <small>documentación, en inglés</small></a><a class="vid" href="https://a2a-protocol.org/latest/topics/a2a-and-mcp/" target="_blank" rel="noopener">A2A y MCP <small>documentación de A2A, en inglés</small></a><a class="vid" href="https://modelcontextprotocol.io/specification/latest" target="_blank" rel="noopener">Especificación de MCP <small>documentación, en inglés</small></a></div></section>
+<label class="got"><input type="checkbox" id="got"> Lo tengo claro</label>
+<nav class="pager" id="pager" aria-label="Capítulo anterior y siguiente"></nav>
+</main>
+</div>
+<footer><span>Generado, editado y curado por <a href="https://www.linkedin.com/in/alexander-ramirez-morales/" target="_blank" rel="noopener">Alexander A. Ramírez M.</a></span><span>El contenido se comparte bajo la licencia <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.es" target="_blank" rel="noopener">CC BY-SA 4.0, Atribución/Reconocimiento-CompartirIgual 4.0 Internacional</a>.</span><span>© 2002–<span data-anio>2026</span> Alexander A. Ramírez M. · <a href="https://www.linkedin.com/in/alexander-ramirez-morales/" target="_blank" rel="noopener">LinkedIn</a> · <a href="https://github.com/aaramirez" target="_blank" rel="noopener">GitHub</a></span><script>document.querySelectorAll('[data-anio]').forEach(function (e) { e.textContent = new Date().getFullYear(); });</script></footer>
+</div>
+<script src="assets/lab.js"></script>
+<script>
+(function(){
+  const $=s=>document.querySelector(s);
+/*SIM*/
+const PRE={fast:[0.2,0.8],code:[3,15],reasoning:[5,25]};
+const SYS=700,PEDIDO=60,CALL=60;
+const R={ind:150,des:350,cam:120,pag:600,rev:220,esc:40};
+function nueva(){return {ll:[],ev:[],ctx:{},t:0};}
+function ini(r,a,n){r.ctx[a]=n;}
+function llamar(r,a,sal){r.ll.push({a:a,ent:r.ctx[a],sal:sal});r.ctx[a]+=sal;r.t+=3;}
+function obs(r,a,n,t){r.ctx[a]+=n;r.t+=(t===undefined?0.5:t);}
+function ev(r,de,a,txt){r.ev.push({de:de,a:a,txt:txt});}
+function herr(r,a,sal,res){llamar(r,a,sal);obs(r,a,res);}
+function datos(r,a){[R.ind,R.ind,R.des,R.cam].forEach(function(k){herr(r,a,CALL,k);});}
+function pagina(r,a){herr(r,a,CALL,R.pag);herr(r,a,CALL,R.rev);herr(r,a,400,R.esc);}
+function rondas(r,x,y,n,txt){for(var i=0;i<n;i++){llamar(r,x,80);obs(r,y,80,0);llamar(r,y,80);obs(r,x,80,0);}}
+var PAT={
+solo:{nombre:'Un solo agente',actores:['Celia','Agente','Herramientas'],corre:function(r,n){
+  ini(r,'ag',900+PEDIDO);ev(r,0,1,'pregunta y pide corregir');
+  datos(r,'ag');ev(r,1,2,'4 consultas de datos');
+  pagina(r,'ag');ev(r,1,2,'leer, revisar y escribir la página');
+  llamar(r,'ag',350);ev(r,1,0,'respuesta final');}},
+tools:{nombre:'Agentes como herramientas',actores:['Celia','Supervisor','Analista','Revisor'],corre:function(r,n){
+  ini(r,'sup',SYS+PEDIDO);ev(r,0,1,'pregunta y pide corregir');
+  llamar(r,'sup',80);ev(r,1,2,'encargo: explicar la caída');
+  ini(r,'an',SYS+80);datos(r,'an');llamar(r,'an',300);ev(r,2,1,'resumen del análisis');obs(r,'sup',300,0);
+  llamar(r,'sup',80);ev(r,1,3,'encargo: corregir la página');
+  ini(r,'rev',SYS+80);pagina(r,'rev');llamar(r,'rev',250);ev(r,3,1,'resumen del cambio');obs(r,'sup',250,0);
+  rondas(r,'sup','an',n);for(var i=0;i<Math.min(n,3);i++)ev(r,1,2,'ronda '+(i+1)+': ¿seguro?');
+  llamar(r,'sup',350);ev(r,1,0,'respuesta final');}},
+hand:{nombre:'Traspaso',actores:['Celia','Recepción','Analista','Revisor'],corre:function(r,n){
+  ini(r,'rec',SYS+PEDIDO);ev(r,0,1,'pregunta y pide corregir');
+  llamar(r,'rec',50);ev(r,1,2,'traspaso: transfer_to_analista');
+  ini(r,'an',r.ctx.rec);datos(r,'an');llamar(r,'an',300);llamar(r,'an',50);ev(r,2,3,'traspaso con toda la historia');
+  ini(r,'rev',r.ctx.an);pagina(r,'rev');
+  rondas(r,'rev','an',n);for(var i=0;i<Math.min(n,3);i++)ev(r,3,2,'ronda '+(i+1)+': ¿confirmas?');
+  llamar(r,'rev',350);ev(r,3,0,'respuesta final');}},
+swarm:{nombre:'Enjambre',actores:['Celia','Analista','Revisor','Redactor'],corre:function(r,n){
+  ini(r,'an',SYS+PEDIDO);ev(r,0,1,'pregunta y pide corregir');
+  datos(r,'an');llamar(r,'an',300);llamar(r,'an',50);ev(r,1,2,'pasa la tarea al revisor');
+  ini(r,'rev',r.ctx.an);pagina(r,'rev');llamar(r,'rev',60);ev(r,2,1,'¿confirmas la causa?');
+  obs(r,'an',150,0);llamar(r,'an',100);ev(r,1,2,'confirma');obs(r,'rev',100,0);
+  rondas(r,'an','rev',n);for(var i=0;i<Math.min(n,3);i++)ev(r,2,1,'ronda '+(i+1)+': ¿y ahora?');
+  llamar(r,'rev',50);ev(r,2,3,'pasa la redacción');
+  ini(r,'red',r.ctx.rev);llamar(r,'red',350);ev(r,3,0,'respuesta final');}},
+grafo:{nombre:'Grafo con ramas en paralelo',actores:['Celia','Código','Analista','Revisor','Redactor'],corre:function(r,n){
+  ev(r,0,1,'pregunta y pide corregir');var t0=r.t;
+  ini(r,'an',SYS+PEDIDO+150+150+350+120);llamar(r,'an',300);ev(r,1,2,'datos ya leídos');ev(r,2,1,'análisis');var tA=r.t-t0;r.t=t0;
+  ini(r,'rev',SYS+PEDIDO+R.pag+R.rev);llamar(r,'rev',400);for(var i=0;i<n;i++){obs(r,'rev',R.rev,1);llamar(r,'rev',400);}
+  ev(r,1,3,'página y hallazgos');ev(r,3,1,'página corregida');var tB=r.t-t0;
+  r.t=t0+Math.max(tA,tB)+1;ev(r,1,1,'');r.ev.pop();
+  ev(r,1,4,'análisis y cambio');ini(r,'red',SYS+PEDIDO+300+400);llamar(r,'red',350);ev(r,4,0,'respuesta final');}},
+crew:{nombre:'Equipo con roles (jefe)',actores:['Celia','Jefe','Analista','Revisor','Redactor'],corre:function(r,n){
+  ini(r,'jefe',900+PEDIDO);ev(r,0,1,'pregunta y pide corregir');llamar(r,'jefe',200);
+  llamar(r,'jefe',80);ev(r,1,2,'delegar: explicar la caída');
+  ini(r,'an',SYS+400+80);datos(r,'an');llamar(r,'an',300);ev(r,2,1,'resultado');obs(r,'jefe',300,0);llamar(r,'jefe',60);
+  llamar(r,'jefe',80);ev(r,1,3,'delegar: corregir la página');
+  ini(r,'rev',SYS+400+80);pagina(r,'rev');llamar(r,'rev',250);ev(r,3,1,'resultado');obs(r,'jefe',250,0);llamar(r,'jefe',60);
+  rondas(r,'jefe','an',n);for(var i=0;i<Math.min(n,3);i++)ev(r,1,2,'ronda '+(i+1)+': ¿lo revisas?');
+  llamar(r,'jefe',80);ev(r,1,4,'delegar: redactar');
+  ini(r,'red',SYS+400+80+300+250);llamar(r,'red',350);ev(r,4,1,'resultado');obs(r,'jefe',350,0);llamar(r,'jefe',100);ev(r,1,0,'respuesta final');}}
+};
+function simular(k,alias,n){var r=nueva();PAT[k].corre(r,n);var e=0,s=0;r.ll.forEach(function(l){e+=l.ent;s+=l.sal;});
+  var p=PRE[alias];return {ll:r.ll.length,ent:e,sal:s,usd:e*p[0]/1e6+s*p[1]/1e6,t:r.t,ev:r.ev};}
+
+/*FIN*/
+  const FALLAS={
+    solo:['Un solo contexto que crece: cada llamada reenvía todo lo anterior.','Todas las herramientas y todos los permisos quedan juntos en un agente.','Si se equivoca a mitad de camino, nadie lo revisa.'],
+    tools:['El supervisor es un punto único: si elige mal a quién llamar, nada lo corrige.','Cada resumen pierde detalle y puede perder justo el dato clave.','Cada llamada extra se paga y suma latencia.'],
+    hand:['La historia completa viaja con cada traspaso: el contexto no se reinicia.','Hay que definir qué pasa si nadie recibe el traspaso o si hay que devolverlo.','Cada agente debe saber cuándo entregar el control.'],
+    swarm:['Sin jefe, dos agentes pueden pasarse la tarea en círculo.','Nadie es dueño de la respuesta final.','El camino cambia de una ejecución a otra: difícil de reproducir y de auditar.'],
+    grafo:['Los pasos se escribieron de antemano: una pregunta imprevista no cabe.','Las ramas en paralelo no se ven entre sí: no comparten contexto.','Más código que mantener cuando cambia el proceso.'],
+    crew:['Los roles inflan las instrucciones de cada agente.','El jefe revisa cada tarea: más conversaciones y más costo.','Sin un tope de rondas, los agentes pueden debatir sin fin.']
+  };
+  const ORD=['solo','tools','hand','swarm','grafo','crew'];
+  let sel='tools';
+  const fmt=(x,d)=>x.toFixed(d).replace('.',',');
+  const miles=n=>String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g,'.');
+  $('#c4l1-pats').innerHTML=ORD.map(k=>`<button type="button" data-k="${k}" aria-pressed="${k===sel}">${PAT[k].nombre}</button>`).join('');
+  function dibujar(k,ev){
+    const A=PAT[k].actores,na=A.length,W=620,x0=60,dx=(W-120)/(na-1);
+    const X=i=>x0+i*dx,H=70+Math.max(ev.length,1)*24;
+    let s='';
+    A.forEach((a,i)=>{s+=`<rect x="${X(i)-42}" y="6" width="84" height="26" rx="8" style="fill:var(--card);stroke:var(--line)"/><text x="${X(i)}" y="23" text-anchor="middle" class="b">${a}</text><line x1="${X(i)}" y1="34" x2="${X(i)}" y2="${H-14}" style="stroke:var(--line);stroke-dasharray:3 5"/>`;});
+    ev.forEach((e,j)=>{
+      const y=60+j*24,a=X(e.de),b=X(e.a),c=(e.a===0||e.de===0)?'var(--good)':'var(--c-tra)';
+      s+=`<line x1="${a}" y1="${y}" x2="${b}" y2="${y}" style="stroke:${c};stroke-width:2"/>`;
+      const d=b>a?1:-1;s+=`<path d="M${b} ${y} l${-7*d} -4 v8z" style="fill:${c}"/>`;
+      s+=`<text x="${(a+b)/2}" y="${y-5}" text-anchor="middle">${j+1}. ${e.txt}</text>`;
+    });
+    const svg=$('#c4l1-svg');svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.innerHTML=s;
+  }
+  function pintar(){
+    const n=+$('#c4l1-n').value,al=$('#c4l1-m').value;
+    $('#c4l1-vn').textContent=n;
+    document.querySelectorAll('#c4l1-pats button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===sel));
+    const R={};ORD.forEach(k=>R[k]=simular(k,al,n));
+    const r=R[sel];dibujar(sel,r.ev);
+    const rel=r.usd/R.solo.usd;
+    const extra=(n>0&&(sel==='solo'))?'<span>Un solo agente no tiene con quién conversar: las rondas no le afectan.</span>':(n>0&&sel==='grafo'?'<span>En el grafo, cada ronda es un ciclo de corrección: una sola llamada, con tope fijado en el código.</span>':'');
+    $('#c4l1-out').innerHTML=`<span class="big">${PAT[sel].nombre}</span><span><b>${r.ll}</b> llamadas al modelo · <b>${miles(r.ent+r.sal)}</b> tokens (${miles(r.ent)} de entrada, ${miles(r.sal)} de salida) · <b>$ ${fmt(r.usd,3)}</b> · unos <b>${fmt(r.t,0)} s</b></span><span class="${rel>1.5?'warn':''}">Frente a un solo agente: ${fmt(rel,2)} veces el costo.</span>${extra}<span>Reglas: instrucciones de 700 tokens por agente; cada llamada reenvía todo el contexto del agente; un traspaso copia la historia; un agente-herramienta solo recibe el encargo.</span>`;
+    const mx=Math.max(...ORD.map(k=>R[k].usd));
+    $('#c4l1-comp').innerHTML=ORD.map(k=>`<div class="c4l1-fila${k===sel?' sel':''}"><span>${PAT[k].nombre}</span><span><i style="width:${R[k].usd/mx*100}%"></i></span><output>$ ${fmt(R[k].usd,3)}</output></div>`).join('');
+    $('#c4l1-fallas').innerHTML=FALLAS[sel].map(t=>`<li>${t}</li>`).join('');
+  }
+  $('#c4l1-pats').addEventListener('click',e=>{const b=e.target.closest('button');if(b){sel=b.dataset.k;pintar();}});
+  $('#c4l1-n').addEventListener('input',pintar);$('#c4l1-m').addEventListener('change',pintar);
+  pintar();
+})();
+</script>
+<script>
+(function(){
+  const $=s=>document.querySelector(s);
+  const OP=[['','Elige un patrón…'],['solo','Un solo agente con herramientas'],['tools','Agentes como herramientas (supervisor)'],['hand','Traspaso (handoff)'],['swarm','Enjambre (swarm)'],['grafo','Grafo o flujo de trabajo'],['crew','Equipo con roles (crew)'],['a2a','A2A con un agente de otra organización']];
+  const N=Object.fromEntries(OP.map(([k,n])=>[k,n]));
+  const C=[
+    {t:'Celia pregunta por qué bajó la resolución en el primer contacto en noviembre. Hay tres herramientas de datos y una sola pregunta.',ok:['solo'],j:'Es una tarea con un solo contexto y pocas herramientas. Un agente con buenas herramientas resuelve esto; sumar agentes solo agregaría conversaciones que pagar y auditar.'},
+    {t:'En el chat de atención, una persona que cambia de plan pregunta de pronto por un cobro raro. El especialista de facturación debe seguir la conversación con ella directamente.',ok:['hand'],j:'Cambia quién conversa con la persona: el especialista toma la conversación completa. Eso es un traspaso; con agentes como herramientas, la persona seguiría hablando con quien la recibió.'},
+    {t:'Celia quiere una sola respuesta que combine la explicación del indicador y la revisión de la página, con un único punto de contacto, y cada especialista usa su propio modelo (reasoning y code).',ok:['tools','grafo'],j:'Un supervisor que llama a los especialistas como herramientas conserva un solo punto de contacto y une los resultados. Si los dos pasos son siempre los mismos y se pueden correr a la vez, un grafo con ramas en paralelo también sirve y cuesta menos.'},
+    {t:'Corregir la página de ayuda: revisar, corregir y volver a revisar hasta cero hallazgos, y luego esperar la aprobación de Celia antes de publicar.',ok:['grafo'],j:'Hay un ciclo con condición de salida y una compuerta humana: dependencias y transiciones que el código debe garantizar. Es el caso típico del grafo o flujo de trabajo.'},
+    {t:'La empresa quiere encargarle una visita de instalación a un agente de un contratista: otra organización, otro sistema, que pregunte datos faltantes y responda horas después.',ok:['a2a'],j:'Es un agente que le habla a otro agente de otra organización, con una tarea que tarda y puede pedir información: A2A. Si fuera una función sin estado, bastaría una herramienta MCP.'},
+    {t:'Una caída de servicio que nadie ha visto antes: no se sabe qué especialista hará falta ni en qué orden, y varios agentes con especialidades distintas deben explorar.',ok:['swarm'],j:'Es un problema abierto y exploratorio donde conviene que los especialistas se pasen la tarea según lo que encuentren. Con riesgo: sin jefe puede haber vueltas en círculo, así que hacen falta topes de pasos y tiempo.'}
+  ];
+  const cont=$('#c4l2-casos');
+  cont.innerHTML=C.map((c,i)=>`<div class="c4l2-caso" id="c4l2-c${i}"><p><b>Caso ${i+1}.</b> ${c.t}</p><label>Tu patrón<select id="c4l2-s${i}">${OP.map(([k,n])=>`<option value="${k}">${n}</option>`).join('')}</select></label><div class="c4l2-just" id="c4l2-j${i}" hidden></div></div>`).join('');
+  function ver(){
+    let bien=0,vacias=0;
+    C.forEach((c,i)=>{
+      const v=$('#c4l2-s'+i).value,box=$('#c4l2-c'+i),j=$('#c4l2-j'+i);
+      box.classList.remove('bien','mal');
+      if(!v){vacias++;j.hidden=true;return;}
+      const ok=c.ok.includes(v);if(ok)bien++;
+      box.classList.add(ok?'bien':'mal');
+      j.hidden=false;j.innerHTML=(ok?'<b>Bien.</b> ':'<b>Mejor: '+c.ok.map(k=>N[k]).join(' o ')+'.</b> ')+c.j;
+    });
+    $('#c4l2-out').innerHTML=vacias?`<span>Te faltan ${vacias} caso${vacias>1?'s':''} por responder.</span>`:`<span class="big ${bien>=5?'ok':''}">${bien} de ${C.length} casos bien</span><span>${bien===C.length?'Elegiste el patrón más simple que cubre cada caso.':'Lee la justificación de los casos marcados y prueba de nuevo. Regla útil: empieza por el patrón más simple que cubra el caso.'}</span>`;
+  }
+  $('#c4l2-ver').addEventListener('click',ver);
+  $('#c4l2-reini').addEventListener('click',()=>{C.forEach((c,i)=>{$('#c4l2-s'+i).value='';$('#c4l2-c'+i).classList.remove('bien','mal');$('#c4l2-j'+i).hidden=true;});$('#c4l2-out').innerHTML='';});
+})();
+</script>
+</body>
+</html>

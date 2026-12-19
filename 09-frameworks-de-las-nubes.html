@@ -1,0 +1,886 @@
+<!doctype html>
+<html lang="es">
+<head>
+<!-- Google Tag Manager -->
+<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+})(window,document,'script','dataLayer','GTM-KX76XF8R');</script>
+<!-- End Google Tag Manager -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Microsoft y Google · Frameworks de agentes · Frameworks de agentes</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="Cómo elegir el framework con que se construyen los agentes de una empresa sin quedar atado a él: las capas que se confunden (framework, harness, runtime y plataforma), las dos filosofías (decide el modelo o decide el grafo), los patrones multiagente, ocho frameworks del mercado con sus fortalezas y riesgos, lo que ninguno trae, la matriz ponderada, la prueba de concepto reproducible y el contrato común que permite cambiar de runtime.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=JetBrains+Mono:wght@400;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400;1,8..60,600&display=swap">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<!-- Google Tag Manager (noscript) -->
+<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-KX76XF8R"
+height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+<!-- End Google Tag Manager (noscript) -->
+<div class="wrap" data-page="frameworks-de-las-nubes">
+<header class="topbar"><a class="brand" href="index.html">Frameworks de <b>agentes</b></a><span class="eyebrow">Curso visual e interactivo · Datos e inteligencia artificial</span><a class="al-sitio" href="https://aaramirez.github.io/">← Todos los cursos</a></header>
+<div class="layout">
+<nav class="toc" id="toc" aria-label="Ruta de aprendizaje"></nav>
+<main>
+<header class="page-head"><span class="num">CAPÍTULO 09 DE 14</span><h1>Los frameworks de las nubes: Microsoft Agent Framework y Google ADK</h1><p class="lede">Dos frameworks que nacieron dentro de una nube y se nota: Microsoft Agent Framework trae middleware, flujos y una extensión de ejecución durable pensados para Azure; Google ADK trae agentes de flujo, sesiones, artefactos y un registro de skills pensados para Google Cloud. Los dos corren fuera de su nube. La pregunta es cuánto de lo que adoptas es de la biblioteca y cuánto del servicio.</p><p class="descargas"><a href="09-frameworks-de-las-nubes.md" download>Descargar en Markdown (.md)</a><a href="curso-completo.md" download>El curso completo (.md)</a></p></header>
+<section><div class="prose"><p>Los capítulos 5 a 8 recorrieron frameworks que nacieron como bibliotecas. Los dos de este capítulo nacieron en una <b>nube</b> (<i>cloud</i>, el servicio de computación que alquila un proveedor grande) y están pensados para integrarse con ella. Eso tiene una ventaja concreta, que muchas cosas ya vienen conectadas, y un costo que se paga más tarde, al salir. El capítulo los mira con las mismas preguntas del resto del curso y separa en cada uno lo que es del <b>SDK</b> (<i>Software Development Kit</i>, el kit de programación que se instala con <code>pip</code> y corre en tu proceso) de lo que es del servicio, que es la distinción del capítulo 1 aplicada a dos casos reales.</p></div><div class="ml"><b>En la práctica</b><p><b>Ficha de Microsoft Agent Framework (fecha de corte: diciembre de 2026).</b></p><div class="tbl"><table><thead><tr><th>Dato</th><th>Valor verificado</th></tr></thead><tbody><tr><td>Qué es</td><td>Framework para programar agentes y flujos multiagente, y un agente «harness» ya armado para tareas largas</td></tr><tr><td>Versión probada aquí</td><td><code>agent-framework</code> 1.29.0 (Python); en esa versión, <code>agent-framework-core</code> 1.29.0 trae el núcleo</td></tr><tr><td>Licencia</td><td>MIT</td></tr><tr><td>Lenguajes</td><td>Python y C# (.NET); Go, en un repositorio aparte y en vista previa pública</td></tr><tr><td>Origen</td><td>Microsoft; sucesor declarado de Semantic Kernel y AutoGen</td></tr><tr><td>Enlace oficial</td><td><a href="https://learn.microsoft.com/en-us/agent-framework/overview/" target="_blank" rel="noopener">learn.microsoft.com/agent-framework</a></td></tr></tbody></table></div><p><b>Ficha de Google ADK (fecha de corte: diciembre de 2026).</b></p><div class="tbl"><table><thead><tr><th>Dato</th><th>Valor verificado</th></tr></thead><tbody><tr><td>Qué es</td><td>Kit de desarrollo de agentes (<i>Agent Development Kit</i>): agentes, flujos, sesiones, herramientas y evaluación</td></tr><tr><td>Versión probada aquí</td><td><code>google-adk</code> 2.17.1 (Python)</td></tr><tr><td>Licencia</td><td>Apache 2.0</td></tr><tr><td>Lenguajes</td><td>Python, TypeScript, Go, Java y Kotlin, con funciones que no son las mismas en cada uno</td></tr><tr><td>Origen</td><td>Google; la documentación oficial se mudó a <code>adk.dev</code> (la dirección anterior, <code>google.github.io/adk-docs</code>, redirige)</td></tr><tr><td>Enlace oficial</td><td><a href="https://adk.dev/" target="_blank" rel="noopener">adk.dev</a></td></tr></tbody></table></div><p>Son ejemplos del mercado, no recomendaciones. Las dos versiones se instalaron y se probaron en este curso; los nombres de clases cambian entre versiones, así que fija la versión antes de copiar nada.</p></div></section>
+<section><h2>Microsoft Agent Framework: la unión de Semantic Kernel y AutoGen</h2><div class="prose"><p>Para entender de dónde viene <b>Microsoft Agent Framework</b> (<i>Microsoft Agent Framework</i>, MAF) hay que conocer a sus dos padres. <b>Semantic Kernel</b> era la biblioteca de Microsoft para meter modelos de lenguaje dentro de aplicaciones empresariales: filtros, telemetría, tipos, muchos proveedores. <b>AutoGen</b> era el proyecto de investigación para conversaciones entre varios agentes. La documentación oficial lo dice sin rodeos: Agent Framework es el <b>sucesor directo</b> de los dos, creado por los mismos equipos, y combina las abstracciones simples de AutoGen para uno o varios agentes con las funciones empresariales de Semantic Kernel (estado por sesión, tipado, filtros, telemetría). Además agrega algo que ninguno tenía: <b>flujos de trabajo basados en grafos</b> (<i>workflows</i>) para controlar explícitamente el recorrido de varios agentes. Hay guías de migración desde los dos.</p></div><div class="analogia"><b>Imagínalo así</b><p>Imagina que una empresa tenía dos departamentos: uno de integración, que sabía conectar sistemas con reglas y bitácoras, y otro de investigación, que sabía hacer conversar a varios especialistas. Un día los fusionan bajo una sola dirección. El resultado hereda las dos culturas: el rigor del primero y la flexibilidad del segundo. Quien tenía procesos en cualquiera de los dos departamentos recibe una guía para mudarse al nuevo.</p></div><div class="prose"><p>Ese pasado tiene una consecuencia práctica: si buscas ejemplos en internet, encontrarás código de Semantic Kernel y de AutoGen que ya no es el camino recomendado. Lo vigente está en el sitio oficial y en el repositorio <code>microsoft/agent-framework</code>.</p><p>Según la documentación, el framework se organiza en cuatro áreas. Los <b>agentes</b> son los individuales: usan un modelo, llaman herramientas (incluidos servidores <b>MCP</b>, <i>Model Context Protocol</i>, el protocolo para conectar herramientas del capítulo 4) y generan respuestas; el modelo puede ser de Microsoft Foundry, Azure OpenAI, OpenAI, Anthropic, Ollama y otros. El <b>agente harness</b> (<i>Harness Agent</i>) es un agente con opiniones y «baterías incluidas» para tareas largas: planificación y lista de pendientes, compactación de contexto, archivos y memoria, aprobación de herramientas del tipo «no volver a preguntar» y observabilidad (es la idea de <i>harness</i> del capítulo 1). Los <b>flujos</b> conectan agentes y funciones con caminos de ejecución explícitos. Las <b>integraciones</b> son las conexiones con proveedores de modelos, servicios de agentes, herramientas, almacenes de contexto y marcos de interfaz. La observabilidad usa <b>OpenTelemetry</b> (<i>OpenTelemetry</i>, el estándar abierto de trazas y métricas que vio el capítulo 2).</p></div><figure class="fig fig-arquitectura" id="09-diagrama-1"><div class="lienzo"><svg viewBox="0 0 760 420" role="img" aria-label="Arquitectura de Microsoft Agent Framework: a la izquierda Semantic Kernel y AutoGen, de donde viene; en el centro el SDK con agentes, agente harness, flujos, sesión, proveedores de contexto, middleware, clientes de modelo, herramientas, trazas y puntos de control; a la derecha las integraciones opcionales: Microsoft Foundry, la extensión Durable Task, almacenes de memoria y servidores de agentes">
+  <defs>
+    <marker id="d91-m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker><marker id="d91-r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-red"/></marker>
+  </defs>
+  <text x="14" y="24" class="t t-xs t-b t-m" text-anchor="start">DE DÓNDE VIENE</text>
+  <rect x="14" y="40" width="150" height="70" rx="8" class="caja"/>
+  <text x="89.0" y="65.0" class="t t-b" text-anchor="middle">Semantic Kernel</text>
+  <text x="89.0" y="79.0" class="t t-s" text-anchor="middle">integración</text>
+  <text x="89.0" y="93.0" class="t t-s" text-anchor="middle">empresarial</text>
+  <rect x="14" y="130" width="150" height="70" rx="8" class="caja"/>
+  <text x="89.0" y="155.0" class="t t-b" text-anchor="middle">AutoGen</text>
+  <text x="89.0" y="169.0" class="t t-s" text-anchor="middle">colaboración entre</text>
+  <text x="89.0" y="183.0" class="t t-s" text-anchor="middle">agentes</text>
+  <path d="M164 75 H196" class="ln" style="stroke-width:1.8" marker-end="url(#d91-m)"/>
+  <path d="M164 165 H180 V120 H196" class="ln" style="stroke-width:1.8" marker-end="url(#d91-m)"/>
+  <rect x="198" y="14" width="400" height="392" rx="12" class="c-red"/>
+  <text x="212" y="36" class="t t-xs t-b k-red" text-anchor="start">EL SDK · se instala con pip y corre en tu proceso</text>
+  <rect x="212" y="50" width="120" height="58" rx="8" class="caja"/>
+  <text x="272.0" y="69.0" class="t t-b" text-anchor="middle">Agent</text>
+  <text x="272.0" y="83.0" class="t t-s" text-anchor="middle">modelo, reglas y</text>
+  <text x="272.0" y="97.0" class="t t-s" text-anchor="middle">herramientas</text>
+  <rect x="340" y="50" width="120" height="58" rx="8" class="caja"/>
+  <text x="400.0" y="69.0" class="t t-b" text-anchor="middle">Harness Agent</text>
+  <text x="400.0" y="83.0" class="t t-s" text-anchor="middle">planifica, compacta</text>
+  <text x="400.0" y="97.0" class="t t-s" text-anchor="middle">y recuerda</text>
+  <rect x="468" y="50" width="118" height="58" rx="8" class="caja"/>
+  <text x="527.0" y="69.0" class="t t-b" text-anchor="middle">Workflow</text>
+  <text x="527.0" y="83.0" class="t t-s" text-anchor="middle">ejecutores y</text>
+  <text x="527.0" y="97.0" class="t t-s" text-anchor="middle">aristas</text>
+  <text x="212" y="134" class="t t-xs t-b t-m" text-anchor="start">PIEZAS DE BASE QUE ATRAVIESAN TODO</text>
+  <rect x="212" y="144" width="120" height="54" rx="8" class="caja"/>
+  <text x="272.0" y="168.0" class="t t-b" text-anchor="middle">Sesión</text>
+  <text x="272.0" y="182.0" class="t t-s" text-anchor="middle">AgentSession</text>
+  <rect x="340" y="144" width="120" height="54" rx="8" class="caja"/>
+  <text x="400.0" y="168.0" class="t t-b" text-anchor="middle">Proveedores</text>
+  <text x="400.0" y="182.0" class="t t-s" text-anchor="middle">de contexto</text>
+  <rect x="468" y="144" width="118" height="54" rx="8" class="caja"/>
+  <text x="527.0" y="161.0" class="t t-b" text-anchor="middle">Middleware</text>
+  <text x="527.0" y="175.0" class="t t-s" text-anchor="middle">agente, función</text>
+  <text x="527.0" y="189.0" class="t t-s" text-anchor="middle">y chat</text>
+  <rect x="212" y="208" width="120" height="54" rx="8" class="caja"/>
+  <text x="272.0" y="232.0" class="t t-b" text-anchor="middle">Clientes de</text>
+  <text x="272.0" y="246.0" class="t t-s" text-anchor="middle">modelo</text>
+  <rect x="340" y="208" width="120" height="54" rx="8" class="caja"/>
+  <text x="400.0" y="232.0" class="t t-b" text-anchor="middle">Herramientas</text>
+  <text x="400.0" y="246.0" class="t t-s" text-anchor="middle">y servidores MCP</text>
+  <rect x="468" y="208" width="118" height="54" rx="8" class="caja"/>
+  <text x="527.0" y="232.0" class="t t-b" text-anchor="middle">Trazas</text>
+  <text x="527.0" y="246.0" class="t t-s" text-anchor="middle">OpenTelemetry</text>
+  <text x="212" y="290" class="t t-xs t-b t-m" text-anchor="start">PUNTOS DE CONTROL</text>
+  <rect x="212" y="300" width="374" height="40" rx="8" class="caja"/>
+  <text x="399.0" y="324.0" class="t t-s" text-anchor="middle">los flujos guardan su estado en la frontera de cada superpaso</text>
+  <text x="405" y="366" class="t t-s t-m" text-anchor="middle">Todo este recuadro corre sin cuenta de Azure:</text>
+  <text x="405" y="382" class="t t-s t-m" text-anchor="middle">el modelo puede ser cualquier endpoint compatible.</text>
+  <rect x="620" y="14" width="126" height="392" rx="12" class="d-sis"/>
+  <text x="633" y="36" class="t t-xs t-b k-sis" text-anchor="start">SE CONECTA</text>
+  <text x="633" y="49" class="t t-xs t-m" text-anchor="start">(opcional)</text>
+  <rect x="630" y="66" width="106" height="76" rx="8" class="caja"/>
+  <text x="683.0" y="94.0" class="t t-s" text-anchor="middle">Microsoft</text>
+  <text x="683.0" y="108.0" class="t t-s" text-anchor="middle">Foundry y</text>
+  <text x="683.0" y="122.0" class="t t-s" text-anchor="middle">otros modelos</text>
+  <rect x="630" y="160" width="106" height="76" rx="8" class="caja"/>
+  <text x="683.0" y="188.0" class="t t-s" text-anchor="middle">Extensión</text>
+  <text x="683.0" y="202.0" class="t t-s" text-anchor="middle">Durable Task</text>
+  <text x="683.0" y="216.0" class="t t-s" text-anchor="middle">(repo aparte)</text>
+  <rect x="630" y="254" width="106" height="76" rx="8" class="caja"/>
+  <text x="683.0" y="282.0" class="t t-s" text-anchor="middle">Memoria: Redis,</text>
+  <text x="683.0" y="296.0" class="t t-s" text-anchor="middle">Cosmos, Azure</text>
+  <text x="683.0" y="310.0" class="t t-s" text-anchor="middle">AI Search</text>
+  <rect x="630" y="348" width="106" height="46" rx="8" class="caja"/>
+  <text x="683.0" y="368.0" class="t t-s" text-anchor="middle">Agent Server,</text>
+  <text x="683.0" y="382.0" class="t t-s" text-anchor="middle">A2A, UI</text>
+  <path d="M598 104 H628" class="ln ln-d" style="stroke-width:1.6" marker-end="url(#d91-m)"/>
+  <path d="M598 198 H628" class="ln ln-d" style="stroke-width:1.6" marker-end="url(#d91-m)"/>
+  <path d="M598 292 H628" class="ln ln-d" style="stroke-width:1.6" marker-end="url(#d91-m)"/>
+  <path d="M598 371 H628" class="ln ln-d" style="stroke-width:1.6" marker-end="url(#d91-m)"/>
+</svg></div><figcaption><b>Microsoft Agent Framework en una vista.</b> A la izquierda, los dos proyectos de los que viene. En el centro, el SDK (franja azul): agentes, el agente harness, flujos con ejecutores y aristas, y las piezas de base que atraviesan todo: sesión, proveedores de contexto, middleware y trazas. A la derecha, lo que se conecta por una integración (franja ladrillo): modelos y servicios de Microsoft Foundry, la extensión de ejecución durable y los almacenes de memoria. Las flechas punteadas son opcionales: el SDK corre sin ninguna de ellas.</figcaption></figure><div class="prose"><p>La relación con la <b>fecha</b> importa tanto como la arquitectura. El framework es joven, publica versiones con frecuencia y muchos de sus paquetes de integración todavía llevan marca de <b>beta</b> (en el paquete probado, por ejemplo, varios llevan versiones <code>1.0.0b…</code> mientras el núcleo ya está en 1.29). Por eso la ficha pide fijar la versión. También conviene saber que <code>pip install agent-framework</code> instala el conjunto completo de paquetes de integración (decenas de dependencias); el núcleo se instala solo con <code>pip install agent-framework-core</code>, y eso es lo que usa la práctica de este capítulo.</p></div></section>
+<section><h2>Middleware, proveedores de contexto y ejecución durable en Azure</h2><div class="prose"><p>La sección 6 del capítulo 2 explicó dónde se interviene en un agente: ganchos, <i>middleware</i> y barreras. MAF lo resuelve con <b>middleware</b> (<i>middleware</i>, código que envuelve una operación y puede mirarla, cambiarla o cancelarla) de tres clases según qué envuelve:</p><ul><li><b>Middleware de agente</b> (<code>AgentMiddleware</code>): envuelve la corrida completa. Ve los mensajes que entran y puede cambiar o reemplazar la respuesta.</li><li><b>Middleware de función</b> (<code>FunctionMiddleware</code>): envuelve cada llamada a una herramienta. Es el lugar natural para validar argumentos, registrar o bloquear una escritura.</li><li><b>Middleware de chat</b> (<code>ChatMiddleware</code>): envuelve cada llamada al modelo, incluidas las que devuelven al modelo el resultado de una herramienta.</li></ul><p>Cada uno se puede escribir como función con el decorador correspondiente (<code>@agent_middleware</code>, <code>@function_middleware</code>, <code>@chat_middleware</code>) o como clase con un método <code>process</code>. Los de una misma clase forman una cadena en la que cada eslabón llama a <code>call_next()</code> para seguir. Si no la llama, la corrida se corta ahí; y se puede cortar de forma explícita con <code>MiddlewareTermination</code>. El de nivel de agente envuelve al de nivel de corrida, así que con <code>[A1, A2]</code> en el agente y <code>[R1, R2]</code> en la corrida el orden de entrada es A1, A2, R1, R2, y la salida es la inversa.</p></div><figure class="fig fig-flujo" id="09-diagrama-2"><div class="lienzo"><svg viewBox="0 0 760 478" role="img" aria-label="Diagrama de secuencia del middleware de Microsoft Agent Framework: la aplicación llama a agente.run; entra el middleware de agente; el cliente de chat llama al modelo, cuyo middleware de chat corre en cada llamada; el modelo propone dos herramientas; cada una pasa por el middleware de función antes de ejecutarse; los resultados vuelven y el modelo da el texto final, que sale por el middleware de agente">
+  <defs>
+    <marker id="d92-m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker><marker id="d92-r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-red"/></marker><marker id="d92-t" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-tra"/></marker><marker id="d92-e" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-enl"/></marker><marker id="d92-s" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-sis"/></marker>
+  </defs>
+  <rect x="5" y="14" width="130" height="46" rx="10" class="caja"/>
+  <text x="70" y="34" class="t t-b " text-anchor="middle">Aplicación</text>
+  <text x="70" y="51" class="t t-s t-m" text-anchor="middle">quien llama</text>
+  <line x1="70" y1="60" x2="70" y2="452" class="vida" style="stroke-width:1.4"/>
+  <rect x="160" y="14" width="130" height="46" rx="10" class="c-red"/>
+  <text x="225" y="34" class="t t-b k-red" text-anchor="middle">Middleware</text>
+  <text x="225" y="51" class="t t-s t-m" text-anchor="middle">de agente</text>
+  <line x1="225" y1="60" x2="225" y2="452" class="vida" style="stroke-width:1.4"/>
+  <rect x="315" y="14" width="130" height="46" rx="10" class="c-apl"/>
+  <text x="380" y="34" class="t t-b k-apl" text-anchor="middle">Cliente de chat</text>
+  <text x="380" y="51" class="t t-s t-m" text-anchor="middle">y su middleware</text>
+  <line x1="380" y1="60" x2="380" y2="452" class="vida" style="stroke-width:1.4"/>
+  <rect x="470" y="14" width="130" height="46" rx="10" class="c-tra"/>
+  <text x="535" y="34" class="t t-b k-tra" text-anchor="middle">Modelo</text>
+  <text x="535" y="51" class="t t-s t-m" text-anchor="middle">propone</text>
+  <line x1="535" y1="60" x2="535" y2="452" class="vida" style="stroke-width:1.4"/>
+  <rect x="625" y="14" width="130" height="46" rx="10" class="c-enl"/>
+  <text x="690" y="34" class="t t-b k-enl" text-anchor="middle">Herramienta</text>
+  <text x="690" y="51" class="t t-s t-m" text-anchor="middle">y su middleware</text>
+  <line x1="690" y1="60" x2="690" y2="452" class="vida" style="stroke-width:1.4"/>
+  <line x1="70" y1="112" x2="222" y2="112" class="ln s-red" style="stroke-width:2" marker-end="url(#d92-r)"/>
+  <text x="147.5" y="94" class="t t-s t-b" text-anchor="middle">① agente.run(pregunta)</text>
+  <text x="147.5" y="106" class="t t-xs t-m" text-anchor="middle">entra el middleware de agente</text>
+  <line x1="225" y1="172" x2="377" y2="172" class="ln s-red" style="stroke-width:2" marker-end="url(#d92-r)"/>
+  <text x="302.5" y="154" class="t t-s t-b" text-anchor="middle">② call_next()</text>
+  <text x="302.5" y="166" class="t t-xs t-m" text-anchor="middle">el chat arma mensajes + herramientas</text>
+  <line x1="380" y1="232" x2="532" y2="232" class="ln s-tra" style="stroke-width:2" marker-end="url(#d92-t)"/>
+  <text x="457.5" y="214" class="t t-s t-b" text-anchor="middle">③ llamada al modelo</text>
+  <text x="457.5" y="226" class="t t-xs t-m" text-anchor="middle">middleware de chat: cada llamada</text>
+  <line x1="535" y1="292" x2="383" y2="292" class="ln s-tra" style="stroke-width:2" marker-end="url(#d92-t)"/>
+  <text x="457.5" y="274" class="t t-s t-b" text-anchor="middle">④ propone 2 herramientas</text>
+  <text x="457.5" y="286" class="t t-xs t-m" text-anchor="middle">leer_indicador y desglose</text>
+  <line x1="380" y1="352" x2="687" y2="352" class="ln s-enl" style="stroke-width:2" marker-end="url(#d92-e)"/>
+  <text x="520" y="334" class="t t-s t-b" text-anchor="middle">⑤ ejecuta cada llamada</text>
+  <text x="520" y="346" class="t t-xs t-m" text-anchor="middle">middleware de función: valida, registra, bloquea</text>
+  <line x1="690" y1="404" x2="383" y2="404" class="ln s-enl" style="stroke-width:2" marker-end="url(#d92-e)"/>
+  <text x="535" y="386" class="t t-s t-b" text-anchor="middle">⑥ resultados</text>
+  <line x1="380" y1="440" x2="73" y2="440" class="ln s-red" style="stroke-width:2" marker-end="url(#d92-r)"/>
+  <text x="225" y="422" class="t t-s t-b" text-anchor="middle">⑦ texto final (tras volver a llamar al modelo)</text>
+  <text x="14" y="468" class="t t-xs t-m" text-anchor="start">El middleware de agente envuelve todo; el de chat, cada ida al modelo; el de función, cada herramienta.</text>
+</svg></div><figcaption><b>Un middleware es una cebolla alrededor de la llamada.</b> Cinco participantes arriba y el tiempo hacia abajo. La corrida entra por el middleware de agente (①), llega al cliente de chat (②) y se llama al modelo, cuyo middleware de chat corre en cada ida (③). El modelo propone dos herramientas (④), cada una pasa por el middleware de función antes de ejecutarse (⑤), los resultados vuelven (⑥) y, tras llamar de nuevo al modelo, sale el texto final por el middleware de agente (⑦). Los tres tipos de middleware son código de la empresa, no del modelo.</figcaption></figure><div class="prose"><p>Los <b>proveedores de contexto</b> (<i>context providers</i>) son la otra pieza de intervención, pero de entrada y no de salida: corren <b>antes</b> de cada llamada para agregar contexto (instrucciones, mensajes o herramientas) y <b>después</b> para procesar lo que pasó. Se pasan al agente con <code>context_providers=[...]</code>. En Python, <code>ContextProvider</code> define dos métodos, <code>before_run</code> y <code>after_run</code>; su especialización <code>HistoryProvider</code> carga y guarda mensajes, y <code>InMemoryHistoryProvider</code> es el que guarda el historial en memoria. Con la terminología del capítulo 2: el historial es la <b>sesión</b> (<code>AgentSession</code>, que se crea con <code>agent.create_session()</code>), y la memoria que cruza conversaciones se arma con proveedores de contexto, por ejemplo <code>FileMemoryProvider</code>, que deja que el modelo decida qué guardar y recordar en archivos. La documentación advierte un detalle que importa: se pueden configurar varios proveedores de historial, pero <b>solo uno</b> debe cargar mensajes; los demás sirven para auditoría o evaluaciones.</p><p>Un flujo de trabajo (<i>workflow</i>) de MAF es un grafo dirigido de <b>ejecutores</b> (<i>executors</i>, unidades que reciben una entrada, hacen algo y emiten una salida) unidos por <b>aristas</b> (<i>edges</i>). Se construye con <code>WorkflowBuilder</code> y se ejecuta por <b>superpasos</b> (<i>supersteps</i>): en cada uno se recogen los mensajes pendientes, se enrutan, se corren concurrentemente los ejecutores destino y se espera a que todos terminen antes de pasar al siguiente. El modelo es una variante de Pregel, el estilo de cómputo por pasos con barrera, y tiene una consecuencia: los <b>puntos de control</b> (<i>checkpoints</i>) se guardan en las fronteras entre superpasos. Python agrega, como experimental, una interfaz de programación (<b>API</b>, <i>Application Programming Interface</i>) funcional con <code>@workflow</code> y <code>@step</code> para quien prefiera escribir el flujo con <code>if</code> y bucles de Python. Un ejecutor puede ser un agente, y la propia documentación aconseja lo contrario del entusiasmo: «si puedes escribir una función para resolver la tarea, hazlo en lugar de usar un agente».</p></div><figure class="fig fig-flujo" id="09-diagrama-3"><div class="lienzo"><svg viewBox="0 0 760 500" role="img" aria-label="Diagrama de secuencia de un superpaso de Microsoft Agent Framework: el motor recoge los mensajes pendientes, los enruta por las aristas a los ejecutores B y C, que corren al mismo tiempo; cada uno devuelve su salida al motor; una barrera espera a que terminen todos, el motor guarda el punto de control y empieza el superpaso siguiente con los mensajes nuevos">
+  <defs>
+    <marker id="d09sp-m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker><marker id="d09sp-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-red"/></marker><marker id="d09sp-apl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-apl"/></marker><marker id="d09sp-enl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-enl"/></marker><marker id="d09sp-sis" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-sis"/></marker><marker id="d09sp-tra" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-tra"/></marker><marker id="d09sp-fis" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-fis"/></marker><marker id="d09sp-warm" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-warm"/></marker>
+  </defs>
+  <rect x="10" y="14" width="130" height="46" rx="10" class="c-red"/>
+  <text x="75" y="34" class="t t-b k-red" text-anchor="middle">Motor de flujo</text>
+  <text x="75" y="51" class="t t-s t-m" text-anchor="middle">el Workflow</text>
+  <line x1="75" y1="60" x2="75" y2="474" class="vida" style="stroke-width:1.4"/>
+  <rect x="170" y="14" width="130" height="46" rx="10" class="c-apl"/>
+  <text x="235" y="34" class="t t-b k-apl" text-anchor="middle">Ejecutor B</text>
+  <text x="235" y="51" class="t t-s t-m" text-anchor="middle">destino</text>
+  <line x1="235" y1="60" x2="235" y2="474" class="vida" style="stroke-width:1.4"/>
+  <rect x="330" y="14" width="130" height="46" rx="10" class="c-apl"/>
+  <text x="395" y="34" class="t t-b k-apl" text-anchor="middle">Ejecutor C</text>
+  <text x="395" y="51" class="t t-s t-m" text-anchor="middle">destino</text>
+  <line x1="395" y1="60" x2="395" y2="474" class="vida" style="stroke-width:1.4"/>
+  <rect x="490" y="14" width="130" height="46" rx="10" class="d-sis"/>
+  <text x="555" y="34" class="t t-b k-sis" text-anchor="middle">Punto de control</text>
+  <text x="555" y="51" class="t t-s t-m" text-anchor="middle">almacén de estado</text>
+  <line x1="555" y1="60" x2="555" y2="474" class="vida" style="stroke-width:1.4"/>
+  <rect x="2" y="84" width="146" height="40" rx="8" class="caja"/>
+  <text x="75" y="101" class="t t-xs" text-anchor="middle">① recoge los mensajes</text>
+  <text x="75" y="115" class="t t-xs" text-anchor="middle">que quedaron pendientes</text>
+  <line x1="75" y1="166" x2="232" y2="166" class="ln s-red" style="stroke-width:2" marker-end="url(#d09sp-red)"/>
+  <text x="155.0" y="148" class="t t-s t-b" text-anchor="middle">② enruta por las aristas</text>
+  <text x="155.0" y="160" class="t t-xs t-m" text-anchor="middle">cada mensaje a su ejecutor</text>
+  <line x1="75" y1="192" x2="392" y2="192" class="ln s-red" style="stroke-width:2" marker-end="url(#d09sp-red)"/>
+  <text x="235.0" y="184" class="t t-s t-b" text-anchor="middle"> </text>
+  <rect x="174" y="214" width="122" height="40" rx="8" class="c-apl"/>
+  <text x="235" y="231" class="t t-xs" text-anchor="middle">③ ejecutor B corre</text>
+  <text x="235" y="245" class="t t-xs" text-anchor="middle">(función o agente)</text>
+  <rect x="334" y="214" width="122" height="40" rx="8" class="c-apl"/>
+  <text x="395" y="231" class="t t-xs" text-anchor="middle">③ ejecutor C corre</text>
+  <text x="395" y="245" class="t t-xs" text-anchor="middle">(función o agente)</text>
+  <text x="315" y="268" class="t t-xs t-b k-apl" text-anchor="middle">al mismo tiempo</text>
+  <line x1="235" y1="296" x2="78" y2="296" class="ln s-enl" style="stroke-width:2" marker-end="url(#d09sp-enl)"/>
+  <text x="155" y="278" class="t t-s t-b" text-anchor="middle">④ cada uno devuelve</text>
+  <text x="155" y="290" class="t t-xs t-m" text-anchor="middle">su salida al motor</text>
+  <line x1="395" y1="322" x2="78" y2="322" class="ln s-enl" style="stroke-width:2" marker-end="url(#d09sp-enl)"/>
+  <text x="235.0" y="314" class="t t-s t-b" text-anchor="middle"> </text>
+  <rect x="10" y="342" width="600" height="28" rx="8" class="c-fis"/>
+  <text x="310" y="360" class="t t-s t-b k-fis" text-anchor="middle">⑤ barrera: el superpaso no termina hasta que terminan todos</text>
+  <line x1="75" y1="410" x2="552" y2="410" class="ln s-sis" style="stroke-width:2" marker-end="url(#d09sp-sis)"/>
+  <text x="315.0" y="392" class="t t-s t-b" text-anchor="middle">⑥ guarda el punto de control</text>
+  <text x="315.0" y="404" class="t t-xs t-m" text-anchor="middle">en la frontera del superpaso</text>
+  <rect x="20" y="436" width="340" height="40" rx="8" class="caja"/>
+  <text x="190" y="453" class="t t-xs" text-anchor="middle">⑦ con los mensajes nuevos, vuelve al ①</text>
+  <text x="190" y="467" class="t t-xs" text-anchor="middle">(superpaso siguiente)</text>
+  <rect x="636" y="80" width="118" height="120" rx="8" class="caja"/>
+  <text x="695" y="138" class="t t-xs t-b" text-anchor="middle">Recoger y</text>
+  <text x="695" y="151" class="t t-xs t-m" text-anchor="middle">enrutar</text>
+  <rect x="636" y="206" width="118" height="126" rx="8" class="caja"/>
+  <text x="695" y="267" class="t t-xs t-b" text-anchor="middle">Ejecutar</text>
+  <text x="695" y="280" class="t t-xs t-m" text-anchor="middle">a la vez</text>
+  <rect x="636" y="342" width="118" height="30" rx="8" class="caja"/>
+  <text x="695" y="355" class="t t-xs t-b" text-anchor="middle">Esperar</text>
+  <text x="695" y="368" class="t t-xs t-m" text-anchor="middle">a todos</text>
+  <rect x="636" y="386" width="118" height="38" rx="8" class="caja"/>
+  <text x="695" y="403" class="t t-xs t-b" text-anchor="middle">Guardar</text>
+  <text x="695" y="416" class="t t-xs t-m" text-anchor="middle">estado</text>
+  <rect x="636" y="428" width="118" height="44" rx="8" class="caja"/>
+  <text x="695" y="448" class="t t-xs t-b" text-anchor="middle">Repetir</text>
+  <text x="695" y="461" class="t t-xs t-m" text-anchor="middle"></text>
+  <text x="14" y="490" class="t t-xs t-m" text-anchor="start">Cada superpaso repite estos pasos; el punto de control solo se guarda en la frontera.</text>
+</svg></div><figcaption><b>Un superpaso, paso a paso.</b> Cuatro participantes arriba y el tiempo hacia abajo. El motor del flujo recoge los mensajes que quedaron pendientes (①) y los enruta por las aristas a sus ejecutores destino (②); los ejecutores B y C corren al mismo tiempo (③) y devuelven su salida (④). La barrera (⑤) impide pasar al siguiente superpaso hasta que terminan todos. Entonces el motor guarda el punto de control (⑥) y empieza otra vez con los mensajes nuevos (⑦). A la derecha, la fase de cada tramo.</figcaption></figure><div class="practica"><div class="practica-title"><span class="tag">En la terminal</span><h3>Un agente de Microsoft con modelo falso: middleware, herramientas y un flujo sin modelo</h3></div><p>Vas a ejecutar un agente de Agent Framework con un «cliente de chat» falso que sigue un guion, y a poner middleware alrededor de la corrida y de cada herramienta. No hace falta clave ni cuenta. Necesitas Python 3.11 o superior. Crea una carpeta con un entorno virtual e instala solo el núcleo:</p><div class="cmds"><div class="cmd-tabs" role="tablist" aria-label="Sistema operativo"><button type="button" role="tab" data-so="win">Windows</button><button type="button" role="tab" data-so="mac linux">macOS y Linux</button></div><div class="cmd-panel" role="tabpanel" data-so="win"><p class="cmd-nota">Windows (PowerShell)</p><div class="cmd-l"><code>mkdir fwag-maf</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>cd fwag-maf</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>python -m venv .venv</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>.venv\Scripts\Activate.ps1</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>python -m pip install agent-framework-core</code><button type="button" class="copiar">Copiar</button></div></div><div class="cmd-panel" role="tabpanel" data-so="mac linux"><div class="cmd-l"><code>mkdir fwag-maf</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>cd fwag-maf</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>python3 -m venv .venv</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>source .venv/bin/activate</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>python -m pip install agent-framework-core</code><button type="button" class="copiar">Copiar</button></div></div></div><p>Guarda en la carpeta el archivo <code>herramientas_empresa.py</code> del capítulo 2. Después crea <code>agente_maf.py</code>:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">"""Microsoft Agent Framework sin clave: un cliente de chat falso, herramientas reales y middleware."""</span>
+<span class="ln">import asyncio</span>
+<span class="ln">from collections.abc import Awaitable, Callable</span>
+<span class="ln"></span>
+<span class="ln">from agent_framework import (Agent, AgentContext, BaseChatClient, ChatResponse, Content,</span>
+<span class="ln">                             FunctionInvocationContext, FunctionInvocationLayer, Message,</span>
+<span class="ln">                             agent_middleware, function_middleware, tool)</span>
+<span class="ln"></span>
+<span class="ln">import herramientas_empresa as he</span>
+<span class="ln"></span>
+<span class="ln"># Las mismas funciones del capítulo 2, envueltas como herramientas.</span>
+<span class="ln">leer_indicador = tool(he.leer_indicador, approval_mode="never_require")</span>
+<span class="ln">desglose = tool(he.desglose_por_motivo, approval_mode="never_require")</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">class ClienteFalso(FunctionInvocationLayer, BaseChatClient):</span>
+<span class="ln">    """Un «modelo» de guion: primero pide dos herramientas, después responde con texto."""</span>
+<span class="ln">    def __init__(self):</span>
+<span class="ln">        super().__init__()</span>
+<span class="ln">        self.turno = 0</span>
+<span class="ln"></span>
+<span class="ln">    async def _inner_get_response(self, *, messages, stream, options, **kwargs):</span>
+<span class="ln">        self.turno += 1</span>
+<span class="ln">        if self.turno == 1:</span>
+<span class="ln">            contenido = [</span>
+<span class="ln">                Content.from_function_call(call_id="c1", name="leer_indicador", arguments='{"mes": "2026-11"}'),</span>
+<span class="ln">                Content.from_function_call(call_id="c2", name="desglose_por_motivo", arguments='{"mes": "2026-11"}'),</span>
+<span class="ln">            ]</span>
+<span class="ln">        else:</span>
+<span class="ln">            contenido = ["La tasa bajó de 72,0 a 66,0 %; facturación cayó a 50,0 %."]</span>
+<span class="ln">        return ChatResponse(messages=[Message(role="assistant", contents=contenido)])</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">@agent_middleware</span>
+<span class="ln">async def registra_corrida(context: AgentContext, call_next: Callable[[], Awaitable[None]]) -&gt; None:</span>
+<span class="ln">    print("[agente] entra la corrida")</span>
+<span class="ln">    await call_next()</span>
+<span class="ln">    print("[agente] sale la corrida")</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">@function_middleware</span>
+<span class="ln">async def registra_herramienta(context: FunctionInvocationContext, call_next: Callable[[], Awaitable[None]]) -&gt; None:</span>
+<span class="ln">    print(f"[herramienta] {context.function.name}({context.arguments})")</span>
+<span class="ln">    await call_next()</span>
+<span class="ln">    print(f"[herramienta] devolvió {context.result[0].text}")</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">async def main():</span>
+<span class="ln">    agente = Agent(client=ClienteFalso(), name="agente-indicadores",</span>
+<span class="ln">                   instructions="Explica por qué cambió el indicador.",</span>
+<span class="ln">                   tools=[leer_indicador, desglose],</span>
+<span class="ln">                   middleware=[registra_corrida, registra_herramienta])</span>
+<span class="ln">    respuesta = await agente.run("¿Por qué bajó la resolución en el primer contacto en noviembre?")</span>
+<span class="ln">    print(respuesta.text)</span>
+<span class="ln"></span>
+<span class="ln">asyncio.run(main())</span></code></pre><button type="button" class="ver-todo" aria-expanded="false">Ver las 56 líneas</button><button type="button" class="copiar copiar-todo">Copiar</button></div><p>Córrelo (en Windows, <code>-X utf8</code> evita que las tildes salgan rotas):</p><div class="cmds"><div class="cmd-tabs" role="tablist" aria-label="Sistema operativo"><button type="button" role="tab" data-so="win">Windows</button><button type="button" role="tab" data-so="mac linux">macOS y Linux</button></div><div class="cmd-panel" role="tabpanel" data-so="win"><p class="cmd-nota">Windows (PowerShell)</p><div class="cmd-l"><code>python -X utf8 agente_maf.py</code><button type="button" class="copiar">Copiar</button></div></div><div class="cmd-panel" role="tabpanel" data-so="mac linux"><div class="cmd-l"><code>python3 agente_maf.py</code><button type="button" class="copiar">Copiar</button></div></div></div><p>Después, el flujo sin modelo, en <code>flujo_maf.py</code>. Cada ejecutor es una función con el decorador <code>@executor(id=…)</code>. <code>WorkflowContext[tipo]</code> declara qué tipo de mensaje envía al siguiente con <code>ctx.send_message</code>; el último ejecutor agrega el tipo de la salida que entrega con <code>ctx.yield_output</code>:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">"""Un flujo de Microsoft Agent Framework sin modelo: tres ejecutores que son funciones de Python."""</span>
+<span class="ln">import asyncio</span>
+<span class="ln"></span>
+<span class="ln">from agent_framework import WorkflowBuilder, WorkflowContext, executor</span>
+<span class="ln"></span>
+<span class="ln">import herramientas_empresa as he</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">@executor(id="pedir")</span>
+<span class="ln">async def pedir(mes: str, ctx: WorkflowContext[str]) -&gt; None:</span>
+<span class="ln">    await ctx.send_message(mes)          # pasa el mes al siguiente ejecutor</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">@executor(id="leer")</span>
+<span class="ln">async def leer(mes: str, ctx: WorkflowContext[dict]) -&gt; None:</span>
+<span class="ln">    await ctx.send_message(he.leer_indicador(mes))   # la tasa sale de la herramienta, no de un modelo</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">@executor(id="resumir")</span>
+<span class="ln">async def resumir(dato: dict, ctx: WorkflowContext[None, str]) -&gt; None:</span>
+<span class="ln">    await ctx.yield_output(f"{dato['mes']}: {dato['tasa']} % de resolución en el primer contacto")</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">flujo = WorkflowBuilder(start_executor=pedir).add_edge(pedir, leer).add_edge(leer, resumir).build()</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">async def main():</span>
+<span class="ln">    resultado = await flujo.run("2026-11")</span>
+<span class="ln">    for evento in resultado:</span>
+<span class="ln">        print(evento.type, "-", getattr(evento, "executor_id", ""), "-", evento.data)</span>
+<span class="ln">    print("salida:", resultado.get_outputs())</span>
+<span class="ln"></span>
+<span class="ln">asyncio.run(main())</span></code></pre><button type="button" class="ver-todo" aria-expanded="false">Ver las 33 líneas</button><button type="button" class="copiar copiar-todo">Copiar</button></div><p>Córrelo igual que el anterior:</p><div class="cmds"><div class="cmd-tabs" role="tablist" aria-label="Sistema operativo"><button type="button" role="tab" data-so="win">Windows</button><button type="button" role="tab" data-so="mac linux">macOS y Linux</button></div><div class="cmd-panel" role="tabpanel" data-so="win"><p class="cmd-nota">Windows (PowerShell)</p><div class="cmd-l"><code>python -X utf8 flujo_maf.py</code><button type="button" class="copiar">Copiar</button></div></div><div class="cmd-panel" role="tabpanel" data-so="mac linux"><div class="cmd-l"><code>python3 flujo_maf.py</code><button type="button" class="copiar">Copiar</button></div></div></div><ol class="steps"><li><span>Lee el orden de las líneas de <code>agente_maf.py</code>: el middleware de agente envuelve toda la corrida y el de función envuelve cada herramienta. ¿Cuántas veces entra <code>registra_herramienta</code>?</span></li><li><span>Copia <code>registra_corrida</code> con otro nombre y otros mensajes (por ejemplo <code>[agente 2] entra</code> y <code>[agente 2] sale</code>) y agrégalo a la lista <code>middleware=[…]</code> después del primero. ¿En qué orden entran y salen?</span></li><li><span>Dentro de <code>registra_herramienta</code>, borra la línea <code>await call_next()</code> y cambia el último <code>print</code> para que imprima <code>context.result</code>. ¿La función llega a ejecutarse? ¿Qué vale el resultado?</span></li><li><span>Corre <code>flujo_maf.py</code> y lee los eventos. ¿Cuántos superpasos hay y qué ejecutor se invoca en cada uno?</span></li></ol><p><b>Qué observar:</b> el middleware no es del modelo: es código tuyo que corre siempre, aunque el «modelo» diga otra cosa. En el paso 2 la salida es la inversa de la entrada (entra 1, entra 2, sale 2, sale 1). En el paso 3 el resultado es <code>None</code>: la función no se ejecutó porque no llamaste a <code>call_next()</code>, que es exactamente cómo se bloquea una escritura. En el paso 4 verás los eventos <code>superstep_started</code>, <code>executor_invoked</code> y <code>output</code>: tres superpasos, uno por ejecutor, y la salida aparece en el último; el flujo avanza por superpasos y no usó ningún modelo. Esta práctica se ejecutó con <code>agent-framework-core</code> 1.29.0.</p></div><div class="prose"><p>La <b>ejecución durable</b> (<i>durable execution</i>) es la parte donde MAF se apoya en Azure, y es fácil malentenderla. No viene en el núcleo. Es una <b>extensión</b> (<i>Durable Task extension</i>) que vive en su propio repositorio, <code>microsoft/agent-framework-durable-extension</code>: registras un agente en ella y la extensión lo hace durable, según su documentación, sin cambiar la lógica del agente: sesiones persistentes y puntos de control automáticos. Por dentro, cada sesión de agente es una <b>entidad durable</b> (<i>durable entity</i>) que maneja el estado de la conversación y sus puntos de control. La documentación describe dos modos de alojamiento: <b>Azure Functions</b>, con un paquete de integración que además genera los puntos de acceso (<i>endpoints</i> <b>HTTP</b>, <i>HyperText Transfer Protocol</i>, las direcciones web por las que se llama al agente), o <b>cómputo propio</b>, con el paquete base, donde la aplicación expone y protege sus propias interfaces. El respaldo recomendado es el <b>Durable Task Scheduler</b>, un servicio de Azure. En el entorno probado, el paquete <code>agent-framework-durabletask</code> está en 1.0.0 y <code>agent-framework-azurefunctions</code> aún en beta. Que una sesión persista y que un proceso sea durable son cosas distintas, y el capítulo 11 las separa con cuidado.</p></div></section>
+<section><h2>Google ADK (<i>Agent Development Kit</i>): LlmAgent, SequentialAgent, ParallelAgent y LoopAgent</h2><div class="prose"><p><b>Google ADK</b> hace una distinción que el capítulo 3 llamó el espectro de autonomía y que ADK convierte en tipos de clase. Hay agentes que <b>usan un modelo</b> para decidir y agentes que <b>solo controlan el orden</b>. Los primeros son <code>LlmAgent</code> (de <i>large language model</i>, modelo de lenguaje, el del capítulo 2; en la versión 2 también se importa como <code>Agent</code>): reciben modelo, instrucciones y herramientas, y el modelo decide. Los segundos se llaman <b>agentes de flujo</b> (<i>workflow agents</i>) y, según la documentación, <b>no llaman a ningún modelo</b> para orquestar: siguen una lógica predefinida y su ejecución es determinista. Son tres:</p><ul><li><code>SequentialAgent</code> ejecuta sus subagentes en el orden de la lista; cada uno puede dejar su resultado en el estado con una clave de salida (<code>output_key</code>) para el siguiente.</li><li><code>ParallelAgent</code> ejecuta sus subagentes a la vez. Cada uno corre en su propia <b>rama</b> (<i>branch</i>): comparten el estado de la sesión, pero no el historial de conversación, y por eso cada uno escribe en su propia clave.</li><li><code>LoopAgent</code> repite sus subagentes hasta que alguno <b>escala</b> (<code>escalate</code>, la señal de «ya terminé») o se llega al máximo de iteraciones. En Python <code>max_iterations</code> vale <code>None</code> por defecto: sin alguna de las dos condiciones el ciclo no termina. La herramienta incluida <code>exit_loop</code> pone esa señal.</li></ul><p>Además existe el agente propio: una subclase de <code>BaseAgent</code> con un método <code>_run_async_impl</code> que devuelve eventos. Es la pieza que permite poner <b>código de la empresa</b> en cualquier lugar del flujo, sin modelo.</p></div><figure class="fig fig-arquitectura" id="09-diagrama-4"><div class="lienzo"><svg viewBox="0 0 760 428" role="img" aria-label="Árbol de agentes de flujo de ADK: un SequentialAgent raíz con dos etapas; la primera es un ParallelAgent con dos subagentes propios que leen octubre y noviembre a la vez, cada uno con su clave en el estado; la segunda es un LoopAgent con un subagente propio que corrige un defecto por vuelta y emite escalate cuando no quedan hallazgos; abajo la sesión compartida con el estado y los eventos; ninguna caja llama a un modelo">
+  <defs>
+    <marker id="d93-m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker><marker id="d93-r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-red"/></marker><marker id="d93-e" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-enl"/></marker><marker id="d93-w" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-warm"/></marker>
+  </defs>
+  <rect x="255" y="12" width="250" height="52" rx="8" class="c-red"/>
+  <text x="380.0" y="35.0" class="t t-b" text-anchor="middle">SequentialAgent</text>
+  <text x="380.0" y="49.0" class="t t-s" text-anchor="middle">flujo_empresa · una etapa tras otra</text>
+  <path d="M330 64 V84 H150 V104" class="ln s-red" style="stroke-width:1.8" marker-end="url(#d93-r)"/>
+  <path d="M430 64 V84 H560 V104" class="ln s-red" style="stroke-width:1.8" marker-end="url(#d93-r)"/>
+  <text x="330" y="80" class="t t-xs t-b t-m" text-anchor="end">① primero</text>
+  <text x="440" y="80" class="t t-xs t-b t-m" text-anchor="start">② después</text>
+  <rect x="20" y="104" width="260" height="170" rx="12" class="c-red"/>
+  <text x="150" y="126" class="t t-s t-b k-red" text-anchor="middle">ParallelAgent · lee_los_dos_meses</text>
+  <rect x="32" y="144" width="112" height="84" rx="8" class="c-enl"/>
+  <text x="88.0" y="169.0" class="t t-b" text-anchor="middle">LeeIndicador</text>
+  <text x="88.0" y="183.0" class="t t-s" text-anchor="middle">oct (BaseAgent)</text>
+  <text x="88.0" y="197.0" class="t t-s" text-anchor="middle">state_delta:</text>
+  <text x="88.0" y="211.0" class="t t-s" text-anchor="middle">tasa_2026-10</text>
+  <rect x="156" y="144" width="112" height="84" rx="8" class="c-enl"/>
+  <text x="212.0" y="169.0" class="t t-b" text-anchor="middle">LeeIndicador</text>
+  <text x="212.0" y="183.0" class="t t-s" text-anchor="middle">nov (BaseAgent)</text>
+  <text x="212.0" y="197.0" class="t t-s" text-anchor="middle">state_delta:</text>
+  <text x="212.0" y="211.0" class="t t-s" text-anchor="middle">tasa_2026-11</text>
+  <text x="150" y="252" class="t t-xs t-m" text-anchor="middle">a la vez · cada rama su propia clave</text>
+  <rect x="320" y="104" width="420" height="170" rx="12" class="c-red"/>
+  <text x="530" y="126" class="t t-s t-b k-red" text-anchor="middle">LoopAgent · corrige_la_pagina · max_iterations=5</text>
+  <rect x="336" y="148" width="170" height="80" rx="8" class="c-enl"/>
+  <text x="421.0" y="171.0" class="t t-b" text-anchor="middle">CorrigeUnDefecto</text>
+  <text x="421.0" y="185.0" class="t t-s" text-anchor="middle">revisar_html,</text>
+  <text x="421.0" y="199.0" class="t t-s" text-anchor="middle">corrige uno por vuelta</text>
+  <text x="421.0" y="213.0" class="t t-s" text-anchor="middle">o emite escalate</text>
+  <path d="M506 188 H560 V240 H421 V230" class="ln" style="stroke-width:1.6" marker-end="url(#d93-m)"/>
+  <text x="490" y="256" class="t t-xs t-m" text-anchor="middle">repite desde el primer subagente</text>
+  <rect x="580" y="148" width="146" height="62" rx="8" class="c-apl"/>
+  <text x="653.0" y="169.0" class="t t-b" text-anchor="middle">escalate = True</text>
+  <text x="653.0" y="183.0" class="t t-s" text-anchor="middle">0 hallazgos: el ciclo</text>
+  <text x="653.0" y="197.0" class="t t-s" text-anchor="middle">termina</text>
+  <path d="M506 170 H578" class="ln s-warm" style="stroke-width:1.8" marker-end="url(#d93-w)"/>
+  <rect x="580" y="218" width="146" height="44" rx="8" class="c-tra ln-d"/>
+  <text x="653.0" y="237.0" class="t t-xs" text-anchor="middle">LlmAgent (opcional)</text>
+  <text x="653.0" y="251.0" class="t t-xs" text-anchor="middle">si hace falta un modelo</text>
+  <rect x="20" y="296" width="720" height="104" rx="12" class="d-sis"/>
+  <text x="36" y="318" class="t t-xs t-b k-sis" text-anchor="start">SESIÓN COMPARTIDA · Session de un SessionService (aquí InMemorySessionService)</text>
+  <rect x="36" y="330" width="210" height="56" rx="8" class="caja"/>
+  <text x="141.0" y="348.0" class="t t-b" text-anchor="middle">session.state</text>
+  <text x="141.0" y="362.0" class="t t-s" text-anchor="middle">tasa_2026-10: 72.0</text>
+  <text x="141.0" y="376.0" class="t t-s" text-anchor="middle">tasa_2026-11: 66.0</text>
+  <rect x="260" y="330" width="220" height="56" rx="8" class="caja"/>
+  <text x="370.0" y="348.0" class="t t-b" text-anchor="middle">eventos en orden</text>
+  <text x="370.0" y="362.0" class="t t-s" text-anchor="middle">oct, nov, corrige ×4</text>
+  <text x="370.0" y="376.0" class="t t-s" text-anchor="middle">(cada uno con su autor)</text>
+  <rect x="494" y="330" width="232" height="56" rx="8" class="caja"/>
+  <text x="610.0" y="348.0" class="t t-b" text-anchor="middle">ninguna caja de arriba</text>
+  <text x="610.0" y="362.0" class="t t-s" text-anchor="middle">llama a un modelo: el orden</text>
+  <text x="610.0" y="376.0" class="t t-s" text-anchor="middle">lo fija el código</text>
+  <path d="M150 274 V294" class="ln ln-d" style="stroke-width:1.5" marker-end="url(#d93-m)"/>
+  <path d="M530 274 V294" class="ln ln-d" style="stroke-width:1.5" marker-end="url(#d93-m)"/>
+  <text x="14" y="418" class="t t-xs t-m" text-anchor="start">En ADK 2 estas tres clases avisan que están en obsolescencia en favor de Workflow (flujos de grafo).</text>
+</svg></div><figcaption><b>Las tres piezas de flujo de ADK, combinadas.</b> Un <code>SequentialAgent</code> raíz recorre dos etapas. La primera es un <code>ParallelAgent</code> que lee octubre y noviembre al mismo tiempo, cada rama con su propia clave en el estado. La segunda es un <code>LoopAgent</code> que revisa y corrige la página de ayuda: cada vuelta corrige un defecto y, cuando la revisión da cero hallazgos, el agente emite <code>escalate</code> y el ciclo termina. Debajo, la sesión compartida: todos escriben en el mismo <code>state</code>, pero cada agente solo ve su propia rama de eventos. Ningún recuadro de esta figura llama a un modelo.</figcaption></figure><div class="prose"><p>Hay una novedad que cambia cómo se enseña este tema. En ADK 2 la documentación marca los agentes de flujo («plantillas», <i>template workflows</i>) como <b>superados</b> por estructuras más flexibles: los <b>flujos de grafo</b> (<i>graph workflows</i>) y los <b>flujos dinámicos</b> (<i>dynamic workflows</i>), en los que la clase <code>Workflow</code> conecta con aristas agentes y funciones de Python, y los pasos pueden decidir la ruta con eventos de ruta. En la versión probada (2.17.1) las tres clases siguen funcionando pero imprimen una advertencia de obsolescencia que dice que <code>SequentialAgent</code>, <code>ParallelAgent</code> y <code>LoopAgent</code> están «deprecated in favor of Workflow» y se retirarán en una versión futura; la advertencia añade que <code>Workflow</code> todavía no puede usarse como subagente de un <code>LlmAgent</code>. Por eso este capítulo los enseña por lo que son, patrones de control que existen en cualquier framework (secuencia, paralelo, ciclo), y muestra la práctica con las dos formas.</p></div><div class="lab" id="09-lab-1"><div class="lab-title"><span class="tag">Laboratorio</span><h3>Agentes de flujo de ADK: combina secuencial, paralelo y ciclo y mira el orden en que corren los subagentes</h3></div><p class="hint">Elige cómo se leen los dos meses (uno tras otro o a la vez), cuántas iteraciones permite el ciclo y si el corrector avisa con <code>escalate</code> cuando no quedan hallazgos. La línea de tiempo muestra qué subagente corre en cada instante, qué claves quedan en el estado y cuántas vueltas se gastaron. Prueba con un máximo de 2 iteraciones: la página tiene tres defectos.</p><style>
+[id="09-lab-1"] .c9l1-linea{display:grid;gap:6px;padding:10px;background:var(--paper);border:1px solid var(--line);border-radius:8px}
+[id="09-lab-1"] .c9l1-fila{display:grid;grid-template-columns:96px minmax(0,1fr);align-items:center;gap:8px}
+[id="09-lab-1"] .c9l1-nom{font:700 .74rem var(--f-mono);color:var(--muted);overflow-wrap:anywhere}
+[id="09-lab-1"] .c9l1-pista{position:relative;height:26px;border-radius:5px;background:repeating-linear-gradient(90deg,transparent 0,transparent calc(11.111% - 1px),var(--line) calc(11.111% - 1px),var(--line) 11.111%)}
+[id="09-lab-1"] .c9l1-barra{position:absolute;top:2px;bottom:2px;border-radius:4px;display:flex;align-items:center;justify-content:center;font:700 .66rem var(--f-mono);color:var(--ink);overflow:hidden;white-space:nowrap}
+[id="09-lab-1"] .c9l1-barra.lee{background:var(--c-enl-s);border:1.5px solid var(--c-enl)}
+[id="09-lab-1"] .c9l1-barra.corrige{background:var(--c-enl-s);border:1.5px solid var(--c-enl)}
+[id="09-lab-1"] .c9l1-barra.vacia{background:var(--paper);border:1.5px dashed var(--warm);color:var(--warm)}
+[id="09-lab-1"] .c9l1-barra.esc{background:var(--warm-soft);border:1.5px solid var(--warm);color:var(--warm)}
+[id="09-lab-1"] .c9l1-eje{display:grid;grid-template-columns:96px minmax(0,1fr);gap:8px;font:600 .68rem var(--f-mono);color:var(--muted)}
+[id="09-lab-1"] .c9l1-eje span.t{display:flex;justify-content:space-between}
+[id="09-lab-1"] .c9l1-ev{list-style:none;margin:0;padding:8px 10px;display:grid;gap:3px;font:500 .78rem var(--f-mono);background:var(--paper);border:1px solid var(--line);border-radius:8px;counter-reset:ev}
+[id="09-lab-1"] .c9l1-ev li{counter-increment:ev;display:grid;grid-template-columns:2.2em 3.6em 8em minmax(0,1fr);gap:6px}
+[id="09-lab-1"] .c9l1-ev li::before{content:counter(ev);color:var(--muted)}
+[id="09-lab-1"] .c9l1-ev li b{color:var(--c-red)}
+[id="09-lab-1"] .c9l1-ev li.alerta b{color:var(--warm)}
+[id="09-lab-1"] .c9l1-exp{font-family:var(--f-body);font-size:.97rem;line-height:1.5}
+[id="09-lab-1"] .c9l1-chk{display:flex;align-items:center;gap:8px;font:500 .86rem var(--f-display)}
+[id="09-lab-1"] .c9l1-chk input{width:18px;height:18px;accent-color:var(--accent)}
+@media (max-width:520px){[id="09-lab-1"] .c9l1-fila,[id="09-lab-1"] .c9l1-eje{grid-template-columns:70px minmax(0,1fr)}[id="09-lab-1"] .c9l1-ev li{grid-template-columns:1.6em 3em minmax(0,1fr)}[id="09-lab-1"] .c9l1-ev li span.q{display:none}}
+</style>
+<div class="opciones">
+  <label>Lectura de los dos meses
+    <select id="c9l1-par">
+      <option value="paralelo">ParallelAgent: a la vez</option>
+      <option value="secuencial">SequentialAgent: en orden</option>
+    </select></label>
+  <label>Defectos que tiene la página
+    <select id="c9l1-def">
+      <option value="3">3 (lang, alt y enlace roto)</option>
+      <option value="2">2</option>
+      <option value="1">1</option>
+      <option value="0">0 (la página ya estaba bien)</option>
+    </select></label>
+</div>
+<div class="ctls">
+  <label class="ctl"><span>max_iterations del LoopAgent</span><output id="c9l1-it-o">5</output>
+    <input type="range" id="c9l1-it" min="1" max="5" step="1" value="5"></label>
+  <label class="c9l1-chk"><input type="checkbox" id="c9l1-esc" checked> El corrector emite <code>escalate</code> cuando no quedan hallazgos</label>
+</div>
+<div class="c9l1-linea" id="c9l1-linea" aria-label="Línea de tiempo de los subagentes"></div>
+<div class="readout texto" id="c9l1-out" aria-live="polite"></div>
+<ol class="c9l1-ev" id="c9l1-ev" aria-label="Eventos en el orden en que ocurren"></ol></div><div class="practica"><div class="practica-title"><span class="tag">En la terminal</span><h3>Los agentes de flujo de ADK con subagentes propios, sin modelo</h3></div><p>Vas a armar el flujo de la figura con subagentes escritos en Python que llaman a las funciones del capítulo 2. Ningún paso usa un modelo: no hace falta clave. Necesitas Python 3.11 o superior (la instalación descarga unas cincuenta dependencias).</p><div class="cmds"><div class="cmd-tabs" role="tablist" aria-label="Sistema operativo"><button type="button" role="tab" data-so="win">Windows</button><button type="button" role="tab" data-so="mac linux">macOS y Linux</button></div><div class="cmd-panel" role="tabpanel" data-so="win"><p class="cmd-nota">Windows (PowerShell)</p><div class="cmd-l"><code>mkdir fwag-adk</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>cd fwag-adk</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>python -m venv .venv</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>.venv\Scripts\Activate.ps1</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>python -m pip install google-adk</code><button type="button" class="copiar">Copiar</button></div></div><div class="cmd-panel" role="tabpanel" data-so="mac linux"><div class="cmd-l"><code>mkdir fwag-adk</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>cd fwag-adk</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>python3 -m venv .venv</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>source .venv/bin/activate</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>python -m pip install google-adk</code><button type="button" class="copiar">Copiar</button></div></div></div><p>Guarda aquí el archivo <code>herramientas_empresa.py</code> del capítulo 2 y crea <code>flujo_adk.py</code>:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">"""Los agentes de flujo de ADK con subagentes propios: ningún paso llama a un modelo."""</span>
+<span class="ln">import asyncio</span>
+<span class="ln"></span>
+<span class="ln">from google.adk.agents import BaseAgent, LoopAgent, ParallelAgent, SequentialAgent</span>
+<span class="ln">from google.adk.agents.invocation_context import InvocationContext</span>
+<span class="ln">from google.adk.events import Event, EventActions</span>
+<span class="ln">from google.adk.runners import Runner</span>
+<span class="ln">from google.adk.sessions import InMemorySessionService</span>
+<span class="ln">from google.genai import types</span>
+<span class="ln"></span>
+<span class="ln">import herramientas_empresa as he</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">def mensaje(texto):</span>
+<span class="ln">    return types.Content(role="model", parts=[types.Part(text=texto)])</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">class LeeIndicador(BaseAgent):</span>
+<span class="ln">    """Subagente propio: lee el indicador de un mes y lo deja en el estado de la sesión."""</span>
+<span class="ln">    mes: str</span>
+<span class="ln"></span>
+<span class="ln">    async def _run_async_impl(self, ctx: InvocationContext):</span>
+<span class="ln">        dato = he.leer_indicador(self.mes)</span>
+<span class="ln">        yield Event(author=self.name, content=mensaje(f"{self.mes}: {dato['tasa']} %"),</span>
+<span class="ln">                    actions=EventActions(state_delta={f"tasa_{self.mes}": dato["tasa"]}))</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">class CorrigeUnDefecto(BaseAgent):</span>
+<span class="ln">    """Revisa la página y corrige un defecto por vuelta; sin hallazgos, escala y el ciclo termina."""</span>
+<span class="ln"></span>
+<span class="ln">    async def _run_async_impl(self, ctx: InvocationContext):</span>
+<span class="ln">        ruta = "ayuda/factura-nueva.html"</span>
+<span class="ln">        hallazgos = he.revisar_html(ruta)</span>
+<span class="ln">        if not hallazgos:</span>
+<span class="ln">            yield Event(author=self.name, content=mensaje("0 hallazgos"), actions=EventActions(escalate=True))</span>
+<span class="ln">            return</span>
+<span class="ln">        html = he.leer_archivo(ruta)</span>
+<span class="ln">        if "lang" in hallazgos[0]:</span>
+<span class="ln">            html = html.replace("&lt;html&gt;", '&lt;html lang="es"&gt;')</span>
+<span class="ln">        elif "alternativo" in hallazgos[0]:</span>
+<span class="ln">            html = html.replace('&lt;img src="factura-ejemplo.png"&gt;',</span>
+<span class="ln">                                '&lt;img src="factura-ejemplo.png" alt="Ejemplo de factura nueva: el total a pagar aparece primero"&gt;')</span>
+<span class="ln">        else:  # el enlace roto se quita; no se crea la página que no existe</span>
+<span class="ln">            html = html.replace('&lt;p&gt;&lt;a href="formato-anterior.html"&gt;Compárala con el formato anterior&lt;/a&gt;&lt;/p&gt;\n', "")</span>
+<span class="ln">        he.escribir_archivo(ruta, html)</span>
+<span class="ln">        yield Event(author=self.name, content=mensaje(f"corregido: {hallazgos[0]}"))</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">flujo = SequentialAgent(name="flujo_empresa", sub_agents=[</span>
+<span class="ln">    ParallelAgent(name="lee_los_dos_meses",</span>
+<span class="ln">                  sub_agents=[LeeIndicador(name="oct", mes="2026-10"), LeeIndicador(name="nov", mes="2026-11")]),</span>
+<span class="ln">    LoopAgent(name="corrige_la_pagina", max_iterations=5, sub_agents=[CorrigeUnDefecto(name="corrige")]),</span>
+<span class="ln">])</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">async def main():</span>
+<span class="ln">    servicio = InMemorySessionService()</span>
+<span class="ln">    runner = Runner(app_name="demo", agent=flujo, session_service=servicio, auto_create_session=True)</span>
+<span class="ln">    entrada = types.Content(role="user", parts=[types.Part(text="empieza")])</span>
+<span class="ln">    async for ev in runner.run_async(user_id="celia", session_id="s1", new_message=entrada):</span>
+<span class="ln">        texto = ev.content.parts[0].text if ev.content and ev.content.parts else ""</span>
+<span class="ln">        print(f"{ev.author:10} {texto}")</span>
+<span class="ln">    sesion = await servicio.get_session(app_name="demo", user_id="celia", session_id="s1")</span>
+<span class="ln">    print("estado:", sesion.state)</span>
+<span class="ln">    print("hallazgos finales:", he.revisar_html("ayuda/factura-nueva.html"))</span>
+<span class="ln"></span>
+<span class="ln">asyncio.run(main())</span></code></pre><button type="button" class="ver-todo" aria-expanded="false">Ver las 67 líneas</button><button type="button" class="copiar copiar-todo">Copiar</button></div><div class="cmds"><div class="cmd-tabs" role="tablist" aria-label="Sistema operativo"><button type="button" role="tab" data-so="win">Windows</button><button type="button" role="tab" data-so="mac linux">macOS y Linux</button></div><div class="cmd-panel" role="tabpanel" data-so="win"><p class="cmd-nota">Windows (PowerShell)</p><div class="cmd-l"><code>python -X utf8 flujo_adk.py</code><button type="button" class="copiar">Copiar</button></div></div><div class="cmd-panel" role="tabpanel" data-so="mac linux"><div class="cmd-l"><code>python3 flujo_adk.py</code><button type="button" class="copiar">Copiar</button></div></div></div><ol class="steps"><li><span>Mira el orden de los eventos: primero <code>oct</code> y <code>nov</code> (las dos ramas del paralelo), después <code>corrige</code> cuatro veces. ¿Por qué cuatro y no tres?</span></li><li><span>Cambia <code>max_iterations=5</code> por <code>2</code> y vuelve a correrlo. ¿Qué hallazgos quedan al final?</span></li><li><span>Mira el estado de la sesión: ¿qué claves dejaron las dos ramas?</span></li><li><span>Lee las advertencias de obsolescencia que imprime ADK 2 al arrancar. ¿Qué clase dice que reemplaza a las tres?</span></li></ol><p><b>Qué observar:</b> el ciclo hace tres correcciones y una vuelta más para comprobar que no quedan hallazgos; en esa vuelta el agente emite <code>escalate</code>. Con <code>max_iterations=2</code> el ciclo se corta antes y deja defectos: el límite protege contra el ciclo infinito, pero no garantiza el resultado. Las ramas del paralelo dejan sus claves en el mismo estado, pero ninguna vio los mensajes de la otra. Esta práctica se ejecutó con <code>google-adk</code> 2.17.1.</p></div></section>
+<section><h2>Sesiones, eventos, artefactos y el registro remoto de skills</h2><div class="prose"><p>El <b>ejecutor</b> (<i>Runner</i>) de ADK es el motor que conduce una corrida: recibe el mensaje del usuario, avanza el agente y entrega <b>eventos</b> (<i>events</i>), los registros de todo lo que pasó (mensajes, llamadas a herramientas, cambios de estado). Alrededor del ejecutor hay servicios intercambiables, y la separación es útil porque cada uno tiene una versión local para desarrollar y otra duradera para producción.</p><ul><li>La <b>sesión</b> (<i>Session</i>) es la conversación en curso: guarda sus eventos y su <b>estado</b> (<code>session.state</code>, los datos de esa conversación, por ejemplo lo que dejaron las claves de salida). El <code>SessionService</code> crea, recupera y actualiza sesiones. Hay una versión en memoria (<code>InMemorySessionService</code>, que pierde todo al reiniciar), una con base de datos (<code>DatabaseSessionService</code>) y una de Vertex AI (<code>VertexAiSessionService</code>).</li><li>La <b>memoria</b> (<i>Memory</i>) es un almacén con búsqueda que cruza conversaciones, administrado por un <code>MemoryService</code>.</li><li>Un <b>artefacto</b> (<i>artifact</i>) es un dato binario con nombre y versión: un archivo, una imagen, un PDF. Se guarda con <code>save_artifact</code> y se recupera con <code>load_artifact</code>, y guardar con un nombre ya usado crea una versión nueva. Un nombre sin prefijo pertenece a la sesión; con el prefijo <code>user:</code> pertenece al usuario y lo ven todas sus sesiones. Las implementaciones son <code>InMemoryArtifactService</code> y <code>GcsArtifactService</code> (Google Cloud Storage). Para el agente de la página de ayuda, el artefacto es el lugar natural del HTML corregido: es un archivo con versiones, no un valor pequeño del estado.</li></ul></div><figure class="fig fig-arquitectura" id="09-diagrama-5"><div class="lienzo"><svg viewBox="0 0 760 424" role="img" aria-label="El ejecutor de ADK y sus servicios: quien invoca entra por el Runner, que conduce el agente raíz y emite eventos; los servicios de sesión y estado, memoria y artefactos tienen una versión local en memoria para desarrollar y una durable, con base de datos o Google Cloud Storage; el agente carga skills de un SkillToolset local o del registro de skills de Google Cloud">
+  <defs>
+    <marker id="d94-m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker><marker id="d94-r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-red"/></marker>
+  </defs>
+  <rect x="14" y="150" width="130" height="80" rx="8" class="d-casa"/>
+  <text x="79.0" y="180.0" class="t t-b" text-anchor="middle">Quien invoca</text>
+  <text x="79.0" y="194.0" class="t t-s" text-anchor="middle">persona, programa u</text>
+  <text x="79.0" y="208.0" class="t t-s" text-anchor="middle">otro agente</text>
+  <path d="M144 190 H178" class="ln s-red" style="stroke-width:2" marker-end="url(#d94-r)"/>
+  <rect x="180" y="110" width="190" height="160" rx="12" class="c-red"/>
+  <text x="275" y="134" class="t t-b k-red" text-anchor="middle">Runner</text>
+  <text x="275" y="150" class="t t-s t-m" text-anchor="middle">conduce la corrida</text>
+  <rect x="196" y="164" width="158" height="40" rx="8" class="caja"/>
+  <text x="275.0" y="181.0" class="t t-b" text-anchor="middle">agente raíz</text>
+  <text x="275.0" y="195.0" class="t t-s" text-anchor="middle">LlmAgent o flujo</text>
+  <rect x="196" y="214" width="158" height="40" rx="8" class="caja"/>
+  <text x="275.0" y="231.0" class="t t-b" text-anchor="middle">emite eventos</text>
+  <text x="275.0" y="245.0" class="t t-s" text-anchor="middle">mensajes y estado</text>
+  <text x="481" y="20" class="t t-xs t-b k-enl" text-anchor="middle">local: para desarrollar</text>
+  <text x="655" y="20" class="t t-xs t-b k-sis" text-anchor="middle">durable: producción</text>
+  <rect x="390" y="30" width="356" height="64" rx="8" class="caja"/>
+  <text x="398" y="46" class="t t-s t-b" text-anchor="start">Sesión y estado (Session, State)</text>
+  <rect x="398" y="56" width="168" height="30" rx="6" class="c-enl"/>
+  <text x="482" y="75" class="t t-xs t-mono" text-anchor="middle">InMemorySessionService</text>
+  <rect x="572" y="56" width="166" height="30" rx="6" class="d-sis"/>
+  <text x="655" y="75" class="t t-xs t-mono" text-anchor="middle">DatabaseSessionService</text>
+  <rect x="390" y="104" width="356" height="64" rx="8" class="caja"/>
+  <text x="398" y="120" class="t t-s t-b" text-anchor="start">Memoria (MemoryService)</text>
+  <rect x="398" y="130" width="168" height="30" rx="6" class="c-enl"/>
+  <text x="482" y="149" class="t t-xs t-mono" text-anchor="middle">memoria en proceso</text>
+  <rect x="572" y="130" width="166" height="30" rx="6" class="d-sis"/>
+  <text x="655" y="149" class="t t-xs t-mono" text-anchor="middle">BaseMemoryService propio</text>
+  <rect x="390" y="178" width="356" height="64" rx="8" class="caja"/>
+  <text x="398" y="194" class="t t-s t-b" text-anchor="start">Artefactos (versionados)</text>
+  <rect x="398" y="204" width="168" height="30" rx="6" class="c-enl"/>
+  <text x="482" y="223" class="t t-xs t-mono" text-anchor="middle">InMemoryArtifactService</text>
+  <rect x="572" y="204" width="166" height="30" rx="6" class="d-sis"/>
+  <text x="655" y="223" class="t t-xs t-mono" text-anchor="middle">GcsArtifactService</text>
+  <rect x="390" y="252" width="356" height="40" rx="8" class="caja"/>
+  <text x="568.0" y="269.0" class="t t-xs" text-anchor="middle">también en la nube: VertexAiSessionService (sesiones),</text>
+  <text x="568.0" y="283.0" class="t t-xs" text-anchor="middle">Cloud Storage (artefactos)</text>
+  <path d="M370 150 H388" class="ln" style="stroke-width:1.6" marker-end="url(#d94-m)"/>
+  <path d="M370 190 H388" class="ln" style="stroke-width:1.6" marker-end="url(#d94-m)"/>
+  <path d="M370 230 H388" class="ln" style="stroke-width:1.6" marker-end="url(#d94-m)"/>
+  <rect x="180" y="300" width="190" height="46" rx="8" class="c-tra"/>
+  <text x="275.0" y="320.0" class="t t-b" text-anchor="middle">Skills</text>
+  <text x="275.0" y="334.0" class="t t-s" text-anchor="middle">SkillToolset (local)</text>
+  <path d="M275 270 V298" class="ln" style="stroke-width:1.6" marker-end="url(#d94-m)"/>
+  <rect x="390" y="304" width="170" height="66" rx="8" class="d-sis"/>
+  <text x="475.0" y="327.0" class="t t-b" text-anchor="middle">Registro de skills</text>
+  <text x="475.0" y="341.0" class="t t-s" text-anchor="middle">GCPSkillRegistry</text>
+  <text x="475.0" y="355.0" class="t t-s" text-anchor="middle">vista previa</text>
+  <path d="M370 323 H388" class="ln ln-d" style="stroke-width:1.6" marker-end="url(#d94-m)"/>
+  <rect x="14" y="262" width="150" height="84" rx="8" class="caja"/>
+  <text x="89.0" y="294.0" class="t t-b" text-anchor="middle">Herramientas</text>
+  <text x="89.0" y="308.0" class="t t-s" text-anchor="middle">funciones de Python,</text>
+  <text x="89.0" y="322.0" class="t t-s" text-anchor="middle">MCP, otros agentes</text>
+  <path d="M164 304 H178" class="ln" style="stroke-width:1.6" marker-end="url(#d94-m)"/>
+  <text x="14" y="398" class="t t-xs t-m" text-anchor="start">Local y durable tienen la misma interfaz: cambiar de uno a otro no cambia el agente.</text>
+  <text x="14" y="414" class="t t-xs t-m" text-anchor="start">Ladrillo: servicio de Google Cloud (requiere proyecto y credenciales). El registro de skills está en vista previa.</text>
+</svg></div><figcaption><b>El ejecutor de ADK y sus servicios.</b> Al centro, el <code>Runner</code> con el agente raíz. A su izquierda, quien lo invoca (una persona, un programa u otro agente, que puede hablarle por <b>A2A</b>, <i>Agent2Agent</i>, el protocolo entre agentes del capítulo 4). A su derecha, los servicios que se conectan: sesión y estado, memoria, artefactos, y las herramientas por MCP. Cada servicio tiene dos columnas: la versión local (en memoria, para desarrollar) y la durable (base de datos, Vertex AI o Cloud Storage). Abajo, el registro remoto de skills, un servicio de Google Cloud en vista previa.</figcaption></figure><div class="prose"><p>ADK entiende las <b>skills</b> (<i>skills</i>, los paquetes de instrucciones y recursos del capítulo 2) con la misma idea de carga progresiva del resto del mercado: el nombre y la descripción se leen siempre, el cuerpo de <code>SKILL.md</code> se carga cuando el agente la usa y los recursos (<code>references/</code>, <code>assets/</code>, <code>scripts/</code>) solo cuando hacen falta. En Python se carga un directorio con <code>load_skill_from_dir()</code> y se entrega al agente dentro de un <code>SkillToolset</code>. La documentación pone el nombre en minúsculas con guiones (máximo 64 caracteres) y exige que el nombre del directorio coincida con el de la ficha. Es el mismo formato que los skills de la empresa ficticia: <code>ticket-triage</code> sería un directorio con su <code>SKILL.md</code>.</p><p>El <b>registro remoto de skills</b> es la parte que ata a la nube. Con <code>GCPSkillRegistry</code> (en <code>google.adk.integrations.skill_registry</code>) y el mismo <code>SkillToolset</code>, el agente no carga todas las skills al arrancar: <b>busca</b> en el registro con la herramienta <code>search_skills</code> y <b>carga</b> solo las que su tarea necesita con <code>load_skill</code>. La documentación lo marca como <b>vista previa</b> (<i>Preview</i>), pide un proyecto de Google Cloud con la API del registro habilitada y credenciales de aplicación, y dice que si el registro no es alcanzable el agente vuelve a las skills locales. Es una buena idea de arquitectura (un catálogo central de capacidades, el tema del capítulo 11), pero es un servicio de Google. La empresa ficticia ya tiene su propio registro de skills, <code>https://skills.empresa.ejemplo</code>; para ADK, el equivalente sería una carga desde ese catálogo y no desde el de Google.</p><p>La interoperabilidad con otros agentes se hace con A2A. Con la extra <code>pip install google-adk[a2a]</code>, la función <code>to_a2a(root_agent, port=…)</code> envuelve un agente de ADK como aplicación web que publica su <b>tarjeta de agente</b> (<i>agent card</i>) en <code>/.well-known/agent-card.json</code>, y un <code>RemoteA2aAgent</code> consume un agente remoto como si fuera un subagente local. La documentación señala A2A como experimental en Go, Java y Kotlin, y no lo marca así en Python.</p></div></section>
+<section><h2>Lo que es del SDK y lo que es del servicio de la nube</h2><div class="prose"><p>La pregunta del capítulo 1 («¿qué capa resuelve esto?») se contesta aquí con una regla: una función es <b>del SDK</b> si corre en tu proceso con el paquete instalado y nada más; es <b>del servicio</b> si necesita una cuenta, un proyecto o una credencial del proveedor. La tabla separa las dos mitades de cada framework.</p><div class="tbl"><table><thead><tr><th>Función</th><th>En el SDK (corre en tu proceso)</th><th>En el servicio de la nube (necesita cuenta del proveedor)</th></tr></thead><tbody><tr><td><b>Microsoft: agentes y flujos</b></td><td><code>Agent</code>, <code>WorkflowBuilder</code>, ejecutores, superpasos</td><td></td></tr><tr><td><b>Microsoft: intervención</b></td><td>Middleware de agente, función y chat; proveedores de contexto; trazas</td><td></td></tr><tr><td><b>Microsoft: sesión y memoria</b></td><td><code>AgentSession</code>, <code>InMemoryHistoryProvider</code>, <code>FileMemoryProvider</code></td><td>Almacenes de memoria como Cosmos, Redis o Azure AI Search, por paquetes de integración</td></tr><tr><td><b>Microsoft: modelos</b></td><td>Cualquier endpoint compatible (OpenAI, Ollama, la puerta de la empresa)</td><td>Microsoft Foundry y Azure OpenAI, con credencial de Azure</td></tr><tr><td><b>Microsoft: durabilidad</b></td><td>Puntos de control del flujo en tus almacenes</td><td>Extensión Durable Task, Durable Task Scheduler y Azure Functions</td></tr><tr><td><b>Google: agentes de flujo y grafos</b></td><td><code>LlmAgent</code>, <code>BaseAgent</code>, <code>SequentialAgent</code>, <code>ParallelAgent</code>, <code>LoopAgent</code>, <code>Workflow</code></td><td></td></tr><tr><td><b>Google: sesión y artefactos</b></td><td><code>InMemorySessionService</code>, <code>DatabaseSessionService</code>, <code>InMemoryArtifactService</code></td><td><code>VertexAiSessionService</code>, <code>GcsArtifactService</code></td></tr><tr><td><b>Google: skills</b></td><td><code>SkillToolset</code> con directorios locales</td><td>Registro de skills de Google Cloud (vista previa)</td></tr><tr><td><b>Google: modelos</b></td><td>Por LiteLLM (<i>LiteLLM</i>, la puerta que traduce a muchos proveedores, capítulo 5) u Ollama, cualquier proveedor</td><td>Gemini en Vertex AI, con credencial de Google Cloud</td></tr><tr><td><b>Google: despliegue</b></td><td><code>adk run</code> y servidor web local</td><td>Cloud Run, GKE (<i>Google Kubernetes Engine</i>) o el servicio administrado de agentes</td></tr></tbody></table></div><p>Dos observaciones. La primera: la columna derecha casi siempre es <b>opcional</b>. Los dos frameworks corren con modelos de otro proveedor y con almacenes propios, y eso es lo que permite usarlos detrás de la puerta de modelos de la empresa ficticia sin que ningún agente conozca una clave de proveedor. La segunda: la documentación de Microsoft advierte que, si se usan servidores, agentes, código o modelos de terceros que no son de Azure, la responsabilidad del uso, los costos y el flujo de datos fuera de los límites de cumplimiento de la organización es de quien construye; es el mismo criterio que pide el capítulo 11 para cualquier integración.</p></div><figure class="fig fig-capas" id="09-diagrama-6"><div class="lienzo"><svg viewBox="0 0 760 422" role="img" aria-label="Dos columnas, Microsoft Agent Framework y Google ADK, cada una con tres niveles: el SDK que se instala con pip y corre en tu proceso, las integraciones que son paquetes reemplazables y el servicio de la nube que requiere una cuenta del proveedor; cuanto más abajo se adopta, más cuesta salir">
+  <defs>
+    <marker id="d95-m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker><marker id="d95-r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-red"/></marker>
+  </defs>
+  <text x="189" y="22" class="t t-b" text-anchor="middle">Microsoft Agent Framework</text>
+  <text x="189" y="38" class="t t-s t-m" text-anchor="middle">Python y C#</text>
+  <rect x="14" y="50" width="350" height="104" rx="12" class="c-red"/>
+  <text x="26" y="68" class="t t-xs t-b k-red" text-anchor="start">EL SDK · pip install · corre en tu proceso</text>
+  <rect x="26" y="78" width="160" height="30" rx="8" class="caja"/>
+  <text x="106.0" y="97.0" class="t t-s" text-anchor="middle">Agent y Harness Agent</text>
+  <rect x="194" y="78" width="160" height="30" rx="8" class="caja"/>
+  <text x="274.0" y="97.0" class="t t-s" text-anchor="middle">Workflow y superpasos</text>
+  <rect x="26" y="114" width="160" height="30" rx="8" class="caja"/>
+  <text x="106.0" y="133.0" class="t t-s" text-anchor="middle">Middleware (3 clases)</text>
+  <rect x="194" y="114" width="160" height="30" rx="8" class="caja"/>
+  <text x="274.0" y="133.0" class="t t-s" text-anchor="middle">Proveedores de contexto</text>
+  <rect x="14" y="166" width="350" height="104" rx="12" class="c-fis"/>
+  <text x="26" y="184" class="t t-xs t-b k-fis" text-anchor="start">INTEGRACIONES · paquetes que se pueden reemplazar</text>
+  <rect x="26" y="194" width="160" height="30" rx="8" class="caja"/>
+  <text x="106.0" y="213.0" class="t t-s" text-anchor="middle">Clientes de modelo</text>
+  <rect x="194" y="194" width="160" height="30" rx="8" class="caja"/>
+  <text x="274.0" y="213.0" class="t t-s" text-anchor="middle">Almacenes de memoria</text>
+  <rect x="26" y="230" width="160" height="30" rx="8" class="caja"/>
+  <text x="106.0" y="249.0" class="t t-s" text-anchor="middle">Extensión Durable Task</text>
+  <rect x="194" y="230" width="160" height="30" rx="8" class="caja"/>
+  <text x="274.0" y="249.0" class="t t-s" text-anchor="middle">Paquetes de servidores</text>
+  <rect x="14" y="282" width="350" height="104" rx="12" class="d-sis"/>
+  <text x="26" y="300" class="t t-xs t-b k-sis" text-anchor="start">EL SERVICIO · requiere cuenta del proveedor</text>
+  <rect x="26" y="310" width="160" height="30" rx="8" class="caja"/>
+  <text x="106.0" y="329.0" class="t t-s" text-anchor="middle">Microsoft Foundry</text>
+  <rect x="194" y="310" width="160" height="30" rx="8" class="caja"/>
+  <text x="274.0" y="329.0" class="t t-s" text-anchor="middle">Entra ID (credenciales)</text>
+  <rect x="26" y="346" width="160" height="30" rx="8" class="caja"/>
+  <text x="106.0" y="365.0" class="t t-s" text-anchor="middle">Azure Functions</text>
+  <rect x="194" y="346" width="160" height="30" rx="8" class="caja"/>
+  <text x="274.0" y="365.0" class="t t-s" text-anchor="middle">Durable Task Scheduler</text>
+  <text x="571" y="22" class="t t-b" text-anchor="middle">Google ADK</text>
+  <text x="571" y="38" class="t t-s t-m" text-anchor="middle">Python, TypeScript, Go, Java y Kotlin</text>
+  <rect x="396" y="50" width="350" height="104" rx="12" class="c-red"/>
+  <text x="408" y="68" class="t t-xs t-b k-red" text-anchor="start">EL SDK · pip install · corre en tu proceso</text>
+  <rect x="408" y="78" width="160" height="30" rx="8" class="caja"/>
+  <text x="488.0" y="97.0" class="t t-s" text-anchor="middle">LlmAgent y BaseAgent</text>
+  <rect x="576" y="78" width="160" height="30" rx="8" class="caja"/>
+  <text x="656.0" y="97.0" class="t t-s" text-anchor="middle">Flujos y Workflow</text>
+  <rect x="408" y="114" width="160" height="30" rx="8" class="caja"/>
+  <text x="488.0" y="133.0" class="t t-s" text-anchor="middle">Runner y eventos</text>
+  <rect x="576" y="114" width="160" height="30" rx="8" class="caja"/>
+  <text x="656.0" y="133.0" class="t t-s" text-anchor="middle">SkillToolset local</text>
+  <rect x="396" y="166" width="350" height="104" rx="12" class="c-fis"/>
+  <text x="408" y="184" class="t t-xs t-b k-fis" text-anchor="start">INTEGRACIONES · paquetes que se pueden reemplazar</text>
+  <rect x="408" y="194" width="160" height="30" rx="8" class="caja"/>
+  <text x="488.0" y="213.0" class="t t-s" text-anchor="middle">LiteLLM y Ollama</text>
+  <rect x="576" y="194" width="160" height="30" rx="8" class="caja"/>
+  <text x="656.0" y="213.0" class="t t-s" text-anchor="middle">DatabaseSessionService</text>
+  <rect x="408" y="230" width="160" height="30" rx="8" class="caja"/>
+  <text x="488.0" y="249.0" class="t t-s" text-anchor="middle">A2A (extra a2a)</text>
+  <rect x="576" y="230" width="160" height="30" rx="8" class="caja"/>
+  <text x="656.0" y="249.0" class="t t-s" text-anchor="middle">Plugins y retrollamadas</text>
+  <rect x="396" y="282" width="350" height="104" rx="12" class="d-sis"/>
+  <text x="408" y="300" class="t t-xs t-b k-sis" text-anchor="start">EL SERVICIO · requiere cuenta del proveedor</text>
+  <rect x="408" y="310" width="160" height="30" rx="8" class="caja"/>
+  <text x="488.0" y="329.0" class="t t-s" text-anchor="middle">Gemini en Vertex AI</text>
+  <rect x="576" y="310" width="160" height="30" rx="8" class="caja"/>
+  <text x="656.0" y="329.0" class="t t-s" text-anchor="middle">Cloud Storage, Vertex AI</text>
+  <rect x="408" y="346" width="160" height="30" rx="8" class="caja"/>
+  <text x="488.0" y="365.0" class="t t-s" text-anchor="middle">Registro de skills</text>
+  <rect x="576" y="346" width="160" height="30" rx="8" class="caja"/>
+  <text x="656.0" y="365.0" class="t t-s" text-anchor="middle">Cloud Run y GKE</text>
+  <text x="14" y="410" class="t t-xs t-m" text-anchor="start">Se sale subiendo: el servicio se reemplaza por una integración propia sin tocar el SDK. Cuanto más abajo se adopta, más cuesta volver.</text>
+</svg></div><figcaption><b>Dos capas, dos dueños.</b> A la izquierda, Microsoft Agent Framework; a la derecha, Google ADK. Cada columna tiene tres niveles: el SDK (azul), que se instala con <code>pip</code> y corre en tu proceso; las integraciones (naranja), paquetes que conectan con un servicio pero se pueden reemplazar; y el servicio de la nube (ladrillo), que requiere cuenta. Cuanto más abajo se adopta, más cuesta volver: el servicio se reemplaza por una integración propia sin tocar el SDK.</figcaption></figure><div class="prose"><p>Mide tu propia dependencia en el laboratorio: marca qué servicios de cada nube adoptarías y mira cuánto costaría salir después.</p></div><div class="lab" id="09-lab-2"><div class="lab-title"><span class="tag">Laboratorio</span><h3>Medidor de dependencia: marca qué servicios de la nube adoptas y mira cuánto cuesta salir después</h3></div><p class="hint">Marca los servicios de Microsoft y de Google que usarías. Cada uno tiene un costo de salida de 1 (cambiar una línea) a 5 (rehacer datos o procesos) y un reemplazo propio. El medidor suma el costo y la lista de reemplazos te dice qué interfaz conviene poner delante.</p><style>
+[id="09-lab-2"] .c9l2-cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px}
+[id="09-lab-2"] .c9l2-col{border:1px solid var(--line);border-radius:10px;padding:10px;background:var(--card);display:grid;gap:6px;align-content:start}
+[id="09-lab-2"] .c9l2-col h4{margin:0;font:700 .8rem var(--f-display);letter-spacing:.06em;text-transform:uppercase}
+[id="09-lab-2"] .c9l2-col.ms h4{color:var(--c-red)}
+[id="09-lab-2"] .c9l2-col.go h4{color:var(--warm)}
+[id="09-lab-2"] .c9l2-it{display:grid;grid-template-columns:20px minmax(0,1fr) auto;gap:4px 8px;align-items:start;font:500 .84rem/1.35 var(--f-display);padding:5px 6px;border-radius:7px;border:1px solid transparent;cursor:pointer}
+[id="09-lab-2"] .c9l2-it:hover{border-color:var(--line)}
+[id="09-lab-2"] .c9l2-it input{width:17px;height:17px;margin-top:2px;accent-color:var(--accent)}
+[id="09-lab-2"] .c9l2-it.on{background:var(--accent-soft);border-color:var(--accent)}
+[id="09-lab-2"] .c9l2-costo{font:700 .72rem var(--f-mono);padding:2px 6px;border-radius:5px;background:var(--paper);color:var(--muted);white-space:nowrap}
+[id="09-lab-2"] .c9l2-costo.c3,[id="09-lab-2"] .c9l2-costo.c4{background:var(--warm-soft);color:var(--warm)}
+[id="09-lab-2"] .c9l2-costo.c5{background:var(--warm);color:var(--card)}
+[id="09-lab-2"] .c9l2-medidor{height:22px;border-radius:6px;border:1px solid var(--line);background:var(--paper);overflow:hidden;position:relative}
+[id="09-lab-2"] .c9l2-medidor i{display:block;height:100%;width:0;background:var(--good);transition:width .25s,background .25s}
+[id="09-lab-2"] .c9l2-medidor i.media{background:var(--c-fis)}
+[id="09-lab-2"] .c9l2-medidor i.alta{background:var(--warm)}
+[id="09-lab-2"] .c9l2-lista{margin:0;padding-left:1.2em;display:grid;gap:3px;font-size:.92rem;line-height:1.4}
+[id="09-lab-2"] .c9l2-exp{font-family:var(--f-body);font-size:.97rem;line-height:1.5}
+[id="09-lab-2"] .c9l2-chk{display:flex;align-items:center;gap:8px;font:500 .86rem var(--f-display)}
+[id="09-lab-2"] .c9l2-chk input{width:18px;height:18px;accent-color:var(--accent)}
+@media (prefers-reduced-motion: reduce){[id="09-lab-2"] .c9l2-medidor i{transition:none}}
+</style>
+<div class="ctls">
+  <label class="c9l2-chk"><input type="checkbox" id="c9l2-int"> Pongo cada servicio detrás de una interfaz propia (el costo de salida baja un punto)</label>
+</div>
+<div class="c9l2-cols">
+  <div class="c9l2-col ms"><h4>Microsoft Agent Framework</h4><div id="c9l2-ms"></div></div>
+  <div class="c9l2-col go"><h4>Google ADK</h4><div id="c9l2-go"></div></div>
+</div>
+<div class="c9l2-medidor" aria-hidden="true"><i id="c9l2-bar"></i></div>
+<div class="readout texto" id="c9l2-out" aria-live="polite"></div></div></section>
+<section><h2>Las dos tareas del curso escritas con cada uno</h2><div class="prose"><p>Las dos tareas usan el mismo archivo <code>herramientas_empresa.py</code> y el mismo alias de modelo detrás de la puerta de la empresa ficticia, <code>https://llm.empresa.ejemplo/v1</code>. Lo que cambia es la envoltura. <b>Los fragmentos que llaman a un modelo son ejemplos de referencia: necesitan un modelo real, y por eso no se ejecutaron.</b> Lo que sí se ejecutó está en las prácticas de arriba.</p><p><b>Tarea 1 con Microsoft Agent Framework</b> (agente de indicadores, alias <code>enterprise-reasoning</code>). Las funciones se pasan tal cual a <code>tools=</code>, y el cliente apunta a la puerta de la empresa con la clave virtual:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln"># pip install agent-framework-openai   (el cliente de OpenAI viene en un paquete aparte)</span>
+<span class="ln">import os</span>
+<span class="ln"></span>
+<span class="ln">from agent_framework import Agent</span>
+<span class="ln">from agent_framework.openai import OpenAIChatCompletionClient</span>
+<span class="ln">import herramientas_empresa as he</span>
+<span class="ln"></span>
+<span class="ln">CLAVE_VIRTUAL = os.environ["CLAVE_VIRTUAL"]   # la clave virtual del servicio, nunca la del proveedor</span>
+<span class="ln"></span>
+<span class="ln">cliente = OpenAIChatCompletionClient(</span>
+<span class="ln">    model="enterprise-reasoning",               # el alias, no el nombre del proveedor</span>
+<span class="ln">    base_url="https://llm.empresa.ejemplo/v1",  # la puerta de modelos</span>
+<span class="ln">    api_key=CLAVE_VIRTUAL,</span>
+<span class="ln">)</span>
+<span class="ln">agente = Agent(</span>
+<span class="ln">    client=cliente,</span>
+<span class="ln">    name="agente-indicadores",</span>
+<span class="ln">    instructions=("Explica por qué cambió el indicador. Las cifras salen de las herramientas; "</span>
+<span class="ln">                  "no calcules ni inventes."),</span>
+<span class="ln">    tools=[he.leer_indicador, he.desglose_por_motivo, he.cambios_del_mes],</span>
+<span class="ln">)</span>
+<span class="ln"># respuesta = await agente.run("¿Por qué bajó la resolución en el primer contacto en noviembre?")</span></code></pre><button type="button" class="ver-todo" aria-expanded="false">Ver las 22 líneas</button><button type="button" class="copiar copiar-todo">Copiar</button></div><p><b>Tarea 2 con Microsoft Agent Framework</b> (agente de la página de ayuda, alias <code>enterprise-code</code>). La escritura se marca con <code>approval_mode="always_require"</code>: el framework detiene la corrida y devuelve una solicitud de aprobación, que Celia resuelve antes de que la función corra:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln"># pip install agent-framework-openai</span>
+<span class="ln">import os</span>
+<span class="ln"></span>
+<span class="ln">from agent_framework import Agent, tool</span>
+<span class="ln">from agent_framework.openai import OpenAIChatCompletionClient</span>
+<span class="ln">import herramientas_empresa as he</span>
+<span class="ln"></span>
+<span class="ln">CLAVE_VIRTUAL = os.environ["CLAVE_VIRTUAL"]   # como en la tarea 1</span>
+<span class="ln"></span>
+<span class="ln">escribir = tool(he.escribir_archivo, approval_mode="always_require")  # espera a Celia</span>
+<span class="ln"></span>
+<span class="ln">agente = Agent(</span>
+<span class="ln">    client=OpenAIChatCompletionClient(model="enterprise-code",</span>
+<span class="ln">                                      base_url="https://llm.empresa.ejemplo/v1", api_key=CLAVE_VIRTUAL),</span>
+<span class="ln">    name="agente-pagina-ayuda",</span>
+<span class="ln">    instructions=("Revisa ayuda/factura-nueva.html, corrige y vuelve a revisar hasta cero hallazgos. "</span>
+<span class="ln">                  "No publiques: deja el cambio para aprobación."),</span>
+<span class="ln">    tools=[he.leer_archivo, he.revisar_html, escribir],</span>
+<span class="ln">)</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p><b>Tarea 1 con Google ADK.</b> Aquí el modelo entra por LiteLLM, que ADK usa para proveedores que no son Gemini (se instala aparte). Las funciones de Python se pasan en <code>tools=</code> y ADK les arma el esquema:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln"># pip install "google-adk[extensions]"   (LiteLlm viene en las extensiones)</span>
+<span class="ln">import os</span>
+<span class="ln"></span>
+<span class="ln">from google.adk.agents import LlmAgent</span>
+<span class="ln">from google.adk.models.lite_llm import LiteLlm</span>
+<span class="ln">import herramientas_empresa as he</span>
+<span class="ln"></span>
+<span class="ln">CLAVE_VIRTUAL = os.environ["CLAVE_VIRTUAL"]   # la clave virtual del servicio, nunca la del proveedor</span>
+<span class="ln"></span>
+<span class="ln">agente = LlmAgent(</span>
+<span class="ln">    name="agente_indicadores",</span>
+<span class="ln">    model=LiteLlm(model="openai/enterprise-reasoning",   # alias detrás de la puerta</span>
+<span class="ln">                  api_base="https://llm.empresa.ejemplo/v1", api_key=CLAVE_VIRTUAL),</span>
+<span class="ln">    instruction="Explica por qué cambió el indicador. Las cifras salen de las herramientas.",</span>
+<span class="ln">    tools=[he.leer_indicador, he.desglose_por_motivo, he.cambios_del_mes],</span>
+<span class="ln">    output_key="explicacion",     # deja la respuesta en el estado de la sesión</span>
+<span class="ln">)</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p><b>Tarea 2 con Google ADK.</b> El ciclo de «revisar, corregir, volver a revisar» es un <code>LoopAgent</code>: un <code>LlmAgent</code> corrige y un agente propio (el de la práctica) comprueba y escala cuando hay cero hallazgos. La confirmación de Celia se pide con <code>FunctionTool(..., require_confirmation=True)</code>:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">import os</span>
+<span class="ln"></span>
+<span class="ln">from google.adk.agents import LlmAgent, LoopAgent</span>
+<span class="ln">from google.adk.models.lite_llm import LiteLlm</span>
+<span class="ln">from google.adk.tools import FunctionTool</span>
+<span class="ln">import herramientas_empresa as he</span>
+<span class="ln"></span>
+<span class="ln">CLAVE_VIRTUAL = os.environ["CLAVE_VIRTUAL"]   # como en la tarea 1</span>
+<span class="ln"></span>
+<span class="ln">corrector = LlmAgent(</span>
+<span class="ln">    name="corrector", model=LiteLlm(model="openai/enterprise-code",</span>
+<span class="ln">                                    api_base="https://llm.empresa.ejemplo/v1", api_key=CLAVE_VIRTUAL),</span>
+<span class="ln">    instruction="Corrige los hallazgos de ayuda/factura-nueva.html y guarda el cambio.",</span>
+<span class="ln">    tools=[he.leer_archivo, he.revisar_html,</span>
+<span class="ln">           FunctionTool(he.escribir_archivo, require_confirmation=True)],   # espera a Celia</span>
+<span class="ln">)</span>
+<span class="ln"># `Verifica` es un BaseAgent como CorrigeUnDefecto: llama a revisar_html y escala si no hay hallazgos.</span>
+<span class="ln">ciclo = LoopAgent(name="corrige_la_pagina", sub_agents=[corrector, Verifica(name="verifica")], max_iterations=5)</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div></div><figure class="fig fig-flujo" id="09-diagrama-7"><div class="lienzo"><svg viewBox="0 0 760 500" role="img" aria-label="Diagrama de secuencia de la aprobación humana de una escritura en Microsoft Agent Framework y en Google ADK: Celia pide corregir la página; la aplicación ejecuta el agente; el modelo propone llamar a escribir_archivo; el framework detiene la corrida y pide la decisión; la aplicación muestra el cambio a Celia, que aprueba o rechaza; la aplicación reanuda la corrida y, solo si aprobó, la herramienta escribe">
+  <defs>
+    <marker id="d09ap-m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker><marker id="d09ap-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-red"/></marker><marker id="d09ap-apl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-apl"/></marker><marker id="d09ap-enl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-enl"/></marker><marker id="d09ap-sis" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-sis"/></marker><marker id="d09ap-tra" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-tra"/></marker><marker id="d09ap-fis" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-fis"/></marker><marker id="d09ap-warm" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-warm"/></marker>
+  </defs>
+  <rect x="10" y="14" width="130" height="46" rx="10" class="d-casa"/>
+  <text x="75" y="34" class="t t-b k-casa" text-anchor="middle">Celia</text>
+  <text x="75" y="51" class="t t-s t-m" text-anchor="middle">supervisora</text>
+  <line x1="75" y1="60" x2="75" y2="474" class="vida" style="stroke-width:1.4"/>
+  <rect x="170" y="14" width="130" height="46" rx="10" class="c-fis"/>
+  <text x="235" y="34" class="t t-b k-fis" text-anchor="middle">Tu aplicación</text>
+  <text x="235" y="51" class="t t-s t-m" text-anchor="middle">código propio</text>
+  <line x1="235" y1="60" x2="235" y2="474" class="vida" style="stroke-width:1.4"/>
+  <rect x="330" y="14" width="130" height="46" rx="10" class="c-red"/>
+  <text x="395" y="34" class="t t-b k-red" text-anchor="middle">Agente</text>
+  <text x="395" y="51" class="t t-s t-m" text-anchor="middle">MAF o ADK</text>
+  <line x1="395" y1="60" x2="395" y2="474" class="vida" style="stroke-width:1.4"/>
+  <rect x="490" y="14" width="130" height="46" rx="10" class="c-enl"/>
+  <text x="555" y="34" class="t t-b k-enl" text-anchor="middle">escribir_archivo</text>
+  <text x="555" y="51" class="t t-s t-m" text-anchor="middle">la herramienta</text>
+  <line x1="555" y1="60" x2="555" y2="474" class="vida" style="stroke-width:1.4"/>
+  <line x1="75" y1="100" x2="232" y2="100" class="ln" style="stroke-width:2" marker-end="url(#d09ap-m)"/>
+  <text x="155.0" y="92" class="t t-s t-b" text-anchor="middle">① pide corregir la página</text>
+  <line x1="235" y1="140" x2="392" y2="140" class="ln s-apl" style="stroke-width:2" marker-end="url(#d09ap-apl)"/>
+  <text x="315.0" y="132" class="t t-s t-b" text-anchor="middle">② ejecuta la corrida</text>
+  <rect x="280" y="164" width="230" height="40" rx="8" class="c-apl"/>
+  <text x="395" y="181" class="t t-xs" text-anchor="middle">③ el modelo propone llamar a</text>
+  <text x="395" y="195" class="t t-xs" text-anchor="middle">escribir_archivo con el HTML nuevo</text>
+  <line x1="395" y1="242" x2="238" y2="242" class="ln s-warm ln-d" style="stroke-width:2" marker-end="url(#d09ap-warm)"/>
+  <text x="315.0" y="234" class="t t-s t-b" text-anchor="middle">④ se detiene y pide la decisión</text>
+  <text x="315" y="258" class="t t-xs t-m" text-anchor="middle">MAF: approval_mode="always_require"</text>
+  <text x="315" y="271" class="t t-xs t-m" text-anchor="middle">ADK: require_confirmation=True</text>
+  <text x="555" y="272" class="t t-xs t-m" text-anchor="middle">aún no corre</text>
+  <line x1="235" y1="316" x2="78" y2="316" class="ln" style="stroke-width:2" marker-end="url(#d09ap-m)"/>
+  <text x="155.0" y="308" class="t t-s t-b" text-anchor="middle">⑤ muestra el cambio</text>
+  <line x1="75" y1="352" x2="232" y2="352" class="ln" style="stroke-width:2" marker-end="url(#d09ap-m)"/>
+  <text x="155.0" y="344" class="t t-s t-b" text-anchor="middle">⑥ aprueba o rechaza</text>
+  <line x1="235" y1="392" x2="392" y2="392" class="ln s-apl" style="stroke-width:2" marker-end="url(#d09ap-apl)"/>
+  <text x="315.0" y="384" class="t t-s t-b" text-anchor="middle">⑦ reanuda con la decisión</text>
+  <line x1="395" y1="430" x2="552" y2="430" class="ln s-enl" style="stroke-width:2" marker-end="url(#d09ap-enl)"/>
+  <text x="475.0" y="422" class="t t-s t-b" text-anchor="middle">⑧ si aprobó, escribe</text>
+  <text x="395" y="458" class="t t-xs t-m" text-anchor="middle">Si rechazó, el modelo recibe el rechazo y no escribe.</text>
+  <rect x="636" y="80" width="118" height="120" rx="8" class="caja"/>
+  <text x="695" y="138" class="t t-xs t-b" text-anchor="middle">Propone</text>
+  <text x="695" y="151" class="t t-xs t-m" text-anchor="middle">el modelo</text>
+  <rect x="636" y="222" width="118" height="66" rx="8" class="caja"/>
+  <text x="695" y="253" class="t t-xs t-b" text-anchor="middle">Pausa</text>
+  <text x="695" y="266" class="t t-xs t-m" text-anchor="middle">la corrida espera</text>
+  <rect x="636" y="296" width="118" height="70" rx="8" class="caja"/>
+  <text x="695" y="329" class="t t-xs t-b" text-anchor="middle">Decide</text>
+  <text x="695" y="342" class="t t-xs t-m" text-anchor="middle">una persona</text>
+  <rect x="636" y="374" width="118" height="96" rx="8" class="caja"/>
+  <text x="695" y="420" class="t t-xs t-b" text-anchor="middle">Ejecuta</text>
+  <text x="695" y="433" class="t t-xs t-m" text-anchor="middle">solo con permiso</text>
+  <text x="14" y="490" class="t t-xs t-m" text-anchor="start">Las dos formas de marcar la herramienta pausan la corrida; la herramienta no corre hasta que haya decisión.</text>
+</svg></div><figcaption><b>La aprobación humana de una escritura, en Microsoft y en Google.</b> Cuatro participantes arriba y el tiempo hacia abajo. Celia pide corregir la página (①) y la aplicación ejecuta el agente (②). El modelo propone llamar a <code>escribir_archivo</code> (③), pero la herramienta está marcada: en Microsoft con <code>approval_mode="always_require"</code>, en Google con <code>require_confirmation=True</code>. El framework detiene la corrida y devuelve la decisión pendiente (④); la aplicación muestra el cambio a Celia (⑤), ella aprueba o rechaza (⑥) y la aplicación reanuda la corrida con esa decisión (⑦). Solo si aprobó, la herramienta escribe (⑧).</figcaption></figure><div class="prose"><p>Lee las dos versiones con el diccionario del capítulo 2 en la mano. En Microsoft, el agente es <code>Agent(client=…)</code>, las instrucciones <code>instructions=</code>, la herramienta una función o <code>@tool</code>, y se ejecuta con <code>agente.run(…)</code>. En Google, el agente es <code>LlmAgent(model=…)</code>, las instrucciones <code>instruction=</code>, la herramienta una función de Python en <code>tools=[…]</code>, y se ejecuta con <code>Runner.run_async(…)</code>. El <b>ciclo de corrección</b>, en cambio, es un concepto distinto en cada uno: en Google es una clase (<code>LoopAgent</code>); en Microsoft sería un flujo con una arista que vuelve, o el propio bucle del agente. La lógica de las herramientas, la que de verdad importa, no cambió en ninguna.</p><div class="tbl"><table><thead><tr><th>Pieza</th><th>Microsoft Agent Framework</th><th>Google ADK</th></tr></thead><tbody><tr><td>Agente y modelo</td><td><code>Agent(client=…)</code></td><td><code>LlmAgent(model=…)</code></td></tr><tr><td>Instrucciones</td><td><code>instructions=</code></td><td><code>instruction=</code></td></tr><tr><td>Herramienta</td><td>función o <code>tool(…)</code></td><td>función en <code>tools=[…]</code> o <code>FunctionTool</code></td></tr><tr><td>Aprobación de la escritura</td><td><code>approval_mode="always_require"</code></td><td><code>require_confirmation=True</code></td></tr><tr><td>Sesión</td><td><code>AgentSession</code></td><td><code>Session</code> de un <code>SessionService</code></td></tr><tr><td>Ganchos</td><td><code>AgentMiddleware</code>, <code>FunctionMiddleware</code>, <code>ChatMiddleware</code></td><td>retrollamadas (<code>before_tool_callback</code>…) y plugins</td></tr><tr><td>Flujo explícito</td><td><code>WorkflowBuilder</code></td><td><code>SequentialAgent</code> y compañía, o <code>Workflow</code></td></tr><tr><td>Ejecutar</td><td><code>agente.run(…)</code></td><td><code>Runner.run_async(…)</code></td></tr></tbody></table></div></div></section>
+<section><h2>Riesgos: dependencia del ecosistema y funciones distintas en cada lenguaje</h2><div class="prose"><p><b>Riesgo 1: la dependencia se instala sin avisar.</b> Ningún framework te obliga a usar su nube, pero cada ejemplo, cada tutorial y cada plantilla de despliegue la usa. Los ejemplos de Microsoft empiezan por Foundry y credenciales de Azure; los de Google, por Gemini y Vertex AI. Cuando el equipo copia el ejemplo, adopta el servicio sin decidirlo. La defensa es la del capítulo 2 y la del capítulo 14: la envoltura de cada servicio detrás de una interfaz propia, y el modelo siempre detrás de la puerta de la empresa.</p><p><b>Riesgo 2: los lenguajes no son iguales.</b> Los dos frameworks tienen varios lenguajes y ninguno tiene paridad completa. En Microsoft, Go está en vista previa pública y, según su documentación, no implementa los agentes declarativos (definidos en un archivo de configuración y no en código), CodeAct (agentes que actúan escribiendo y ejecutando código) ni los flujos funcionales. En Google, la documentación lista A2A como experimental en Go, Java y Kotlin, pero no en Python, y marca las skills como experimentales solo en TypeScript y Kotlin. La regla es la del capítulo 1: <b>la fecha de corte y el lenguaje</b> son parte de la ficha de cualquier función.</p><p><b>Riesgo 3: el ritmo del cambio.</b> Dos señales de este mismo capítulo: ADK 2 dejó los agentes de flujo en obsolescencia mientras muchos tutoriales los enseñan como lo moderno; y MAF tiene su núcleo en 1.29 con integraciones todavía en beta. Quien escribe sobre ellos aprende a <b>fijar versiones</b> y a leer las advertencias de obsolescencia como el aviso que son.</p><p><b>Riesgo 4: confundir un servicio con una garantía.</b> Que el SDK tenga una sesión no la hace durable, y que exista un registro de skills no lo hace el de la empresa. El capítulo 11 reúne lo que ningún framework trae, y el capítulo 12 vuelve a estas dos filas de la matriz con un peso para la dependencia.</p></div><div class="caso"><b>Un caso real</b><p>Un patrón frecuente en empresas que adoptan el framework de una nube: el piloto se hace con el modelo y el servicio de sesiones de esa nube, porque así funciona la guía de inicio. Meses después, la empresa decide poner una puerta de modelos propia y descubre que el código del agente construye el cliente del proveedor en veinte lugares. El arreglo, que se pudo hacer desde el primer día, es una función <code>crear_modelo(alias)</code> en un solo archivo. El costo de salir depende de dónde estaba la línea que construía el cliente.</p></div><div class="quiz"><h3>Pruébate</h3><details><summary>¿De qué dos proyectos es sucesor Microsoft Agent Framework y qué agrega que ninguno tenía?</summary><p>De Semantic Kernel y AutoGen. Agrega flujos de trabajo basados en grafos, con caminos de ejecución explícitos, además de un manejo de estado por sesión y de puntos de control.</p></details><details><summary>¿Qué clases de middleware tiene Microsoft Agent Framework y qué envuelve cada una?</summary><p>De agente (la corrida completa), de función (cada llamada a una herramienta) y de chat (cada llamada al modelo).</p></details><details><summary>¿Qué diferencia hay entre un <code>LlmAgent</code> y un <code>SequentialAgent</code> de ADK?</summary><p>El <code>LlmAgent</code> usa un modelo para decidir; el <code>SequentialAgent</code> solo ejecuta sus subagentes en orden, sin llamar a ningún modelo.</p></details><details><summary>¿Cómo termina un <code>LoopAgent</code>?</summary><p>Cuando un subagente emite <code>escalate</code> o cuando se llega a <code>max_iterations</code>. En Python, ese máximo vale <code>None</code> por defecto: sin <code>escalate</code> el ciclo no termina.</p></details><details><summary>¿Qué cambió en ADK 2 respecto a los agentes de flujo?</summary><p>La documentación los marca como superados por los flujos de grafo y los flujos dinámicos (<code>Workflow</code>); en la versión 2.17.1 las clases siguen funcionando pero avisan que están en obsolescencia.</p></details><details><summary>¿Por qué un artefacto de ADK es mejor que el estado para guardar el HTML corregido?</summary><p>Porque es un dato binario o grande con nombre y versiones automáticas; el estado es para valores pequeños de la conversación.</p></details><details><summary>Una función del SDK frente a una del servicio de la nube: ¿cómo se distinguen?</summary><p>La del SDK corre en tu proceso con el paquete instalado; la del servicio necesita una cuenta, un proyecto o una credencial del proveedor.</p></details></div><div class="investiga"><h3>Para investigar</h3><p class="hint">Estas preguntas no se responden en el capítulo: búscalas por tu cuenta.</p><ol><li>¿Qué se gana y qué se pierde al ejecutar un flujo por superpasos con barrera (<i>bulk synchronous parallel</i>, BSP) frente a una ejecución asíncrona en la que cada ejecutor sigue en cuanto recibe su mensaje?</li><li>¿Qué es una <b>entidad durable</b> (<i>durable entity</i>) y qué relación tiene con los actores y con la reproducción de historia (<i>replay</i>)?</li><li>¿Qué es <b>Cloud Run</b> y en qué se diferencia de alojar un agente en un clúster de Kubernetes (GKE) o en un servidor propio?</li><li>¿Cuál es la diferencia entre <b>Vertex AI</b>, <b>Gemini API</b> y Google AI Studio como orígenes del modelo?</li><li>¿Qué es <b>Microsoft Entra ID</b> y qué es una <i>managed identity</i> (identidad administrada)?</li></ol></div><div class="vids"><span>Para saber más</span><a class="vid" href="https://learn.microsoft.com/en-us/agent-framework/overview/" target="_blank" rel="noopener">Microsoft Agent Framework: visión general <small>documentación, en inglés</small></a><a class="vid" href="https://learn.microsoft.com/en-us/agent-framework/concepts/agents/middleware/" target="_blank" rel="noopener">Middleware de agente <small>documentación, en inglés</small></a><a class="vid" href="https://learn.microsoft.com/en-us/agent-framework/concepts/workflows/builder-and-execution" target="_blank" rel="noopener">Flujos de trabajo: constructor y ejecución <small>documentación, en inglés</small></a><a class="vid" href="https://learn.microsoft.com/en-us/azure/durable-task/sdks/durable-agents-microsoft-agent-framework" target="_blank" rel="noopener">Extensión Durable Task para Agent Framework <small>documentación, en inglés</small></a><a class="vid" href="https://github.com/microsoft/agent-framework" target="_blank" rel="noopener">microsoft/agent-framework <small>repositorio, en inglés</small></a><a class="vid" href="https://adk.dev/" target="_blank" rel="noopener">Google ADK <small>documentación, en inglés</small></a><a class="vid" href="https://adk.dev/agents/workflow-agents/" target="_blank" rel="noopener">Agentes de flujo de ADK <small>documentación, en inglés</small></a><a class="vid" href="https://adk.dev/integrations/skills-registry/" target="_blank" rel="noopener">Registro de skills de Google Cloud en ADK <small>documentación, en inglés</small></a></div><div class="prose"><p>Por último, la idea que se lleva este capítulo cabe en una línea.</p><p><b>Integrarse con el ecosistema acelera; depender de él se paga al salir.</b></p></div></section>
+<label class="got"><input type="checkbox" id="got"> Lo tengo claro</label>
+<nav class="pager" id="pager" aria-label="Capítulo anterior y siguiente"></nav>
+</main>
+</div>
+<footer><span>Generado, editado y curado por <a href="https://www.linkedin.com/in/alexander-ramirez-morales/" target="_blank" rel="noopener">Alexander A. Ramírez M.</a></span><span>El contenido se comparte bajo la licencia <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.es" target="_blank" rel="noopener">CC BY-SA 4.0, Atribución/Reconocimiento-CompartirIgual 4.0 Internacional</a>.</span><span>© 2002–<span data-anio>2026</span> Alexander A. Ramírez M. · <a href="https://www.linkedin.com/in/alexander-ramirez-morales/" target="_blank" rel="noopener">LinkedIn</a> · <a href="https://github.com/aaramirez" target="_blank" rel="noopener">GitHub</a></span><script>document.querySelectorAll('[data-anio]').forEach(function (e) { e.textContent = new Date().getFullYear(); });</script></footer>
+</div>
+<script src="assets/lab.js"></script>
+<script>
+(function(){
+  const $=s=>document.querySelector(s);
+  const DEF=['falta lang en &lt;html&gt;','imagen sin texto alternativo','enlace roto: formato-anterior.html'];
+  const TOTAL=9;
+  function pct(t){return (t/TOTAL*100).toFixed(2)}
+  function barra(ini,fin,cls,txt){
+    return `<div class="c9l1-barra ${cls}" style="left:${pct(ini)}%;width:${((fin-ini)/TOTAL*100).toFixed(2)}%" title="${txt}">${txt}</div>`;
+  }
+  function simular(){
+    const par=$('#c9l1-par').value==='paralelo';
+    const def=+$('#c9l1-def').value;
+    const max=+$('#c9l1-it').value;
+    const esc=$('#c9l1-esc').checked;
+    const ev=[];          // [t, autor, detalle, alerta]
+    const filas={oct:[],nov:[],corrige:[]};
+    const tOct=0, tNov=par?0:2;
+    filas.oct.push(barra(tOct,tOct+2,'lee','72,0 %'));
+    filas.nov.push(barra(tNov,tNov+2,'lee','66,0 %'));
+    ev.push([tOct,'oct','state_delta tasa_2026-10 = 72.0',false]);
+    ev.push([tNov,'nov','state_delta tasa_2026-11 = 66.0',false]);
+    let t=par?2:4, resta=def, it=0, salida='';
+    while(it<max){
+      it++;
+      if(resta>0){
+        filas.corrige.push(barra(t,t+1,'corrige','#'+it));
+        ev.push([t,'corrige','vuelta '+it+': corrige «'+DEF[def-resta]+'»',false]);
+        resta--; t+=1;
+      }else if(esc){
+        filas.corrige.push(barra(t,t+0.6,'esc','esc'));
+        ev.push([t,'corrige','vuelta '+it+': 0 hallazgos → escalate',true]);
+        t+=0.6; salida='escalate'; break;
+      }else{
+        filas.corrige.push(barra(t,t+1,'vacia','nada'));
+        ev.push([t,'corrige','vuelta '+it+': 0 hallazgos, pero no escala: otra vuelta',true]);
+        t+=1;
+      }
+    }
+    if(!salida) salida=(resta===0&&!esc)?'max_iterations (se gastaron vueltas sin trabajo)':'max_iterations';
+    ev.sort((a,b)=>a[0]-b[0]);
+    const nombres={oct:'oct',nov:'nov',corrige:'corrige'};
+    $('#c9l1-linea').innerHTML=['oct','nov','corrige'].map(k=>`<div class="c9l1-fila"><span class="c9l1-nom">${nombres[k]}</span><div class="c9l1-pista">${filas[k].join('')}</div></div>`).join('')
+      +`<div class="c9l1-eje"><span></span><span class="t">${Array.from({length:10},(_,i)=>`<span>${i}</span>`).join('')}</span></div>`;
+    $('#c9l1-ev').innerHTML=ev.map(e=>`<li class="${e[3]?'alerta':''}"><span class="q">t=${e[0].toFixed(1)}</span><b>${e[1]}</b><span>${e[2]}</span></li>`).join('');
+    const fin=t, vueltas=it;
+    let msg;
+    if(resta>0) msg=`El ciclo se cortó por <b>max_iterations=${max}</b> con <span class="warn">${resta} hallazgo${resta>1?'s':''} sin corregir</span>: el límite protege contra el ciclo infinito, pero no garantiza el resultado.`;
+    else if(salida==='escalate') msg=`<span class="ok">Cero hallazgos.</span> El corrector emitió <code>escalate</code> en la vuelta ${vueltas} y el ciclo terminó por sí solo.`;
+    else msg=`Quedan cero hallazgos, pero el corrector <b>no avisa</b>: el ciclo siguió dando ${vueltas-def} vuelta${vueltas-def!==1?'s':''} sin trabajo hasta <b>max_iterations</b>. Sin <code>escalate</code> se paga tiempo (y, con un modelo, tokens) por nada.`;
+    $('#c9l1-out').innerHTML=`<span>Orden: ${par?'oct y nov a la vez, luego el ciclo':'oct, luego nov, luego el ciclo'}</span><span class="c9l1-exp">${msg}</span><span>Tiempo total: <b>${fin.toFixed(1)}</b> unidades · vueltas del ciclo: <b>${vueltas}</b> · estado final: <code>tasa_2026-10</code>, <code>tasa_2026-11</code> · salida: <b>${salida}</b></span><span class="c9l1-exp">La lectura en paralelo ahorra ${par?'2 unidades':'nada (lee en serie, 2 unidades más)'}; ninguna de estas piezas llama a un modelo.</span>`;
+    $('#c9l1-it-o').textContent=max;
+  }
+  ['#c9l1-par','#c9l1-def','#c9l1-it','#c9l1-esc'].forEach(s=>{$(s).addEventListener('input',simular);$(s).addEventListener('change',simular)});
+  simular();
+})();
+</script>
+<script>
+(function(){
+  const $=s=>document.querySelector(s);
+  // costo de salida de 1 (cambiar una línea) a 5 (rehacer datos o procesos): valoración del curso, no una medición
+  const MS=[
+    ['m-mod','Modelos de Foundry o Azure OpenAI llamados directamente, sin la puerta de la empresa',2,'el mismo alias detrás de la puerta de modelos (<code>enterprise-reasoning</code>)'],
+    ['m-ent','Credenciales de Entra ID escritas en el código del agente',3,'identidad corporativa y claves virtuales por empleado'],
+    ['m-wf','Flujos escritos con <code>WorkflowBuilder</code>',4,'reescribir el grafo en otro framework (las funciones de las herramientas se conservan)'],
+    ['m-dur','Extensión Durable Task con Durable Task Scheduler',4,'otro motor de ejecución durable, como Temporal (capítulo 11)'],
+    ['m-fun','Alojar los agentes en Azure Functions',3,'un proceso o un contenedor propio'],
+    ['m-mem','Memoria en almacenes de Azure (Cosmos, AI Search)',3,'una base de datos y un índice propios detrás de una interfaz']
+  ];
+  const GO=[
+    ['g-mod','Gemini en Vertex AI llamado directamente, sin la puerta',2,'el mismo alias por LiteLLM detrás de la puerta de modelos'],
+    ['g-wf','Flujos escritos con <code>SequentialAgent</code>, <code>ParallelAgent</code> y <code>LoopAgent</code>',3,'una capa de flujo propia o <code>Workflow</code>; la lógica de los subagentes se conserva'],
+    ['g-ses','<code>VertexAiSessionService</code> para las sesiones',4,'<code>DatabaseSessionService</code> o un servicio propio con la misma interfaz'],
+    ['g-art','<code>GcsArtifactService</code> para los archivos',3,'otro almacén de objetos detrás de un servicio de artefactos propio'],
+    ['g-reg','Registro de skills de Google Cloud (vista previa)',3,'el registro de skills de la empresa'],
+    ['g-run','Cloud Run, GKE (Kubernetes administrado de Google) o el servicio administrado de agentes para alojar',3,'un proceso o un contenedor propio']
+  ];
+  const TODOS=MS.concat(GO);
+  function lista(id,datos){
+    $(id).innerHTML=datos.map(d=>`<label class="c9l2-it" data-id="${d[0]}"><input type="checkbox" value="${d[0]}"><span>${d[1]}</span><span class="c9l2-costo c${d[2]}">${d[2]}/5</span></label>`).join('');
+  }
+  lista('#c9l2-ms',MS);lista('#c9l2-go',GO);
+  function costo(d,int){return Math.max(1,d[2]-(int?1:0))}
+  function pintar(){
+    const int=$('#c9l2-int').checked;
+    const marcados=TODOS.filter(d=>document.querySelector('input[value="'+d[0]+'"]').checked);
+    TODOS.forEach(d=>{
+      const el=document.querySelector('label[data-id="'+d[0]+'"]');
+      el.classList.toggle('on',marcados.includes(d));
+      const c=costo(d,int);const b=el.querySelector('.c9l2-costo');
+      b.textContent=c+'/5';b.className='c9l2-costo c'+c;
+    });
+    const suma=marcados.reduce((a,d)=>a+costo(d,int),0);
+    const maxi=TODOS.reduce((a,d)=>a+costo(d,int),0);
+    const idx=Math.round(100*suma/maxi);
+    const bar=$('#c9l2-bar');
+    bar.style.width=idx+'%';
+    const nivel=idx<25?'baja':idx<50?'media':'alta';
+    bar.className=nivel==='baja'?'':nivel;
+    if(!marcados.length){
+      $('#c9l2-out').innerHTML='<span class="c9l2-exp">Marca los servicios que adoptarías. Con ninguno, el framework corre solo con el modelo detrás de la puerta de la empresa: no hay nada de qué salir.</span>';
+      return;
+    }
+    const orden=marcados.slice().sort((a,b)=>costo(b,int)-costo(a,int));
+    const top=orden.slice(0,3);
+    const claseNivel=nivel==='alta'?'warn':nivel==='baja'?'ok':'';
+    $('#c9l2-out').innerHTML=`<span>Servicios adoptados: <b>${marcados.length}</b> de ${TODOS.length} · costo de salida acumulado: <b>${suma}</b> de ${maxi}</span><span>Índice de dependencia: <span class="big ${claseNivel}">${idx} %</span> (${nivel})</span>`
+      +`<span class="c9l2-exp">Lo primero que tendrías que reemplazar al salir, de más a menos caro:</span><ol class="c9l2-lista">${top.map(d=>`<li>${d[1]} (${costo(d,int)}/5) → <em>reemplazo:</em> ${d[3]}</li>`).join('')}</ol>`
+      +`<span class="c9l2-exp">${int?'Con una interfaz propia delante de cada servicio, el costo baja, pero no desaparece: los datos que ya viven en el servicio hay que moverlos.':'Prueba marcar la casilla de la interfaz propia: es la defensa más barata, y conviene ponerla desde el primer día.'} Los valores son una valoración del curso para discutir, no una medición.</span>`;
+  }
+  document.querySelectorAll('.c9l2-it input').forEach(i=>i.addEventListener('change',pintar));
+  $('#c9l2-int').addEventListener('change',pintar);
+  pintar();
+})();
+</script>
+</body>
+</html>

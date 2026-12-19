@@ -1,0 +1,607 @@
+<!doctype html>
+<html lang="es">
+<head>
+<!-- Google Tag Manager -->
+<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+})(window,document,'script','dataLayer','GTM-KX76XF8R');</script>
+<!-- End Google Tag Manager -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Strands · Frameworks de agentes · Frameworks de agentes</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="Cómo elegir el framework con que se construyen los agentes de una empresa sin quedar atado a él: las capas que se confunden (framework, harness, runtime y plataforma), las dos filosofías (decide el modelo o decide el grafo), los patrones multiagente, ocho frameworks del mercado con sus fortalezas y riesgos, lo que ninguno trae, la matriz ponderada, la prueba de concepto reproducible y el contrato común que permite cambiar de runtime.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=JetBrains+Mono:wght@400;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400;1,8..60,600&display=swap">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<!-- Google Tag Manager (noscript) -->
+<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-KX76XF8R"
+height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+<!-- End Google Tag Manager (noscript) -->
+<div class="wrap" data-page="strands">
+<header class="topbar"><a class="brand" href="index.html">Frameworks de <b>agentes</b></a><span class="eyebrow">Curso visual e interactivo · Datos e inteligencia artificial</span><a class="al-sitio" href="https://aaramirez.github.io/">← Todos los cursos</a></header>
+<div class="layout">
+<nav class="toc" id="toc" aria-label="Ruta de aprendizaje"></nav>
+<main>
+<header class="page-head"><span class="num">CAPÍTULO 05 DE 14</span><h1>Strands Agents y AgentCore</h1><p class="lede">Un framework de código abierto, impulsado por AWS, que parte de una idea simple: dale al modelo instrucciones, herramientas y límites, y deja que él decida el camino. Este capítulo lo desarma pieza por pieza, lo compara con el servicio administrado que suele confundirse con él y escribe con él las dos tareas del curso.</p><p class="descargas"><a href="05-strands.md" download>Descargar en Markdown (.md)</a><a href="curso-completo.md" download>El curso completo (.md)</a></p></header>
+<section><div class="prose"><p>Hasta aquí el curso no miró ningún producto: aprendió las preguntas. En este capítulo empieza la parte 2, ocho frameworks del mercado vistos con las mismas preguntas. El primero es <b>Strands Agents</b>. Se verá con calma porque es el ejemplo más claro de la filosofía «decide el modelo» del capítulo 3, y porque su nombre se confunde con un servicio de AWS que es otra cosa.</p></div><div class="ml"><b>En la práctica</b><p><b>Ficha de Strands Agents (fecha de corte: diciembre de 2026).</b></p><div class="tbl"><table><thead><tr><th>Dato</th><th>Valor verificado</th></tr></thead><tbody><tr><td>Qué es</td><td>Framework para programar agentes, en forma de SDK (<i>Software Development Kit</i>, kit de desarrollo), más un harness (<i>agent harness</i>, arnés: un agente ya armado que se configura en vez de programarse) y piezas sueltas</td></tr><tr><td>Versiones probadas aquí</td><td><code>strands-agents</code> 1.70.0 (SDK de Python), <code>strands-harness</code> 0.8.0 (en beta, aún sin versión 1.0), <code>strands-agents-evals</code> 1.14.0</td></tr><tr><td>Licencia</td><td>Apache-2.0</td></tr><tr><td>Lenguajes</td><td>Python, TypeScript y Rust; la versión de Rust se anuncia como vista previa para desarrolladores (v0.1.0)</td></tr><tr><td>Origen</td><td>Proyecto de código abierto impulsado por AWS; el repositorio del SDK es <code>strands-agents/harness-sdk</code></td></tr><tr><td>Enlace oficial</td><td><a href="https://strandsagents.com/" target="_blank" rel="noopener">strandsagents.com</a></td></tr></tbody></table></div><p>Es un ejemplo del mercado, no una recomendación. Los nombres y versiones cambian rápido: comprueba la documentación antes de decidir nada.</p></div></section>
+<section><h2>La filosofía guiada por el modelo y la anatomía de un agente Strands</h2><div class="prose"><p>Strands se presenta como un enfoque <b>guiado por el modelo</b> (<i>model-driven</i>): el programador no dibuja el flujo paso a paso. Declara un objetivo, entrega herramientas y límites, y el modelo decide qué herramienta llamar y cuándo parar. Es la posición del extremo «un solo agente libre» del espectro del capítulo 3.</p></div><div class="analogia"><b>Imagínalo así</b><p>Piensa en un técnico de campo experimentado al que le das la orden de trabajo, la caja de herramientas y un tope de gasto. No le dictas «primero el destornillador, luego el multímetro»: él decide el orden según lo que encuentra. Un framework guiado por el modelo es la orden, la caja y el tope. Lo que cambia entre frameworks es qué tan buena es la caja y qué tan firme el tope.</p></div><div class="prose"><p>La pieza central es la clase <code>Agent</code>. Un agente Strands se arma con las mismas piezas que el capítulo 2 resumió: un <b>modelo</b> (<i>model</i>), <b>instrucciones de sistema</b> (<i>system prompt</i>), <b>herramientas</b> (<i>tools</i>) y un <b>bucle</b> (<i>agent loop</i>) que se ejecuta cuando alguien llama al agente como a una función. Alrededor del bucle hay piezas opcionales: el <b>gestor de conversación</b> (<i>conversation manager</i>, recorta o resume el historial), el <b>gestor de sesión</b> (<i>session manager</i>, guarda y recupera la conversación), los <b>ganchos</b> (<i>hooks</i>) y las <b>intervenciones</b> (<i>interventions</i>), que son puntos donde el código interviene, y la telemetría con OpenTelemetry (capítulo 2).</p></div><figure class="fig fig-arquitectura" id="05-diagrama-1"><div class="lienzo"><svg viewBox="0 0 860 440" role="img" aria-label="Anatomía de un agente Strands: la persona llama al agente con un texto; dentro del agente hay instrucciones, herramientas y el bucle de eventos que habla con el modelo de un proveedor; alrededor, el gestor de conversación, el gestor de sesión, los ganchos e intervenciones y la telemetría con OpenTelemetry">
+  <defs>
+    <marker id="d51-m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker>
+    <marker id="d51-t" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-tra"/></marker>
+    <marker id="d51-r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-red"/></marker>
+  </defs>
+  <rect x="20" y="170" width="120" height="70" rx="10" class="d-casa"/>
+  <text x="80" y="200" class="t t-b k-casa" text-anchor="middle">Persona o</text>
+  <text x="80" y="218" class="t t-b k-casa" text-anchor="middle">sistema</text>
+  <line x1="140" y1="205" x2="198" y2="205" class="ln" style="stroke-width:2" marker-end="url(#d51-m)"/>
+  <text x="170" y="192" class="t t-s t-mono t-m" text-anchor="middle">llama</text>
+
+  <rect x="200" y="30" width="470" height="290" rx="14" class="caja" style="stroke-width:2"/>
+  <text x="215" y="52" class="t t-xs t-b t-m">UN OBJETO Agent</text>
+
+  <rect x="220" y="68" width="190" height="50" rx="8" class="c-apl"/>
+  <text x="315" y="90" class="t t-b k-apl" text-anchor="middle">Instrucciones</text>
+  <text x="315" y="107" class="t t-s t-mono t-m" text-anchor="middle">system_prompt</text>
+
+  <rect x="450" y="68" width="200" height="50" rx="8" class="c-enl"/>
+  <text x="550" y="90" class="t t-b k-enl" text-anchor="middle">Herramientas</text>
+  <text x="550" y="107" class="t t-s t-mono t-m" text-anchor="middle">@tool, as_tool, MCP</text>
+
+  <rect x="260" y="160" width="350" height="70" rx="12" class="c-red"/>
+  <text x="435" y="188" class="t t-b k-red" text-anchor="middle">Bucle de eventos</text>
+  <text x="435" y="208" class="t t-s t-m" text-anchor="middle">pide al modelo, ejecuta lo que pidió, repite</text>
+  <line x1="315" y1="118" x2="350" y2="158" class="ln" marker-end="url(#d51-m)"/>
+  <line x1="550" y1="118" x2="520" y2="158" class="ln" marker-end="url(#d51-m)"/>
+
+  <rect x="220" y="254" width="130" height="48" rx="8" class="d-sis"/>
+  <text x="285" y="275" class="t t-b k-sis" text-anchor="middle">Conversación</text>
+  <text x="285" y="291" class="t t-s t-mono t-m" text-anchor="middle">messages, state</text>
+  <rect x="365" y="254" width="130" height="48" rx="8" class="d-sis"/>
+  <text x="430" y="275" class="t t-b k-sis" text-anchor="middle">Sesión</text>
+  <text x="430" y="291" class="t t-s t-mono t-m" text-anchor="middle">session_manager</text>
+  <rect x="510" y="254" width="140" height="48" rx="8" class="d-sis"/>
+  <text x="580" y="275" class="t t-b k-sis" text-anchor="middle">Ganchos</text>
+  <text x="580" y="291" class="t t-s t-mono t-m" text-anchor="middle">hooks, interventions</text>
+  <line x1="435" y1="230" x2="435" y2="252" class="ln" marker-end="url(#d51-m)"/>
+
+  <rect x="700" y="150" width="140" height="90" rx="10" class="c-tra"/>
+  <text x="770" y="180" class="t t-b k-tra" text-anchor="middle">Modelo</text>
+  <text x="770" y="198" class="t t-s t-m" text-anchor="middle">de un proveedor:</text>
+  <text x="770" y="212" class="t t-s t-mono t-m" text-anchor="middle">strands.models</text>
+  <line x1="610" y1="185" x2="698" y2="185" class="ln s-tra" style="stroke-width:2" marker-end="url(#d51-t)"/>
+  <line x1="698" y1="215" x2="610" y2="215" class="ln s-tra" style="stroke-width:2" marker-end="url(#d51-t)"/>
+  <text x="654" y="177" class="t t-xs t-m" text-anchor="middle">pedido</text>
+  <text x="654" y="232" class="t t-xs t-m" text-anchor="middle">propuesta</text>
+
+  <rect x="220" y="350" width="430" height="46" rx="8" class="caja" style="stroke-dasharray:5 4"/>
+  <text x="435" y="371" class="t t-b" text-anchor="middle">Telemetría (OpenTelemetry)</text>
+  <text x="435" y="387" class="t t-s t-m" text-anchor="middle">cada turno, cada llamada al modelo y a una herramienta deja un tramo</text>
+  <line x1="435" y1="320" x2="435" y2="348" class="ln ln-d" marker-end="url(#d51-m)"/>
+</svg></div><figcaption><b>Anatomía de un agente Strands.</b> La persona o el sistema llama al agente con un texto (izquierda). Dentro del objeto <code>Agent</code> están las instrucciones, las herramientas y el bucle de eventos, que habla con el modelo de un proveedor (derecha): le pide, recibe su propuesta, ejecuta la herramienta que propuso y repite. Debajo del bucle, la conversación, la sesión y los ganchos; al pie, la telemetría, que deja un tramo por cada turno y cada llamada. Las herramientas pueden venir de funciones propias o de un servidor MCP (<i>Model Context Protocol</i>, protocolo de contexto de modelos: un estándar abierto para publicar herramientas; capítulo 4).</figcaption></figure><div class="prose"><p>Las herramientas se definen con un <b>decorador</b> (<i>decorator</i>: una línea que empieza con <code>@</code> y le agrega un comportamiento a la función que tiene debajo), <code>@tool</code>: Strands lee la firma de la función y su descripción y genera la <b>especificación de la herramienta</b> (<i>tool spec</i>), el esquema que el modelo recibe. Lo importante para el curso es lo que no aparece: ninguna línea decide el camino. El bucle lo decide el modelo en cada turno.</p><p>Veámoslo en el agente de la tarea 1, el de indicadores. Estas son las líneas esenciales; léelas una por una en el laboratorio de abajo.</p></div><div class="lab" id="05-lab-1"><div class="lab-title"><span class="tag">Laboratorio</span><h3>Lee el agente: qué pieza del bucle resuelve cada línea</h3></div><p class="hint">Toca una línea del código del agente de indicadores y mira qué pieza se enciende: modelo, instrucciones, herramientas, bucle o salida. Fíjate en que la mayor parte del código son las herramientas y en que ninguna línea dice en qué orden se llaman.</p><style>
+[id="05-lab-1"] .readout.texto{display:block}
+[id="05-lab-1"] .c5l1-cod{display:grid;gap:3px;font:500 .8rem var(--f-mono);margin:0}
+[id="05-lab-1"] .c5l1-cod button span{min-width:0;white-space:pre-wrap;overflow-wrap:anywhere}
+[id="05-lab-1"] .c5l1-cod button{display:grid;grid-template-columns:2rem 1fr;gap:8px;text-align:left;font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:6px;padding:5px 8px;cursor:pointer}
+[id="05-lab-1"] .c5l1-cod button:hover{background:var(--accent-soft)}
+[id="05-lab-1"] .c5l1-cod button[aria-pressed="true"]{background:var(--accent-soft);border-color:var(--accent);box-shadow:inset 3px 0 0 var(--accent)}
+[id="05-lab-1"] .c5l1-cod .n{color:var(--muted);text-align:right}
+[id="05-lab-1"] .c5l1-cod .sin{opacity:.55;cursor:default}
+[id="05-lab-1"] .c5l1-pz{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0;font:600 .78rem var(--f-display)}
+[id="05-lab-1"] .c5l1-pz span{padding:3px 10px;border:1px solid var(--line);border-radius:999px;color:var(--muted);background:var(--card)}
+[id="05-lab-1"] .c5l1-pz span.on{background:var(--accent);border-color:var(--accent);color:#fff}
+</style>
+<p class="c5l1-ayuda">Toca una línea del código. Arriba se enciende la pieza del bucle que resuelve.</p>
+<div class="c5l1-pz" id="c5l1-pz" aria-label="Piezas del agente"></div>
+<div class="c5l1-cod" id="c5l1-cod" role="group" aria-label="Código del agente de indicadores con Strands"></div>
+<div class="readout texto" id="c5l1-out" aria-live="polite"></div></div><div class="practica"><div class="practica-title"><span class="tag">En la terminal</span><h3>Inspecciona la especificación de una herramienta y corre un agente sin modelo real</h3></div><p>Vas a correr el agente de indicadores con un «modelo» falso que responde según un guion: no hace falta clave, cuenta ni red. Necesitas Python 3.10 o superior. Primero crea una carpeta de trabajo con un entorno virtual y activa el entorno.</p><div class="cmds"><div class="cmd-tabs" role="tablist" aria-label="Sistema operativo"><button type="button" role="tab" data-so="win">Windows</button><button type="button" role="tab" data-so="mac linux">macOS y Linux</button></div><div class="cmd-panel" role="tabpanel" data-so="win"><p class="cmd-nota">Windows (PowerShell)</p><div class="cmd-l"><code>mkdir fwag-strands</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>cd fwag-strands</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>python -m venv .venv</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>.venv\Scripts\Activate.ps1</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>python -m pip install strands-agents</code><button type="button" class="copiar">Copiar</button></div></div><div class="cmd-panel" role="tabpanel" data-so="mac linux"><div class="cmd-l"><code>mkdir fwag-strands</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>cd fwag-strands</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>python3 -m venv .venv</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>source .venv/bin/activate</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>python -m pip install strands-agents</code><button type="button" class="copiar">Copiar</button></div></div></div><p>Si PowerShell no deja activar el entorno (la política de ejecución bloquea <code>Activate.ps1</code>), usa <code>.venv\Scripts\python</code> en lugar de <code>python</code> en los comandos siguientes. Guarda aquí el archivo <code>herramientas_empresa.py</code> del capítulo 2 (las mismas funciones de siempre). Después crea <code>modelo_guionado.py</code>, el modelo falso. Sale de la clase base <code>Model</code> de Strands: solo emite, como lo haría un proveedor, los eventos de un mensaje.</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">"""Un «modelo» falso para practicar sin claves: responde lo que dice un guion."""</span>
+<span class="ln">import json</span>
+<span class="ln">from strands.models import Model</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">class ModeloGuionado(Model):</span>
+<span class="ln">    def __init__(self, guion):</span>
+<span class="ln">        self.guion = list(guion)   # texto, o (herramienta, argumentos, id)</span>
+<span class="ln">        self.config = {}</span>
+<span class="ln"></span>
+<span class="ln">    def update_config(self, **cfg):</span>
+<span class="ln">        self.config.update(cfg)</span>
+<span class="ln"></span>
+<span class="ln">    def get_config(self):</span>
+<span class="ln">        return self.config</span>
+<span class="ln"></span>
+<span class="ln">    async def structured_output(self, output_model, prompt, system_prompt=None, **kw):</span>
+<span class="ln">        raise NotImplementedError</span>
+<span class="ln">        yield</span>
+<span class="ln"></span>
+<span class="ln">    async def stream(self, messages, tool_specs=None, system_prompt=None, **kw):</span>
+<span class="ln">        paso = self.guion.pop(0)</span>
+<span class="ln">        yield {"messageStart": {"role": "assistant"}}</span>
+<span class="ln">        if isinstance(paso, str):</span>
+<span class="ln">            yield {"contentBlockStart": {"start": {}}}</span>
+<span class="ln">            yield {"contentBlockDelta": {"delta": {"text": paso}}}</span>
+<span class="ln">            yield {"contentBlockStop": {}}</span>
+<span class="ln">            yield {"messageStop": {"stopReason": "end_turn"}}</span>
+<span class="ln">        else:</span>
+<span class="ln">            nombre, args, ident = paso</span>
+<span class="ln">            yield {"contentBlockStart": {"start": {"toolUse": {"name": nombre, "toolUseId": ident}}}}</span>
+<span class="ln">            yield {"contentBlockDelta": {"delta": {"toolUse": {"input": json.dumps(args)}}}}</span>
+<span class="ln">            yield {"contentBlockStop": {}}</span>
+<span class="ln">            yield {"messageStop": {"stopReason": "tool_use"}}</span>
+<span class="ln">        yield {"metadata": {"usage": {"inputTokens": 0, "outputTokens": 0, "totalTokens": 0},</span>
+<span class="ln">                            "metrics": {"latencyMs": 0}}}</span></code></pre><button type="button" class="ver-todo" aria-expanded="false">Ver las 36 líneas</button><button type="button" class="copiar copiar-todo">Copiar</button></div><p>Y crea <code>agente_indicadores.py</code>:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">import json</span>
+<span class="ln">from strands import Agent, tool</span>
+<span class="ln">import herramientas_empresa as h</span>
+<span class="ln">from modelo_guionado import ModeloGuionado</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">@tool</span>
+<span class="ln">def leer_indicador(mes: str) -&gt; dict:</span>
+<span class="ln">    """Tasa de resolución en el primer contacto (%) de un mes, con sus totales.</span>
+<span class="ln"></span>
+<span class="ln">    Args:</span>
+<span class="ln">        mes: Mes en formato AAAA-MM, por ejemplo 2026-11.</span>
+<span class="ln">    """</span>
+<span class="ln">    return h.leer_indicador(mes)</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">@tool</span>
+<span class="ln">def desglose_por_motivo(mes: str) -&gt; list:</span>
+<span class="ln">    """La misma tasa, separada por motivo de contacto.</span>
+<span class="ln"></span>
+<span class="ln">    Args:</span>
+<span class="ln">        mes: Mes en formato AAAA-MM.</span>
+<span class="ln">    """</span>
+<span class="ln">    return h.desglose_por_motivo(mes)</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">@tool</span>
+<span class="ln">def cambios_del_mes(mes: str) -&gt; list:</span>
+<span class="ln">    """Cambios registrados en el mes (productos, procesos, horarios).</span>
+<span class="ln"></span>
+<span class="ln">    Args:</span>
+<span class="ln">        mes: Mes en formato AAAA-MM.</span>
+<span class="ln">    """</span>
+<span class="ln">    return h.cambios_del_mes(mes)</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">guion = [</span>
+<span class="ln">    ("leer_indicador", {"mes": "2026-10"}, "t1"),</span>
+<span class="ln">    ("leer_indicador", {"mes": "2026-11"}, "t2"),</span>
+<span class="ln">    ("desglose_por_motivo", {"mes": "2026-11"}, "t3"),</span>
+<span class="ln">    ("cambios_del_mes", {"mes": "2026-11"}, "t4"),</span>
+<span class="ln">    "La tasa bajó de 72,0 a 66,0 %: facturación cayó de 70 a 50 % tras el nuevo formato de la factura.",</span>
+<span class="ln">]</span>
+<span class="ln">agente = Agent(</span>
+<span class="ln">    model=ModeloGuionado(guion),</span>
+<span class="ln">    tools=[leer_indicador, desglose_por_motivo, cambios_del_mes],</span>
+<span class="ln">    system_prompt="Explicas por qué cambió un indicador. Las cifras salen de las herramientas.",</span>
+<span class="ln">    callback_handler=None,   # sin impresión en vivo</span>
+<span class="ln">)</span>
+<span class="ln"></span>
+<span class="ln">print(json.dumps(agente.tool_registry.get_all_tool_specs()[0], ensure_ascii=False, indent=2))</span>
+<span class="ln">resultado = agente("¿Por qué bajó la resolución en el primer contacto en noviembre?")</span>
+<span class="ln">print(resultado)</span>
+<span class="ln">print("motivo de parada:", resultado.stop_reason)</span>
+<span class="ln">print("ciclos del bucle:", resultado.metrics.cycle_count)</span>
+<span class="ln">print("herramientas usadas:", list(resultado.metrics.tool_metrics))</span></code></pre><button type="button" class="ver-todo" aria-expanded="false">Ver las 56 líneas</button><button type="button" class="copiar copiar-todo">Copiar</button></div><p>Córrelo (en Windows, <code>-X utf8</code> evita que las tildes salgan rotas):</p><div class="cmds"><div class="cmd-tabs" role="tablist" aria-label="Sistema operativo"><button type="button" role="tab" data-so="win">Windows</button><button type="button" role="tab" data-so="mac linux">macOS y Linux</button></div><div class="cmd-panel" role="tabpanel" data-so="win"><p class="cmd-nota">Windows (PowerShell)</p><div class="cmd-l"><code>python -X utf8 agente_indicadores.py</code><button type="button" class="copiar">Copiar</button></div></div><div class="cmd-panel" role="tabpanel" data-so="mac linux"><div class="cmd-l"><code>python3 agente_indicadores.py</code><button type="button" class="copiar">Copiar</button></div></div></div><ol class="steps"><li><span>Mira la especificación que imprime la primera herramienta. Encuentra el nombre, la descripción y el esquema. ¿De dónde salió cada uno?</span></li><li><span>Cuenta los ciclos del bucle: son cinco, cuatro llamadas a herramientas y la respuesta final.</span></li><li><span>Cambia el tipo <code>mes: str</code> por <code>mes: int</code> en <code>leer_indicador</code> y vuelve a imprimir la especificación. ¿Qué cambió en el esquema?</span></li><li><span>Borra la línea <code>Args:</code> de la descripción de una herramienta y mira qué pasa con la descripción de su argumento.</span></li></ol><p><b>Qué observar:</b> el esquema que ve el modelo sale de tu código: del nombre de la función, de su texto de documentación y de los tipos. No es magia: si el modelo usa mal una herramienta, lo primero que se revisa es esa especificación. También se ve que el «modelo» del guion pide las herramientas en el orden que se le dio: en un agente real, ese orden lo decide un modelo de verdad, y por eso el guion no prueba que el agente razone bien, solo que las piezas están bien conectadas.</p></div></section>
+<section><h2>SDK y harness: construir el motor o partir de uno armado</h2><div class="prose"><p>El sitio oficial distingue dos puntos de entrada, y la diferencia es la que el capítulo 1 llamó framework frente a harness.</p><ul><li>El <b>SDK</b> (se instala con <code>pip install strands-agents</code>) trae las piezas: el agente, los modelos, las herramientas, las sesiones, los almacenes de memoria opcionales (<code>strands.vended_memory_stores</code>), las skills (el plugin <code>AgentSkills</code>), el manejo de contexto, los patrones multiagente y las intervenciones. Tú armas el motor.</li><li>El <b>harness</b> (se instala con <code>pip install strands-harness</code>) es el agente ya armado de la ficha. Según su página, trae un prompt de sistema, herramientas de shell y archivos, acceso a la web, sesiones que se retoman por identificador, memoria de largo plazo, habilidades (<i>skills</i>), subagentes, servidores MCP y un manejo de contexto que saca de la ventana los resultados de herramientas muy grandes.</li></ul><p>Las dos opciones existen en Python, TypeScript y Rust. En el sitio, el SDK aparece como «Harness SDK» y como «Agents SDK» según la página; es el mismo paquete (<code>strands-agents</code>) y el repositorio se llama <code>harness-sdk</code>. Si lees material que mezcla los nombres, no es un error tuyo.</p></div><figure class="fig fig-capas" id="05-diagrama-2"><div class="lienzo"><svg viewBox="0 0 860 440" role="img" aria-label="SDK y harness de Strands: a la izquierda el SDK de Strands, que ofrece las piezas para armar el agente; a la derecha el harness, un agente ya armado que usa el SDK y trae herramientas de shell y archivos, acceso web, sesiones, memoria, habilidades y subagentes; debajo, piezas separadas que ambos pueden usar: Box (aislamiento), Shell, Stash (contexto como archivos) y Evals; abajo, Labs con piezas experimentales como Decider y Factory">
+  <defs>
+    <marker id="d52-m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker>
+  </defs>
+  <text x="20" y="26" class="t t-xs t-b t-m">DOS PUNTOS DE ENTRADA</text>
+
+  <rect x="20" y="40" width="390" height="190" rx="12" class="c-apl"/>
+  <text x="215" y="66" class="t t-b k-apl" text-anchor="middle">SDK: construyes tú el motor</text>
+  <text x="215" y="84" class="t t-s t-mono t-m" text-anchor="middle">pip install strands-agents</text>
+  <text x="40" y="112" class="t t-s">• Agent, modelos y herramientas con @tool</text>
+  <text x="40" y="132" class="t t-s">• sesiones, conversación y memoria que tú eliges</text>
+  <text x="40" y="152" class="t t-s">• ganchos e intervenciones (aprobación humana)</text>
+  <text x="40" y="172" class="t t-s">• agentes como herramienta, enjambre, grafo, A2A</text>
+  <text x="40" y="192" class="t t-s">• TypeScript y Rust, además de Python</text>
+  <text x="40" y="214" class="t t-s t-b k-apl">Tú decides cada pieza y la mantienes.</text>
+
+  <rect x="450" y="40" width="390" height="190" rx="12" class="c-red"/>
+  <text x="645" y="66" class="t t-b k-red" text-anchor="middle">Harness: partes de un agente armado</text>
+  <text x="645" y="84" class="t t-s t-mono t-m" text-anchor="middle">pip install strands-harness</text>
+  <text x="470" y="112" class="t t-s">• instrucciones, herramientas de shell y archivos</text>
+  <text x="470" y="132" class="t t-s">• acceso web y seguimiento de tareas</text>
+  <text x="470" y="152" class="t t-s">• sesiones por identificador y memoria larga</text>
+  <text x="470" y="172" class="t t-s">• habilidades, subagentes y servidores MCP</text>
+  <text x="470" y="192" class="t t-s">• mueve resultados grandes fuera del contexto</text>
+  <text x="470" y="214" class="t t-s t-b k-red">Configuras; no reescribes el bucle.</text>
+
+  <line x1="450" y1="135" x2="412" y2="135" class="ln" style="stroke-width:2" marker-end="url(#d52-m)"/>
+  <text x="431" y="125" class="t t-xs t-m" text-anchor="middle">usa</text>
+
+  <text x="20" y="262" class="t t-xs t-b t-m">PIEZAS SUELTAS QUE ACOMPAÑAN A LOS DOS</text>
+  <rect x="20" y="272" width="190" height="64" rx="10" class="d-sis"/>
+  <text x="115" y="298" class="t t-b k-sis" text-anchor="middle">Box</text>
+  <text x="115" y="316" class="t t-s t-m" text-anchor="middle">aísla lo que el agente corre</text>
+  <rect x="226" y="272" width="190" height="64" rx="10" class="d-sis"/>
+  <text x="321" y="298" class="t t-b k-sis" text-anchor="middle">Shell</text>
+  <text x="321" y="316" class="t t-s t-m" text-anchor="middle">terminal virtual para agentes</text>
+  <rect x="432" y="272" width="190" height="64" rx="10" class="d-sis"/>
+  <text x="527" y="298" class="t t-b k-sis" text-anchor="middle">Stash</text>
+  <text x="527" y="316" class="t t-s t-m" text-anchor="middle">contexto montado como archivos</text>
+  <rect x="638" y="272" width="202" height="64" rx="10" class="d-sis"/>
+  <text x="739" y="298" class="t t-b k-sis" text-anchor="middle">Evals</text>
+  <text x="739" y="316" class="t t-s t-m" text-anchor="middle">casos, evaluadores, optimización</text>
+
+  <text x="20" y="368" class="t t-xs t-b t-m">EXPERIMENTALES SEGÚN EL PROYECTO</text>
+  <rect x="20" y="378" width="820" height="46" rx="10" class="caja" style="stroke-dasharray:5 4"/>
+  <text x="430" y="398" class="t t-b" text-anchor="middle">Decider (clasifica y enruta, en Labs) · Factory (fábrica de software de referencia)</text>
+  <text x="430" y="414" class="t t-s t-m" text-anchor="middle">el proyecto los marca como experimentales: se prueban en un entorno aparte</text>
+</svg></div><figcaption><b>SDK, harness y las piezas que los acompañan.</b> Arriba, los dos puntos de entrada: el SDK (tú construyes el motor y lo mantienes) y el harness (parte de un agente armado y lo configuras); el harness usa el SDK. En el centro, cuatro piezas sueltas que ambos pueden usar: Box (aísla lo que el agente corre), Shell (terminal virtual para agentes), Stash (contexto montado como archivos) y Evals (casos, evaluadores y optimización). Abajo, en línea punteada, lo que el proyecto marca como experimental.</figcaption></figure><div class="prose"><p>¿Cuál conviene? Depende de la tarea. Para el agente de indicadores, que usa tres herramientas propias y debe responder con cifras del código, el SDK es suficiente y es lo más transparente. Para un agente que necesita leer y escribir archivos y correr comandos durante muchos turnos, como el que corrige la página, un harness ahorra construir esas piezas. A cambio, aceptas sus decisiones: qué recorta del contexto, qué herramientas trae y con qué permisos. Es el dilema del capítulo 1: más piezas listas, menos control. Y una advertencia práctica: el harness está en versión 0.x. Se usa sabiendo que el contrato puede cambiar.</p></div></section>
+<section><h2>Las piezas del ecosistema: aislamiento, evaluaciones, optimización y la fábrica de referencia</h2><div class="prose"><p>Alrededor del SDK hay piezas que se instalan aparte. Esto es lo que dicen el sitio y las páginas oficiales en la fecha de corte:</p><div class="tbl"><table><thead><tr><th>Pieza</th><th>Para qué sirve</th><th>Detalle verificable</th></tr></thead><tbody><tr><td><b>Box</b> (caja)</td><td>Correr agentes en un entorno aislado (<i>sandbox</i>) con acceso controlado</td><td>Repositorio en Rust; el sitio lo describe como aislamiento impuesto por el sistema operativo, y marca como experimental su política nativa del sistema de archivos</td></tr><tr><td><b>Shell</b></td><td>Una terminal virtual pensada para que los agentes la usen con seguridad</td><td>Repositorio en Rust; no expone las credenciales de la máquina</td></tr><tr><td><b>Stash</b></td><td>Montar fuentes de contexto como archivos y mantener un espacio de trabajo entre sesiones</td><td>Repositorio en Rust</td></tr><tr><td><b>Evals</b> (<code>strands-agents-evals</code>)</td><td>Medir un agente: casos, evaluadores exactos y basados en modelo, simuladores de usuarios, detección de fallas, pruebas adversarias y optimización de instrucciones y descripciones de herramientas</td><td>Biblioteca de Python</td></tr><tr><td><b>Decider</b></td><td>Clasificar, evaluar y enrutar entradas</td><td>Listado en Labs: experimental</td></tr><tr><td><b>Factory</b> (fábrica)</td><td>Un sistema autónomo de código abierto que atiende incidencias, las convierte en cambios probados y revisa código</td><td>Un artículo del proyecto, del 30 de noviembre de 2026, lo declara experimental</td></tr></tbody></table></div><p>Dos cuidados. Primero, el blog de Strands Factory explica que su protección depende del entorno que lo rodea, como una cuenta de AWS dedicada y una cuenta de GitHub con permisos limitados, y que un mantenedor aprueba cada cambio antes de fusionarlo: es una referencia, no un producto que se deje suelto con acceso a repositorios de la empresa. La fábrica de software completa, con sus sandboxes y su orquestación, es el tema del curso Fábricas de software; para la comparación entre sistemas de ese tipo mira su <a href="https://aaramirez.github.io/fabricas-de-software/08-runtime-del-agente.html" target="_blank" rel="noopener">capítulo del runtime del agente</a>. Segundo, las cifras de mejora que el proyecto publica sobre la optimización con Evals vienen de pruebas escogidas por quien las publica. Sirven de pista, no de promesa: el capítulo 13 enseña a medirlo con tareas propias.</p><p>Para el equipo de Rubén, lo más útil de esta lista es lo que <b>no</b> hay: no hay identidad de empleados, ni presupuesto por persona, ni catálogo de skills de la empresa. Eso se queda para el capítulo 11.</p></div></section>
+<section><h2>Agentes como herramientas, enjambre, grafo y A2A en Strands</h2><div class="prose"><p>El capítulo 4 enseñó los patrones en abstracto. Strands trae los cuatro, con estos nombres:</p><ul><li><b>Agentes como herramientas</b> (<i>agents as tools</i>): un agente se convierte en herramienta de otro con <code>agente.as_tool(name=..., description=...)</code>, o se envuelve a mano con <code>@tool</code> cuando se necesita preprocesar o manejar errores. Con <code>delegate=True</code> la respuesta del especialista llega a la persona sin que el supervisor la reescriba; la documentación advierte que solo una herramienta delegada puede llamarse por turno.</li><li><b>Enjambre</b> (<code>Swarm</code>): una lista de agentes sin jefe. A cada uno el enjambre le inyecta una herramienta, <code>handoff_to_agent</code>, con la que pasa la responsabilidad a otro. Tiene límites explícitos, <code>max_handoffs</code>, <code>max_iterations</code> y tiempos máximos, y una detección de traspasos repetitivos que viene apagada por defecto.</li><li><b>Grafo</b> (<code>GraphBuilder</code>): nodos que son agentes, aristas con condiciones (funciones que reciben el estado y devuelven verdadero o falso) y, si hay ciclos, un tope de ejecuciones por nodo (<code>set_max_node_executions</code>). Un grafo con ciclo y sin tope corre sin límite; el SDK avisa con una advertencia.</li><li><b>A2A</b> (<i>Agent2Agent</i>): <code>A2AServer</code> publica un agente por red y <code>A2AAgent</code> lo invoca como si fuera local. Se instala con <code>pip install 'strands-agents[a2a]'</code>. Para las diferencias con MCP, el capítulo 4.</li></ul></div><figure class="fig fig-esquema" id="05-diagrama-3"><div class="lienzo"><svg viewBox="0 0 860 440" role="img" aria-label="Cuatro formas de colaborar en Strands con la tarea de la página web: agentes como herramientas, con un supervisor que llama a un revisor y a un corrector y recibe sus respuestas; enjambre, donde el revisor le pasa la responsabilidad al corrector con handoff_to_agent y no hay jefe; grafo, donde revisor y corrector están unidos por aristas con una condición que cierra el ciclo cuando no quedan hallazgos; y A2A, donde un agente en otro servicio se llama por red como si fuera un agente local">
+  <defs>
+    <marker id="d53-m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker>
+    <marker id="d53-r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-red"/></marker>
+  </defs>
+  <rect x="10" y="10" width="415" height="205" rx="10" class="caja"/>
+  <text x="24" y="32" class="t t-b">1 · Agentes como herramientas</text>
+  <rect x="150" y="48" width="130" height="38" rx="8" class="c-red"/>
+  <text x="215" y="72" class="t t-b k-red" text-anchor="middle">Supervisor</text>
+  <rect x="40" y="140" width="130" height="38" rx="8" class="c-enl"/>
+  <text x="105" y="164" class="t t-b k-enl" text-anchor="middle">Revisor</text>
+  <rect x="260" y="140" width="130" height="38" rx="8" class="c-enl"/>
+  <text x="325" y="164" class="t t-b k-enl" text-anchor="middle">Corrector</text>
+  <line x1="180" y1="86" x2="120" y2="138" class="ln s-red" style="stroke-width:2" marker-end="url(#d53-r)"/>
+  <line x1="250" y1="86" x2="310" y2="138" class="ln s-red" style="stroke-width:2" marker-end="url(#d53-r)"/>
+  <text x="24" y="200" class="t t-s t-m">El supervisor decide a quién llamar y recibe la respuesta.</text>
+
+  <rect x="435" y="10" width="415" height="205" rx="10" class="caja"/>
+  <text x="449" y="32" class="t t-b">2 · Enjambre (Swarm)</text>
+  <rect x="470" y="90" width="130" height="38" rx="8" class="c-enl"/>
+  <text x="535" y="114" class="t t-b k-enl" text-anchor="middle">Revisor</text>
+  <rect x="690" y="90" width="130" height="38" rx="8" class="c-enl"/>
+  <text x="755" y="114" class="t t-b k-enl" text-anchor="middle">Corrector</text>
+  <line x1="600" y1="102" x2="688" y2="102" class="ln s-red" style="stroke-width:2" marker-end="url(#d53-r)"/>
+  <line x1="688" y1="118" x2="602" y2="118" class="ln ln-d" marker-end="url(#d53-m)"/>
+  <text x="644" y="82" class="t t-s t-mono k-red" text-anchor="middle">handoff_to_agent</text>
+  <text x="449" y="200" class="t t-s t-m">Sin jefe: cada agente pasa la responsabilidad al siguiente.</text>
+
+  <rect x="10" y="225" width="415" height="205" rx="10" class="caja"/>
+  <text x="24" y="247" class="t t-b">3 · Grafo (Graph)</text>
+  <rect x="40" y="290" width="120" height="38" rx="8" class="c-enl"/>
+  <text x="100" y="314" class="t t-b k-enl" text-anchor="middle">revisar</text>
+  <rect x="210" y="290" width="120" height="38" rx="8" class="c-enl"/>
+  <text x="270" y="314" class="t t-b k-enl" text-anchor="middle">corregir</text>
+  <rect x="320" y="365" width="95" height="38" rx="19" class="c-red"/>
+  <text x="367" y="389" class="t t-b k-red" text-anchor="middle">fin</text>
+  <line x1="160" y1="304" x2="208" y2="304" class="ln s-red" style="stroke-width:2" marker-end="url(#d53-r)"/>
+  <path d="M270 328 V350 H100 V330" class="ln ln-d" marker-end="url(#d53-m)"/>
+  <text x="185" y="364" class="t t-xs t-m" text-anchor="middle">si quedan hallazgos</text>
+  <line x1="100" y1="290" x2="100" y2="270" class="ln" style="stroke-width:0"/>
+  <path d="M100 290 V270 H367 V363" class="ln s-red" style="stroke-width:2" marker-end="url(#d53-r)"/>
+  <text x="240" y="264" class="t t-xs t-m" text-anchor="middle">sin hallazgos</text>
+  <text x="24" y="420" class="t t-s t-m">El código fija las aristas y las condiciones.</text>
+
+  <rect x="435" y="225" width="415" height="205" rx="10" class="caja"/>
+  <text x="449" y="247" class="t t-b">4 · A2A (otro servicio)</text>
+  <rect x="460" y="300" width="140" height="50" rx="8" class="c-red"/>
+  <text x="530" y="321" class="t t-b k-red" text-anchor="middle">Agente local</text>
+  <text x="530" y="338" class="t t-s t-mono t-m" text-anchor="middle">A2AAgent</text>
+  <rect x="690" y="300" width="140" height="50" rx="8" class="d-sis"/>
+  <text x="760" y="321" class="t t-b k-sis" text-anchor="middle">Agente remoto</text>
+  <text x="760" y="338" class="t t-s t-mono t-m" text-anchor="middle">A2AServer</text>
+  <line x1="600" y1="325" x2="688" y2="325" class="ln ln-d" style="stroke-width:2" marker-end="url(#d53-m)"/>
+  <text x="644" y="312" class="t t-s t-m" text-anchor="middle">red (HTTP)</text>
+  <text x="449" y="420" class="t t-s t-m">Otro equipo, otro lenguaje o framework: se llama por protocolo.</text>
+</svg></div><figcaption><b>Los cuatro patrones, con la tarea de la página web.</b> Arriba a la izquierda, un supervisor llama a un revisor y a un corrector como si fueran herramientas. Arriba a la derecha, un enjambre: el revisor pasa la responsabilidad al corrector con <code>handoff_to_agent</code>, sin jefe. Abajo a la izquierda, un grafo: la arista de «revisar» a «corregir» se toma solo si quedan hallazgos, y si no, termina. Abajo a la derecha, A2A: un agente local llama por red a un agente remoto, que puede ser de otro equipo.</figcaption></figure><div class="prose"><p>La tarea 2 (revisar y corregir hasta cero hallazgos) se parece mucho a un grafo con ciclo, y lo veremos así en el capítulo siguiente. En Strands se puede escribir de cualquiera de las dos maneras. Un recordatorio del capítulo 4 que vale aquí: cada agente adicional es una conversación más que pagar, probar y auditar. Para dos tareas tan acotadas como las del curso, un solo agente con buenas herramientas suele ser lo correcto.</p></div></section>
+<section><h2>Modelos de varios proveedores y la puerta LiteLLM</h2><div class="prose"><p>Strands incluye proveedores de modelos para Amazon Bedrock, Anthropic, OpenAI, Google, Ollama y otros, además de <code>LiteLLMModel</code>, que habla con <b>LiteLLM</b>: una biblioteca y un servidor intermediario (<i>proxy</i>) que traduce un mismo formato de pedido a los modelos de muchos proveedores. Si se crea un <code>Agent</code> sin indicar modelo, el SDK usa Amazon Bedrock por omisión, pero ninguno es obligatorio: la lista es parte de su atractivo para una empresa que quiere cambiar de modelo.</p><p>En la empresa ficticia, la elección ya está hecha por la plataforma: nadie en el equipo conoce la clave de un proveedor. Todos llaman a la <b>puerta de modelos</b> (capítulo 5 de Plataforma agéntica empresarial, <a href="https://aaramirez.github.io/plataforma-agentica-empresarial/05-puerta-a-los-modelos.html" target="_blank" rel="noopener">puerta a los modelos</a>), un LiteLLM en <code>https://llm.empresa.ejemplo/v1</code> con los alias <code>enterprise-fast</code>, <code>enterprise-code</code> y <code>enterprise-reasoning</code>. Desde Strands eso se escribe con el proveedor de LiteLLM:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">from strands.models.litellm import LiteLLMModel</span>
+<span class="ln"></span>
+<span class="ln">modelo = LiteLLMModel(</span>
+<span class="ln">    model_id="litellm_proxy/enterprise-reasoning",   # el alias, no un modelo de un proveedor</span>
+<span class="ln">    client_args={</span>
+<span class="ln">        "api_base": "https://llm.empresa.ejemplo/v1",</span>
+<span class="ln">        "api_key": CLAVE_VIRTUAL,                    # la clave virtual, no la del proveedor</span>
+<span class="ln">    },</span>
+<span class="ln">)</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>Se instala con <code>pip install 'strands-agents[litellm]'</code>. La documentación oficial muestra dos formas de apuntar a un proxy: <code>use_litellm_proxy: True</code> dentro de <code>client_args</code>, o el prefijo <code>litellm_proxy/</code> en el <code>model_id</code>, como arriba. Dos detalles de la misma página que importan en producción: el proveedor de LiteLLM solo existe en el SDK de Python (los de TypeScript y Rust no lo implementan) y, cuando el alias no revela qué modelo hay detrás, la optimización de la caché de prompts necesita que se declare esa información con <code>ModelInfo</code>.</p></div><figure class="fig fig-arquitectura" id="05-diagrama-4"><div class="lienzo"><svg viewBox="0 0 860 380" role="img" aria-label="La puerta LiteLLM vista desde Strands: el agente de indicadores usa un objeto LiteLLMModel que apunta a la dirección de la puerta de modelos de la empresa y pide el alias enterprise-reasoning con una clave virtual; la puerta aplica el presupuesto y los permisos y reenvía el pedido a un proveedor aprobado; el agente nunca conoce la clave del proveedor">
+  <defs>
+    <marker id="d54-m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker>
+    <marker id="d54-t" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-tra"/></marker>
+  </defs>
+  <rect x="20" y="40" width="260" height="250" rx="12" class="c-red"/>
+  <text x="150" y="66" class="t t-b k-red" text-anchor="middle">Tu código con Strands</text>
+  <rect x="40" y="82" width="220" height="44" rx="8" class="caja"/>
+  <text x="150" y="102" class="t t-b" text-anchor="middle">Agent</text>
+  <text x="150" y="118" class="t t-s t-mono t-m" text-anchor="middle">agente-indicadores</text>
+  <rect x="40" y="150" width="220" height="116" rx="8" class="caja"/>
+  <text x="150" y="170" class="t t-b" text-anchor="middle">LiteLLMModel</text>
+  <text x="50" y="192" class="t t-s t-mono">model_id:</text>
+  <text x="50" y="208" class="t t-s t-mono">litellm_proxy/</text>
+  <text x="50" y="224" class="t t-s t-mono">enterprise-reasoning</text>
+  <text x="50" y="244" class="t t-s t-mono">api_key: clave virtual</text>
+  <line x1="150" y1="126" x2="150" y2="148" class="ln" marker-end="url(#d54-m)"/>
+
+  <line x1="280" y1="210" x2="338" y2="210" class="ln s-tra" style="stroke-width:2" marker-end="url(#d54-t)"/>
+  <text x="309" y="198" class="t t-xs t-m" text-anchor="middle">HTTPS</text>
+
+  <rect x="340" y="40" width="240" height="250" rx="12" class="d-sis"/>
+  <text x="460" y="66" class="t t-b k-sis" text-anchor="middle">Puerta de modelos (LiteLLM)</text>
+  <text x="460" y="84" class="t t-s t-mono t-m" text-anchor="middle">llm.empresa.ejemplo/v1</text>
+  <text x="360" y="120" class="t t-s">1. identifica a quién llama</text>
+  <text x="360" y="144" class="t t-s">2. revisa permisos del alias</text>
+  <text x="360" y="168" class="t t-s">3. descuenta del presupuesto</text>
+  <text x="360" y="192" class="t t-s">4. traduce el alias a un modelo</text>
+  <text x="360" y="216" class="t t-s">5. pone la clave del proveedor</text>
+  <text x="360" y="252" class="t t-s t-b k-sis">La clave original vive aquí.</text>
+  <text x="360" y="270" class="t t-s t-b k-sis">Strands no la ve.</text>
+
+  <line x1="580" y1="210" x2="638" y2="210" class="ln s-tra" style="stroke-width:2" marker-end="url(#d54-t)"/>
+  <rect x="640" y="70" width="200" height="60" rx="10" class="c-tra"/>
+  <text x="740" y="97" class="t t-b k-tra" text-anchor="middle">Proveedor A</text>
+  <text x="740" y="115" class="t t-s t-m" text-anchor="middle">modelo aprobado</text>
+  <rect x="640" y="180" width="200" height="60" rx="10" class="c-tra"/>
+  <text x="740" y="207" class="t t-b k-tra" text-anchor="middle">Proveedor B</text>
+  <text x="740" y="225" class="t t-s t-m" text-anchor="middle">modelo aprobado</text>
+  <line x1="600" y1="195" x2="638" y2="110" class="ln ln-d" marker-end="url(#d54-m)"/>
+
+  <text x="430" y="330" class="t t-b" text-anchor="middle">Cambiar de proveedor es cambiar la configuración de la puerta,</text>
+  <text x="430" y="350" class="t t-b" text-anchor="middle">no una línea del agente.</text>
+</svg></div><figcaption><b>La puerta LiteLLM vista desde Strands.</b> A la izquierda, el código con Strands: un <code>Agent</code> y un <code>LiteLLMModel</code> que pide el alias <code>enterprise-reasoning</code> con una clave virtual. En el centro, la puerta de modelos de la empresa: identifica quién llama, revisa los permisos del alias, descuenta del presupuesto, traduce el alias a un modelo y pone la clave del proveedor, que vive solo ahí. A la derecha, los proveedores aprobados. Cambiar de proveedor es cambiar la configuración de la puerta, no una línea del agente.</figcaption></figure><div class="prose"><p>Esta es la razón por la que, para este curso, el proveedor de modelos casi nunca decide qué framework elegir: la puerta lo vuelve un detalle de configuración.</p></div></section>
+<section><h2>Strands frente a Amazon Bedrock AgentCore: framework abierto y servicio administrado</h2><div class="prose"><p>La confusión más frecuente alrededor de Strands es creer que Strands y <b>Amazon Bedrock AgentCore</b> son lo mismo, o que uno necesita al otro. No es así. Son de capas distintas (capítulo 1):</p><ul><li>Strands es una <b>biblioteca de código abierto</b>: define cómo se comporta el agente.</li><li>AgentCore es un <b>servicio administrado de AWS</b>: define dónde y cómo corre. Según la documentación de AWS, sus servicios son, entre otros, Runtime (sesiones aisladas y sin servidores), Memory, Gateway (convierte APIs y funciones en herramientas MCP), Identity, Observability (compatible con OpenTelemetry), Evaluations, Policy (control determinista de las llamadas a herramientas), Registry, Optimization, Code Interpreter y Browser. Su cobro es por consumo, sin cuotas mínimas.</li></ul><p>AWS dice que AgentCore funciona con cualquier framework y cualquier modelo, y nombra, entre otros, a LangGraph, CrewAI, Google ADK, el SDK de agentes de OpenAI y Strands. Y al revés: Strands corre en tu portátil, en un contenedor o en un servidor propio, sin AWS. El blog de Strands Factory, por ejemplo, la despliega sobre AgentCore Runtime, pero eso es una decisión de esa fábrica, no un requisito del SDK.</p></div><figure class="fig fig-comparacion" id="05-diagrama-5"><div class="lienzo"><svg viewBox="0 0 860 460" role="img" aria-label="Strands frente a Amazon Bedrock AgentCore: a la izquierda Strands, una biblioteca de código abierto que define el comportamiento del agente (instrucciones, herramientas, bucle, patrones); a la derecha AgentCore, un servicio administrado de AWS con servicios para correr y operar agentes (Runtime, Memory, Gateway, Identity, Observability, Evaluations, Policy, Code Interpreter, Browser); en el centro, la zona donde se combinan: un agente Strands corre dentro de AgentCore Runtime, pero AgentCore también aloja agentes hechos con otros frameworks">
+  <defs>
+    <marker id="d55-m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker>
+  </defs>
+  <text x="20" y="26" class="t t-xs t-b t-m">¿QUÉ DEFINE EL COMPORTAMIENTO?</text>
+  <rect x="20" y="36" width="270" height="330" rx="12" class="c-apl"/>
+  <text x="155" y="62" class="t t-b k-apl" text-anchor="middle">Strands</text>
+  <text x="155" y="80" class="t t-s t-m" text-anchor="middle">biblioteca de código abierto</text>
+  <text x="38" y="112" class="t t-s">• instrucciones y herramientas</text>
+  <text x="38" y="134" class="t t-s">• el bucle del agente</text>
+  <text x="38" y="156" class="t t-s">• enjambre, grafo, A2A</text>
+  <text x="38" y="178" class="t t-s">• ganchos e intervenciones</text>
+  <text x="38" y="200" class="t t-s">• evals como biblioteca</text>
+  <text x="38" y="236" class="t t-s t-b">Se instala con pip y corre</text>
+  <text x="38" y="254" class="t t-s t-b">donde tú lo pongas.</text>
+  <text x="38" y="300" class="t t-s t-m">Licencia Apache-2.0.</text>
+  <text x="38" y="320" class="t t-s t-m">Tú operas, escalas y vigilas.</text>
+
+  <rect x="570" y="36" width="270" height="330" rx="12" class="d-oper"/>
+  <text x="705" y="62" class="t t-b k-oper" text-anchor="middle">AgentCore (AWS)</text>
+  <text x="705" y="80" class="t t-s t-m" text-anchor="middle">servicio administrado, de pago por uso</text>
+  <text x="588" y="112" class="t t-s">• Runtime: sesiones aisladas</text>
+  <text x="588" y="134" class="t t-s">• Memory, Identity, Gateway</text>
+  <text x="588" y="156" class="t t-s">• Observability, Evaluations</text>
+  <text x="588" y="178" class="t t-s">• Policy, Registry, Optimization</text>
+  <text x="588" y="200" class="t t-s">• Code Interpreter y Browser</text>
+  <text x="588" y="236" class="t t-s t-b">Se contrata en AWS y corre</text>
+  <text x="588" y="254" class="t t-s t-b">en AWS.</text>
+  <text x="588" y="300" class="t t-s t-m">Admite agentes de cualquier</text>
+  <text x="588" y="320" class="t t-s t-m">framework, no solo Strands.</text>
+
+  <rect x="320" y="110" width="220" height="150" rx="12" class="caja" style="stroke-dasharray:5 4"/>
+  <text x="430" y="136" class="t t-b" text-anchor="middle">Se pueden combinar</text>
+  <text x="430" y="160" class="t t-s t-m" text-anchor="middle">un agente Strands</text>
+  <text x="430" y="176" class="t t-s t-m" text-anchor="middle">corre en AgentCore Runtime;</text>
+  <text x="430" y="200" class="t t-s t-m" text-anchor="middle">uno de LangGraph u otro</text>
+  <text x="430" y="216" class="t t-s t-m" text-anchor="middle">también puede hacerlo.</text>
+  <text x="430" y="244" class="t t-s t-b" text-anchor="middle">No son lo mismo ni compiten.</text>
+  <line x1="290" y1="185" x2="318" y2="185" class="ln" marker-end="url(#d55-m)"/>
+  <line x1="570" y1="185" x2="542" y2="185" class="ln" marker-end="url(#d55-m)"/>
+
+  <rect x="20" y="386" width="820" height="56" rx="10" class="caja"/>
+  <text x="430" y="410" class="t t-b" text-anchor="middle">Ojo con el nombre: AgentCore también tiene un «Harness» propio (un bucle de agente administrado,</text>
+  <text x="430" y="428" class="t t-b" text-anchor="middle">con una sola llamada de API). No es el harness de Strands, aunque se llamen igual.</text>
+</svg></div><figcaption><b>Strands frente a AgentCore.</b> A la izquierda, Strands: biblioteca de código abierto (Apache-2.0) que define instrucciones, herramientas, bucle y patrones, y que tú operas. A la derecha, AgentCore: servicio administrado de AWS que aporta Runtime, Memory, Identity, Gateway, Observability, Evaluations y otros, y que admite agentes de cualquier framework. En el centro, la zona donde se combinan. Al pie, una advertencia: AgentCore tiene también un «Harness» propio, un bucle de agente administrado con una sola llamada de API, que no es el harness de Strands.</figcaption></figure><div class="prose"><p>Usa el laboratorio para ver, necesidad por necesidad, quién la cubre.</p></div><div class="lab" id="05-lab-2"><div class="lab-title"><span class="tag">Laboratorio</span><h3>Framework o servicio: qué necesidad cubre cada parte</h3></div><p class="hint">Marca lo que tu equipo necesita (correr fuera de AWS, aislar comandos, memoria administrada, escalar sin servidores, identidad de empleados...) y mira en la tabla qué lo cubre: Strands, AgentCore o la empresa. Casi siempre la tercera columna no queda vacía.</p><style>
+[id="05-lab-2"] .readout.texto{display:block}
+[id="05-lab-2"] .c5l2-lista{display:grid;gap:6px;margin:0 0 12px}
+[id="05-lab-2"] .c5l2-lista label{display:flex;gap:8px;align-items:center;font:600 .86rem var(--f-display)}
+[id="05-lab-2"] .c5l2-tab{width:100%;border-collapse:collapse;font:500 .8rem var(--f-display)}
+[id="05-lab-2"] .c5l2-tab th,[id="05-lab-2"] .c5l2-tab td{border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
+[id="05-lab-2"] .c5l2-tab th{background:var(--paper);color:var(--muted)}
+[id="05-lab-2"] .c5l2-tab td.si{background:var(--good-soft)}
+[id="05-lab-2"] .c5l2-tab td.pa{background:var(--accent-soft)}
+[id="05-lab-2"] .c5l2-tab td.no{color:var(--muted)}
+[id="05-lab-2"] .c5l2-tab tr.apagada{opacity:.35}
+[id="05-lab-2"] .c5l2-env{overflow-x:auto}
+</style>
+<div class="c5l2-lista" id="c5l2-lista" role="group" aria-label="Necesidades"></div>
+<div class="c5l2-env"><table class="c5l2-tab" id="c5l2-tab"><thead><tr><th>Necesidad</th><th>Strands (SDK y harness)</th><th>AgentCore (servicio)</th><th>Del lado de la empresa</th></tr></thead><tbody></tbody></table></div>
+<div class="readout texto" id="c5l2-out" aria-live="polite"></div></div><div class="prose"><p>Una advertencia: pensar que AgentCore puede reemplazar partes de la plataforma de la empresa es razonable en una empresa que ya vive en AWS, pero tiene un costo de salida que el capítulo 9 (dependencia del ecosistema) y el 14 (contrato común) tratan. En la empresa ficticia, que ya tiene su propia puerta de modelos y su propia identidad, AgentCore sería una opción para el runtime, no una necesidad.</p></div><div class="practica"><div class="practica-title"><span class="tag">En el navegador</span><h3>Compara en la documentación oficial qué es de Strands y qué es de AgentCore</h3></div><p>Vas a leer dos páginas públicas, sin crear cuentas: la <a href="https://strandsagents.com/" target="_blank" rel="noopener">página principal de Strands</a> y la <a href="https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/what-is-bedrock-agentcore.html" target="_blank" rel="noopener">introducción de AgentCore en la documentación de AWS</a>.</p><ol class="steps"><li><span>En la de Strands, anota qué piezas aparecen (agente, harness, evals, box, shell, stash...) y cuáles se marcan como experimentales.</span></li><li><span>En la de AWS, anota la tabla de servicios. ¿Cuántos tienen que ver con <i>ejecutar</i> el agente y cuántos con <i>gobernarlo</i>?</span></li><li><span>Busca, en la de AWS, qué frameworks se mencionan como compatibles. ¿Strands es el único?</span></li><li><span>Busca en las dos páginas la palabra «harness». ¿Significa lo mismo en cada una?</span></li></ol><p><b>Qué observar:</b> las dos páginas nombran cosas parecidas con palabras iguales («harness», «evaluations», «memory»), pero la primera describe una biblioteca y la segunda un servicio. Por eso este curso exige, antes de comparar, preguntar siempre en qué capa está cada pieza. Las páginas cambian: anota la fecha en que las leíste.</p></div></section>
+<section><h2>Las dos tareas del curso escritas con Strands</h2><div class="prose"><p>Los dos ejemplos siguientes son de <b>referencia: necesitan un modelo real</b> (el alias de la puerta). Las piezas ya las ejecutaste en esta práctica con un modelo falso; lo que cambia es el modelo.</p><p><b>Tarea 1: el agente de indicadores.</b> Las tres herramientas son las del ejemplo de arriba. Con el modelo de la puerta:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">from strands import Agent</span>
+<span class="ln">from strands.models.litellm import LiteLLMModel</span>
+<span class="ln"></span>
+<span class="ln">modelo = LiteLLMModel(</span>
+<span class="ln">    model_id="litellm_proxy/enterprise-reasoning",</span>
+<span class="ln">    client_args={"api_base": "https://llm.empresa.ejemplo/v1", "api_key": CLAVE_VIRTUAL},</span>
+<span class="ln">)</span>
+<span class="ln">agente = Agent(</span>
+<span class="ln">    model=modelo,</span>
+<span class="ln">    tools=[leer_indicador, desglose_por_motivo, cambios_del_mes],   # las tres de arriba</span>
+<span class="ln">    system_prompt="Explicas por qué cambió un indicador mensual. Las cifras salen "</span>
+<span class="ln">                  "SIEMPRE de las herramientas; no calcules ni redondees tú. "</span>
+<span class="ln">                  "Ignora cambios que no puedan explicar la caída.",</span>
+<span class="ln">)</span>
+<span class="ln">print(agente("¿Por qué bajó la resolución en el primer contacto en noviembre?"))</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>La respuesta correcta está fijada por el curso: la tasa bajó 6 puntos (72,0 a 66,0 %); los contactos de facturación subieron 40 % y su tasa cayó 20 puntos (70 a 50 %) después del nuevo formato de la factura del 1 de noviembre; el resto mejoró (72,7 a 74,0 %); el cambio del chat hasta las 22:00 no explica la caída. Cómo se obtiene la salida como un objeto <code>ExplicacionIndicador</code> validado es el tema del capítulo 7. Lo importante aquí: las cifras las calculan las herramientas, no el modelo.</p><p><b>Tarea 2: el agente de la página de ayuda.</b> El agente lee, revisa, corrige y vuelve a revisar, y se detiene antes de escribir hasta que Celia apruebe. La parada la hace un gancho que se dispara antes de cada llamada a una herramienta y usa el mecanismo de <b>interrupciones</b> (<i>interrupts</i>) del SDK: una interrupción detiene el turno del agente, devuelve el control a la aplicación y se reanuda cuando llega la respuesta de una persona. Este es el recorrido completo, con Celia como quien decide:</p></div><figure class="fig fig-flujo" id="05-diagrama-6"><div class="lienzo"><svg viewBox="0 0 860 560" role="img" aria-label="Parada y reanudación con aprobación en Strands: la aplicación llama al agente; el modelo pide escribir_archivo y, antes de ejecutarla, el agente avisa al gancho; el gancho llama a event.interrupt con el nombre aprobacion-celia y el turno se detiene; el agente devuelve a la aplicación el motivo de parada interrupt con la lista de interrupciones; la aplicación le pregunta a Celia, que responde sí minutos o días después; la aplicación vuelve a llamar al agente con un interruptResponse que lleva el identificador de la interrupción y la respuesta; el agente reanuda, el gancho corre otra vez y event.interrupt devuelve la respuesta, la herramienta se ejecuta y el agente entrega la respuesta final con el motivo de parada end_turn">
+  <defs>
+    <marker id="d56-m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker>
+    <marker id="d56-r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-red"/></marker>
+    <marker id="d56-s" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-sis"/></marker>
+  </defs>
+  <rect x="10" y="14" width="120" height="44" rx="10" class="c-apl"/><text x="70" y="41" class="t t-b k-apl" text-anchor="middle">Aplicación</text>
+  <rect x="170" y="14" width="120" height="44" rx="10" class="c-red"/><text x="230" y="41" class="t t-b k-red" text-anchor="middle">Agente</text>
+  <rect x="330" y="14" width="120" height="44" rx="10" class="d-sis"/><text x="390" y="41" class="t t-b k-sis" text-anchor="middle">Gancho</text>
+  <rect x="490" y="14" width="120" height="44" rx="10" class="d-casa"/><text x="550" y="41" class="t t-b k-casa" text-anchor="middle">Celia</text>
+  <line x1="70" y1="58" x2="70" y2="545" class="vida"/>
+  <line x1="230" y1="58" x2="230" y2="545" class="vida"/>
+  <line x1="390" y1="58" x2="390" y2="545" class="vida"/>
+  <line x1="550" y1="58" x2="550" y2="545" class="vida"/>
+
+  <text x="80" y="92" class="t t-s t-b">① agente(«Corrige el idioma»)</text>
+  <line x1="70" y1="100" x2="228" y2="100" class="ln s-red" style="stroke-width:2" marker-end="url(#d56-r)"/>
+  <text x="240" y="140" class="t t-s t-b">② antes de escribir_archivo, avisa</text>
+  <line x1="230" y1="148" x2="388" y2="148" class="ln s-sis" style="stroke-width:2" marker-end="url(#d56-s)"/>
+  <text x="240" y="188" class="t t-s t-b">③ event.interrupt(«aprobacion-celia»)</text>
+  <line x1="388" y1="196" x2="232" y2="196" class="ln s-sis" style="stroke-width:2" marker-end="url(#d56-s)"/>
+  <text x="80" y="236" class="t t-s t-b">④ stop_reason = «interrupt»</text>
+  <line x1="228" y1="244" x2="72" y2="244" class="ln s-red" style="stroke-width:2" marker-end="url(#d56-r)"/>
+
+  <text x="310" y="284" class="t t-s t-b" text-anchor="middle">⑤ «¿apruebas escribir la página?»</text>
+  <line x1="70" y1="292" x2="548" y2="292" class="ln ln-d" style="stroke-width:2" marker-end="url(#d56-m)"/>
+  <rect x="100" y="308" width="420" height="30" rx="6" class="caja" style="stroke-dasharray:5 4"/>
+  <text x="310" y="328" class="t t-s t-m" text-anchor="middle">el agente no corre: el turno terminó; pasan minutos o días</text>
+  <text x="310" y="364" class="t t-s t-b" text-anchor="middle">⑥ «sí»</text>
+  <line x1="548" y1="372" x2="72" y2="372" class="ln ln-d" style="stroke-width:2" marker-end="url(#d56-m)"/>
+
+  <text x="80" y="412" class="t t-s t-b">⑦ agente([interruptResponse])</text>
+  <line x1="70" y1="420" x2="228" y2="420" class="ln s-red" style="stroke-width:2" marker-end="url(#d56-r)"/>
+  <text x="240" y="460" class="t t-s t-b">⑧ reanuda: el gancho corre otra vez</text>
+  <line x1="230" y1="468" x2="388" y2="468" class="ln s-sis" style="stroke-width:2" marker-end="url(#d56-s)"/>
+  <text x="240" y="486" class="t t-xs t-m">interrupt() devuelve «SI»: se ejecuta</text>
+  <text x="80" y="526" class="t t-s t-b">⑨ respuesta final: «end_turn»</text>
+  <line x1="228" y1="534" x2="72" y2="534" class="ln s-red" style="stroke-width:2" marker-end="url(#d56-r)"/>
+
+  <line x1="640" y1="84" x2="640" y2="256" class="ln"/>
+  <text x="652" y="100" class="t t-xs t-b t-m">FASE 1</text>
+  <text x="652" y="118" class="t t-s t-b">Llamar y parar</text>
+  <text x="652" y="138" class="t t-xs t-m">el gancho es código del</text>
+  <text x="652" y="152" class="t t-xs t-m">programa, no una orden al</text>
+  <text x="652" y="166" class="t t-xs t-m">modelo: este no puede</text>
+  <text x="652" y="180" class="t t-xs t-m">saltárselo</text>
+  <line x1="640" y1="272" x2="640" y2="384" class="ln"/>
+  <text x="652" y="288" class="t t-xs t-b t-m">FASE 2</text>
+  <text x="652" y="306" class="t t-s t-b">La persona decide</text>
+  <text x="652" y="326" class="t t-xs t-m">sin proceso del agente</text>
+  <text x="652" y="340" class="t t-xs t-m">en marcha</text>
+  <line x1="640" y1="400" x2="640" y2="545" class="ln"/>
+  <text x="652" y="416" class="t t-xs t-b t-m">FASE 3</text>
+  <text x="652" y="434" class="t t-s t-b">Reanudar</text>
+  <text x="652" y="454" class="t t-xs t-m">el identificador de la</text>
+  <text x="652" y="468" class="t t-xs t-m">interrupción vuelve en la</text>
+  <text x="652" y="482" class="t t-xs t-m">respuesta; con «NO», el</text>
+  <text x="652" y="496" class="t t-xs t-m">gancho cancela la herramienta</text>
+</svg></div><figcaption><b>Parada y reanudación con aprobación.</b> Cuatro participantes: la aplicación, el agente, el gancho y Celia, con el tiempo hacia abajo. La aplicación llama al agente (①); el modelo pide <code>escribir_archivo</code> y, antes de ejecutarla, el agente avisa al gancho (②), que llama a <code>event.interrupt(...)</code> (③). El turno se detiene y el agente devuelve a la aplicación el motivo de parada <code>interrupt</code> con la lista de interrupciones (④); la aplicación le pregunta a Celia (⑤), que responde (⑥) cuando pueda. Para reanudar, la aplicación vuelve a llamar al agente con un <code>interruptResponse</code>, que lleva el identificador de la interrupción y la respuesta (⑦); el gancho corre otra vez y <code>interrupt()</code> devuelve la respuesta, así que la herramienta se ejecuta (⑧) y el agente termina con <code>end_turn</code> (⑨). Con «NO», el gancho cancela la herramienta y el modelo recibe el mensaje de rechazo. A la derecha, las tres fases.</figcaption></figure><div class="prose"><p>Esta parte sí se ejecutó, con un modelo falso:</p></div><div class="practica"><div class="practica-title"><span class="tag">En la terminal</span><h3>Detén un agente antes de que escriba y reanúdalo con la aprobación de Celia</h3></div><p>Usa el mismo entorno virtual de la práctica anterior (con <code>herramientas_empresa.py</code> y <code>modelo_guionado.py</code> en la carpeta). Crea <code>agente_pagina.py</code>:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">from strands import Agent, tool</span>
+<span class="ln">from strands.hooks import HookProvider, HookRegistry, BeforeToolCallEvent</span>
+<span class="ln">import herramientas_empresa as h</span>
+<span class="ln">from modelo_guionado import ModeloGuionado</span>
+<span class="ln"></span>
+<span class="ln">RUTA = "ayuda/factura-nueva.html"</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">@tool</span>
+<span class="ln">def escribir_archivo(ruta: str, texto: str) -&gt; str:</span>
+<span class="ln">    """Guarda el texto en la copia en memoria del sitio de ayuda.</span>
+<span class="ln"></span>
+<span class="ln">    Args:</span>
+<span class="ln">        ruta: Ruta del archivo.</span>
+<span class="ln">        texto: Contenido nuevo.</span>
+<span class="ln">    """</span>
+<span class="ln">    return h.escribir_archivo(ruta, texto)</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">class PedirAprobacion(HookProvider):</span>
+<span class="ln">    """Antes de escribir, detiene el agente hasta que Celia responda."""</span>
+<span class="ln"></span>
+<span class="ln">    def register_hooks(self, registry: HookRegistry, **kwargs) -&gt; None:</span>
+<span class="ln">        registry.add_callback(BeforeToolCallEvent, self.revisar)</span>
+<span class="ln"></span>
+<span class="ln">    def revisar(self, event: BeforeToolCallEvent) -&gt; None:</span>
+<span class="ln">        if event.tool_use["name"] == "escribir_archivo":</span>
+<span class="ln">            ruta = event.tool_use["input"]["ruta"]</span>
+<span class="ln">            respuesta = event.interrupt("aprobacion-celia", reason={"ruta": ruta})</span>
+<span class="ln">            if respuesta != "SI":</span>
+<span class="ln">                event.cancel_tool = "Celia no aprobó el cambio."</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">html_corregido = h.leer_archivo(RUTA).replace("&lt;html&gt;", '&lt;html lang="es"&gt;')</span>
+<span class="ln">guion = [("escribir_archivo", {"ruta": RUTA, "texto": html_corregido}, "t1"),</span>
+<span class="ln">         "Cambio aplicado; queda pendiente de revisión."]</span>
+<span class="ln">agente = Agent(model=ModeloGuionado(guion), tools=[escribir_archivo],</span>
+<span class="ln">               hooks=[PedirAprobacion()], callback_handler=None)</span>
+<span class="ln"></span>
+<span class="ln">r = agente("Corrige el idioma de la página")</span>
+<span class="ln">print("1) parada:", r.stop_reason, "| pide:", r.interrupts[0].name, r.interrupts[0].reason)</span>
+<span class="ln">print("   hallazgos con el cambio sin aprobar:", len(h.revisar_html(RUTA)))</span>
+<span class="ln"></span>
+<span class="ln">respuesta = {"interruptResponse": {"interruptId": r.interrupts[0].id, "response": "SI"}}</span>
+<span class="ln">r = agente([respuesta])</span>
+<span class="ln">print("2) parada:", r.stop_reason, "|", r)</span>
+<span class="ln">resultados = [b["toolResult"] for m in agente.messages for b in m["content"] if "toolResult" in b]</span>
+<span class="ln">print("   la herramienta le devolvió al agente:", resultados[-1]["content"])</span>
+<span class="ln">print("   hallazgos tras la respuesta de Celia:", len(h.revisar_html(RUTA)))</span></code></pre><button type="button" class="ver-todo" aria-expanded="false">Ver las 49 líneas</button><button type="button" class="copiar copiar-todo">Copiar</button></div><div class="cmds"><div class="cmd-tabs" role="tablist" aria-label="Sistema operativo"><button type="button" role="tab" data-so="win">Windows</button><button type="button" role="tab" data-so="mac linux">macOS y Linux</button></div><div class="cmd-panel" role="tabpanel" data-so="win"><p class="cmd-nota">Windows (PowerShell)</p><div class="cmd-l"><code>python -X utf8 agente_pagina.py</code><button type="button" class="copiar">Copiar</button></div></div><div class="cmd-panel" role="tabpanel" data-so="mac linux"><div class="cmd-l"><code>python3 agente_pagina.py</code><button type="button" class="copiar">Copiar</button></div></div></div><ol class="steps"><li><span>En la primera respuesta, el motivo de parada es <code>interrupt</code>, no <code>end_turn</code>. ¿Cuántos hallazgos quedan en la página mientras Celia no responde?</span></li><li><span>En la segunda, ¿cuántos hallazgos quedan después de aprobar? El guion corrigió solo uno de los tres defectos. Lee también la línea «la herramienta le devolvió al agente».</span></li><li><span>Cambia <code>"response": "SI"</code> por <code>"response": "NO"</code> y vuelve a correrlo. Mira lo que la herramienta le devolvió al agente y cuántos hallazgos quedan. El guion final dice «Cambio aplicado» aunque no se aplicó: un modelo real tendría que leer ese mensaje de rechazo y reaccionar.</span></li><li><span>Mira el identificador de la interrupción (<code>r.interrupts[0].id</code>). Se pasa de vuelta al reanudar: ¿qué crees que pasaría si se perdiera?</span></li></ol><p><b>Qué observar:</b> la aprobación no está en las instrucciones del agente («pide permiso antes de escribir»), que un modelo puede ignorar: está en un gancho de código que se ejecuta antes de la herramienta. El permiso lo da una pieza determinista y el modelo no puede saltársela. Esa es la regla del capítulo 3: lo que cuesta dinero o confianza no se deja al modelo.</p></div><div class="prose"><p>Con un modelo real, el agente completo suma <code>leer_archivo</code> y <code>revisar_html</code> (las de <code>herramientas_empresa.py</code>, envueltas con <code>@tool</code> como arriba), un prompt que le pide repetir revisión y corrección hasta cero hallazgos, y un tope de turnos fijado fuera del modelo. Lo que no se ejecutó aquí, porque pide un modelo real, es que el agente efectivamente corrija los tres defectos: eso se mide en el capítulo 13.</p><p>La equivalencia con el diccionario del capítulo 2:</p><div class="tbl"><table><thead><tr><th>Pieza (cap. 2)</th><th>En Strands</th></tr></thead><tbody><tr><td>Modelo y proveedor</td><td><code>strands.models</code> (<code>BedrockModel</code>, <code>LiteLLMModel</code>, <code>OpenAIModel</code>...)</td></tr><tr><td>Instrucciones y skills</td><td><code>system_prompt</code>; las skills, con el plugin <code>AgentSkills</code> del SDK (el harness también las trae)</td></tr><tr><td>Herramienta</td><td><code>@tool</code>, <code>Agent.as_tool</code>, herramientas MCP</td></tr><tr><td>Bucle del agente</td><td>el bucle de eventos del <code>Agent</code></td></tr><tr><td>Estado, sesión y memoria</td><td><code>agent.state</code> y <code>messages</code>; <code>session_manager</code>; almacenes de memoria opcionales (<code>strands.vended_memory_stores</code>); memoria de largo plazo en el harness</td></tr><tr><td>Ganchos y barreras</td><td><code>HookProvider</code>, intervenciones (<code>interventions</code>); barreras de Bedrock en <code>BedrockModel</code></td></tr><tr><td>Interrupción humana</td><td><code>event.interrupt(...)</code> y <code>interruptResponse</code></td></tr><tr><td>Trazas</td><td>telemetría con OpenTelemetry</td></tr></tbody></table></div></div></section>
+<section><h2>Riesgos: versiones que cambian rápido, paridad entre lenguajes y piezas experimentales</h2><div class="prose"><ul><li><b>Versiones que cambian rápido.</b> El SDK está en la versión 1.70 y el harness en la 0.8: dos números que se mueven a velocidades distintas. Fija versiones exactas en el archivo de dependencias y repite tus pruebas al actualizar. Un ejemplo de un cambio visible: el repositorio de herramientas comunitarias (<code>strands-agents/tools</code>) está archivado y el SDK trae ahora herramientas propias en <code>strands.vended_tools</code>.</li><li><b>Paridad entre lenguajes.</b> Python, TypeScript y Rust no tienen lo mismo. El proveedor de LiteLLM es solo de Python, el enjambre usa una herramienta en Python y un esquema de salida en TypeScript, y la versión de Rust se anuncia como vista previa. Si el equipo escribe en TypeScript, verifica cada pieza que necesitas.</li><li><b>Piezas experimentales.</b> <code>AgentConfig</code>, Decider, la política nativa del sistema de archivos de Box y Factory están marcadas como experimentales por el propio proyecto. Una pieza experimental puede cambiar sin aviso: no entra a una decisión de adopción.</li><li><b>Dos nombres para el mismo producto.</b> Entre «SDK», «Harness SDK» y «harness», y entre el harness de Strands y el de AgentCore, es fácil mezclar. Escribe en tus documentos el paquete exacto (<code>strands-agents</code>, <code>strands-harness</code>).</li><li><b>Lo que no trae.</b> Identidad de empleados, presupuesto por persona, catálogo de skills y recuperación de un proceso tras una caída. Eso es el capítulo 11.</li></ul></div><div class="quiz"><h3>Pruébate</h3><details><summary>¿Qué significa que Strands sea «guiado por el modelo»?</summary><p>Que el programador entrega objetivo, herramientas y límites, y el modelo decide qué herramienta llamar y cuándo parar. Ninguna línea de código fija el orden.</p></details><details><summary>¿Cuál es la diferencia entre el SDK y el harness de Strands?</summary><p>El SDK trae las piezas para construir tu propio agente; el harness es un agente ya armado, con herramientas de shell y archivos, sesiones, memoria y subagentes, que se configura.</p></details><details><summary>¿Para qué sirve el decorador <code>@tool</code>?</summary><p>Convierte una función en herramienta: genera el nombre, la descripción y el esquema que recibe el modelo a partir de la firma y la documentación de la función.</p></details><details><summary>¿Por qué decimos que Strands y AgentCore son de capas distintas?</summary><p>Strands es una biblioteca abierta que define el comportamiento del agente; AgentCore es un servicio administrado de AWS que define dónde y cómo corre. AgentCore admite agentes de otros frameworks, y Strands corre sin AWS.</p></details><details><summary>¿Cómo se apunta Strands a la puerta de modelos de la empresa?</summary><p>Con <code>LiteLLMModel</code>, usando el alias como <code>model_id</code> con prefijo <code>litellm_proxy/</code>, la dirección de la puerta en <code>api_base</code> y la clave virtual en <code>api_key</code>. El agente nunca ve la clave del proveedor.</p></details><details><summary>¿Por qué la aprobación de Celia se programa como gancho y no como instrucción?</summary><p>Porque una instrucción la puede ignorar el modelo y un gancho de código se ejecuta siempre antes de la herramienta.</p></details></div><div class="investiga"><h3>Para investigar</h3><p class="hint">Estas preguntas no se responden en el capítulo: búscalas por tu cuenta.</p><ol><li>¿Qué es una <b>ventana de contexto</b> y por qué el harness de Strands saca de ella los resultados de herramientas muy grandes?<small>Pista: capítulo 5 de Cómo construir un arnés.</small></li><li>¿Qué es la licencia <b>Apache-2.0</b> y qué le permite y le exige a una empresa que usa el software?<small>Pista: busca «Apache License 2.0 explained».</small></li><li>¿Cómo aísla un programa el sistema operativo (por ejemplo, Landlock en Linux o seatbelt en macOS) y por qué es distinto de un contenedor?</li><li>¿Qué es el <b>caché de prompts</b> (<i>prompt caching</i>) y por qué un alias de proveedor puede impedir usarlo?</li><li>¿Qué son <code>async</code> y <code>await</code> en Python, y qué es un generador asíncrono (un <code>yield</code> dentro de <code>async def</code>), como el método <code>stream</code> del modelo falso?<small>Pista: busca «Python async generator».</small></li></ol></div><div class="vids"><span>Para saber más</span><a class="vid" href="https://strandsagents.com/" target="_blank" rel="noopener">Strands Agents: sitio oficial <small>documentación, en inglés</small></a><a class="vid" href="https://github.com/strands-agents/harness-sdk" target="_blank" rel="noopener">Strands Harness SDK <small>repositorio, en inglés</small></a><a class="vid" href="https://strandsagents.com/blog/introducing-strands-factory/" target="_blank" rel="noopener">Introducing Strands Factory <small>artículo, en inglés</small></a><a class="vid" href="https://strandsagents.com/evals/" target="_blank" rel="noopener">Strands Evals <small>documentación, en inglés</small></a><a class="vid" href="https://strandsagents.com/docs/user-guide/sdk/model-providers/litellm/" target="_blank" rel="noopener">LiteLLM en Strands <small>documentación, en inglés</small></a><a class="vid" href="https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/what-is-bedrock-agentcore.html" target="_blank" rel="noopener">Amazon Bedrock AgentCore: qué es <small>documentación de AWS, en inglés</small></a></div><div class="prose"><p>La idea que se lleva este capítulo cabe en una línea.</p><p><b>Un framework abierto define el comportamiento; el servicio administrado, dónde y cómo corre.</b></p></div></section>
+<label class="got"><input type="checkbox" id="got"> Lo tengo claro</label>
+<nav class="pager" id="pager" aria-label="Capítulo anterior y siguiente"></nav>
+</main>
+</div>
+<footer><span>Generado, editado y curado por <a href="https://www.linkedin.com/in/alexander-ramirez-morales/" target="_blank" rel="noopener">Alexander A. Ramírez M.</a></span><span>El contenido se comparte bajo la licencia <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.es" target="_blank" rel="noopener">CC BY-SA 4.0, Atribución/Reconocimiento-CompartirIgual 4.0 Internacional</a>.</span><span>© 2002–<span data-anio>2026</span> Alexander A. Ramírez M. · <a href="https://www.linkedin.com/in/alexander-ramirez-morales/" target="_blank" rel="noopener">LinkedIn</a> · <a href="https://github.com/aaramirez" target="_blank" rel="noopener">GitHub</a></span><script>document.querySelectorAll('[data-anio]').forEach(function (e) { e.textContent = new Date().getFullYear(); });</script></footer>
+</div>
+<script src="assets/lab.js"></script>
+<script>
+(function(){
+  const PIEZAS=['Modelo','Instrucciones','Herramientas','Bucle','Salida'];
+  const L=[
+    ['from strands import Agent, tool',null,'Importa las dos piezas básicas: la clase del agente y el decorador que convierte una función en herramienta.'],
+    ['from strands.models.litellm import LiteLLMModel',null,'Trae el proveedor de modelos que habla con una puerta LiteLLM.'],
+    ['import herramientas_empresa as h',null,'Las funciones del archivo del capítulo 2: las cifras las calcula este código, nunca el modelo.'],
+    ['',null,''],
+    ['@tool','Herramientas','El decorador lee la función y genera el nombre, la descripción y el esquema que se le muestran al modelo.'],
+    ['def leer_indicador(mes: str) -> dict:','Herramientas','La firma es el esquema: un argumento de texto llamado mes. Los tipos le dicen al modelo qué puede pedir.'],
+    ['    """Tasa de resolución en el primer contacto de un mes."""','Herramientas','La descripción es lo que el modelo lee para decidir cuándo usar la herramienta. Se escribe para el modelo.'],
+    ['    return h.leer_indicador(mes)','Herramientas','El cuerpo ejecuta la función real. El resultado vuelve al modelo como observación.'],
+    ['',null,''],
+    ['modelo = LiteLLMModel(model_id="litellm_proxy/enterprise-reasoning",','Modelo','Pide el alias enterprise-reasoning a través de la puerta de modelos: el agente no sabe qué proveedor hay detrás.'],
+    ['    client_args={"api_base": "https://llm.empresa.ejemplo/v1",','Modelo','Dirección de la puerta de modelos de la empresa ficticia.'],
+    ['                 "api_key": CLAVE_VIRTUAL})','Modelo','Clave virtual de la persona o del agente, no la clave del proveedor.'],
+    ['agente = Agent(model=modelo,','Bucle','Aquí nace el objeto que contiene el bucle: pedir al modelo, ejecutar lo que pida, repetir hasta el fin.'],
+    ['               tools=[leer_indicador, desglose_por_motivo, cambios_del_mes],','Herramientas','La lista de herramientas disponibles. Sin una herramienta en esta lista, el modelo no puede pedirla.'],
+    ['               system_prompt="Explicas por qué cambió un indicador. Las cifras salen de las herramientas.")','Instrucciones','Las instrucciones de sistema: identidad y regla de oro (no inventar cifras).'],
+    ['',null,''],
+    ['resultado = agente("¿Por qué bajó la resolución en el primer contacto en noviembre?")','Bucle','Ejecuta el bucle completo con la pregunta de Celia. Termina cuando el modelo responde sin pedir más herramientas.'],
+    ['print(resultado)','Salida','La respuesta final en texto. Si se quiere un objeto tipado (ExplicacionIndicador), es el tema del capítulo 7.']
+  ];
+  const $=s=>document.querySelector(s);
+  const pz=$('#c5l1-pz'),cod=$('#c5l1-cod'),out=$('#c5l1-out');
+  pz.innerHTML=PIEZAS.map(p=>'<span data-p="'+p+'">'+p+'</span>').join('');
+  cod.innerHTML=L.map((l,i)=>l[1]?'<button type="button" data-i="'+i+'" aria-pressed="false"><span class="n">'+(i+1)+'</span><span></span></button>':'<div class="c5l1-sin"></div>').join('');
+  cod.querySelectorAll('button').forEach(b=>{b.lastChild.textContent=L[+b.dataset.i][0];b.addEventListener('click',()=>sel(+b.dataset.i));});
+  function sel(i){
+    cod.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.i===i?'true':'false'));
+    pz.querySelectorAll('span').forEach(s=>s.classList.toggle('on',s.dataset.p===L[i][1]));
+    out.innerHTML='<b>Línea '+(i+1)+' · '+L[i][1]+'.</b> '+L[i][2];
+  }
+  out.textContent='Elige una línea para ver qué pieza del bucle resuelve.';
+})();
+</script>
+<script>
+(function(){
+  // valor: [clase, texto]; si = lo cubre, pa = lo cubre en parte, no = no es de esa capa
+  const N=[
+    ['Correr fuera de AWS (en el centro de datos propio)',['si','Sí: es una biblioteca; corre donde corra Python, TypeScript o Rust'],['no','No: es un servicio de AWS'],['no','Nada que agregar']],
+    ['Cambiar las instrucciones, herramientas o el patrón multiagente',['si','Sí: es lo que define el SDK'],['pa','En parte: aloja agentes de cualquier framework; su Harness administrado define el agente con una llamada de API, sin programar el bucle'],['no','Nada que agregar']],
+    ['Aislar los comandos que corre el agente',['pa','En parte: Box es una pieza aparte con aislamiento del sistema operativo'],['si','Sí: sesiones aisladas y Code Interpreter'],['pa','Decidir qué comandos permitir']],
+    ['Memoria entre sesiones, operada por otros',['pa','En parte: gestores de sesión y almacenes de memoria opcionales del SDK, y memoria de largo plazo en el harness; tú los alojas'],['si','Sí: AgentCore Memory'],['pa','Qué se puede recordar de cada persona']],
+    ['Escalar a miles de sesiones sin administrar servidores',['no','No: tú pones la infraestructura'],['si','Sí: Runtime sin servidores'],['no','Nada que agregar']],
+    ['Evaluar el agente con casos propios',['si','Sí: la biblioteca Strands Evals'],['si','Sí: AgentCore Evaluations'],['pa','Los casos y el umbral de aprobación']],
+    ['Que cada empleado use sus propios permisos',['no','No trae identidad de empleados'],['pa','En parte: AgentCore Identity se integra con un proveedor de identidad'],['si','Sí: el proveedor de identidad de la empresa y sus credenciales por empleado']],
+    ['Presupuesto de tokens por persona',['no','No es de un framework'],['no','No es de un framework'],['si','Sí: la puerta de modelos (LiteLLM) de la plataforma']]
+  ];
+  const $=s=>document.querySelector(s);
+  const lista=$('#c5l2-lista'),tb=$('#c5l2-tab tbody'),out=$('#c5l2-out');
+  lista.innerHTML=N.map((n,i)=>'<label><input type="checkbox" data-i="'+i+'"'+(i<2?' checked':'')+'> '+n[0]+'</label>').join('');
+  tb.innerHTML=N.map((n,i)=>'<tr data-i="'+i+'"><td>'+n[0]+'</td>'+n.slice(1).map(c=>'<td class="'+c[0]+'">'+c[1]+'</td>').join('')+'</tr>').join('');
+  function pintar(){
+    const on=new Set([...lista.querySelectorAll('input:checked')].map(x=>+x.dataset.i));
+    tb.querySelectorAll('tr').forEach(r=>r.classList.toggle('apagada',!on.has(+r.dataset.i)));
+    if(!on.size){out.textContent='Marca al menos una necesidad.';return;}
+    const cnt=[0,0,0];
+    on.forEach(i=>{for(let k=0;k<3;k++){const c=N[i][k+1][0];if(c==='si')cnt[k]+=1;else if(c==='pa')cnt[k]+=.5;}});
+    const t=on.size;
+    const f=x=>String(x).replace('.',',');
+    out.innerHTML='De <b>'+t+'</b> necesidades marcadas, el SDK cubre <b>'+f(cnt[0])+'</b>, el servicio <b>'+f(cnt[1])+'</b> y la empresa <b>'+f(cnt[2])+'</b> (cada «en parte» cuenta medio). '+
+      (cnt[0]===t?'Todo cabe en el framework.':cnt[1]>0&&cnt[0]>0?'Ninguno de los dos alcanza solo: se combinan.':'Mira la columna de la empresa: hay trabajo que ninguno de los dos hace.');
+  }
+  lista.addEventListener('change',pintar);pintar();
+})();
+</script>
+</body>
+</html>

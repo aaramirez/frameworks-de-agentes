@@ -1,0 +1,674 @@
+<!doctype html>
+<html lang="es">
+<head>
+<!-- Google Tag Manager -->
+<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+})(window,document,'script','dataLayer','GTM-KX76XF8R');</script>
+<!-- End Google Tag Manager -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>LangGraph · Frameworks de agentes · Frameworks de agentes</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="Cómo elegir el framework con que se construyen los agentes de una empresa sin quedar atado a él: las capas que se confunden (framework, harness, runtime y plataforma), las dos filosofías (decide el modelo o decide el grafo), los patrones multiagente, ocho frameworks del mercado con sus fortalezas y riesgos, lo que ninguno trae, la matriz ponderada, la prueba de concepto reproducible y el contrato común que permite cambiar de runtime.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=JetBrains+Mono:wght@400;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400;1,8..60,600&display=swap">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<!-- Google Tag Manager (noscript) -->
+<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-KX76XF8R"
+height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+<!-- End Google Tag Manager (noscript) -->
+<div class="wrap" data-page="langgraph">
+<header class="topbar"><a class="brand" href="index.html">Frameworks de <b>agentes</b></a><span class="eyebrow">Curso visual e interactivo · Datos e inteligencia artificial</span><a class="al-sitio" href="https://aaramirez.github.io/">← Todos los cursos</a></header>
+<div class="layout">
+<nav class="toc" id="toc" aria-label="Ruta de aprendizaje"></nav>
+<main>
+<header class="page-head"><span class="num">CAPÍTULO 06 DE 14</span><h1>LangGraph y Deep Agents</h1><p class="lede">Cuando el proceso importa más que la improvisación, se dibuja: nodos, flechas y un estado compartido que se guarda después de cada paso. Este capítulo muestra cómo LangGraph convierte un proceso en un grafo que se puede pausar, esperar a una persona y retomar, y qué agrega Deep Agents por encima para tareas largas.</p><p class="descargas"><a href="06-langgraph.md" download>Descargar en Markdown (.md)</a><a href="curso-completo.md" download>El curso completo (.md)</a></p></header>
+<section><div class="prose"><p>En el capítulo 5 vimos un framework que confía en el modelo para elegir el camino. LangGraph es el otro extremo del espectro del capítulo 3: <b>el camino lo escribe el programador</b> como un grafo, y el modelo trabaja dentro de los nodos que se lo piden. Su documentación lo describe como orquestación de bajo nivel para agentes de larga duración y con estado, y sus piezas centrales, los puntos de control y las interrupciones, sirven para que un proceso se pueda auditar, pausar y retomar.</p></div><div class="ml"><b>En la práctica</b><p><b>Ficha de LangGraph y Deep Agents (fecha de corte: diciembre de 2026).</b></p><div class="tbl"><table><thead><tr><th>Dato</th><th>Valor verificado</th></tr></thead><tbody><tr><td>Qué es</td><td>LangGraph: framework y <i>runtime</i> (entorno de ejecución: lo que corre el agente y guarda su estado) de orquestación de bajo nivel para agentes de larga duración con estado, según su documentación. Deep Agents: un harness (<i>agent harness</i>, arnés: un agente ya armado) construido encima</td></tr><tr><td>Versiones probadas aquí</td><td><code>langgraph</code> 1.3.5, <code>langchain</code> 1.7.0, <code>deepagents</code> 0.7.53 (aún 0.x)</td></tr><tr><td>Licencia</td><td>MIT (comprobada en los metadatos de los paquetes)</td></tr><tr><td>Lenguajes</td><td>LangGraph: Python y JavaScript/TypeScript (<code>@langchain/langgraph</code>); Deep Agents: Python (el paquete probado aquí)</td></tr><tr><td>Enlace oficial</td><td><a href="https://docs.langchain.com/oss/python/langgraph/overview" target="_blank" rel="noopener">docs.langchain.com</a></td></tr></tbody></table></div><p>Es un ejemplo del mercado, no una recomendación. Las funciones y los nombres cambian rápido: comprueba la documentación antes de decidir.</p></div></section>
+<section><h2>LangChain, LangGraph, Deep Agents y LangSmith: quién hace qué</h2><div class="prose"><p>Los cuatro nombres confunden porque pertenecen a la misma familia y se mezclan en los artículos. Cada uno es de una capa distinta (capítulo 1):</p><ul><li><b>LangChain</b> es el <b>framework</b> (<i>framework</i>) de agentes: modelos y proveedores, herramientas, <b>middleware</b> (<i>middleware</i>: piezas de código que se intercalan antes o después de cada llamada al modelo o a una herramienta) y una función, <code>create_agent</code>, que arma el bucle de un agente.</li><li><b>LangGraph</b> es el <b>runtime</b> con modelo de grafo: el estado, los nodos y las aristas, los puntos de control (<i>checkpoints</i>), que guarda un <b>checkpointer</b> (<i>checkpointer</i>, guardador de puntos de control), y las interrupciones. Su documentación aclara que no requiere LangChain.</li><li><b>Deep Agents</b> es un <b>harness</b>: un agente ya armado, para tareas largas, con planificación opcional, archivos virtuales, subagentes y skills. Se apoya en LangChain y usa el runtime de LangGraph.</li><li><b>LangSmith</b> es una <b>plataforma</b>: trazas, evaluaciones, prompts y despliegue, sin ser dependencia de LangGraph.</li></ul></div><figure class="fig fig-capas" id="06-diagrama-1"><div class="lienzo"><svg viewBox="0 0 860 420" role="img" aria-label="Quién hace qué en la familia LangChain: arriba Deep Agents, un harness con planificación opcional, archivos, subagentes y skills; debajo, LangChain, el framework de agentes con modelos, herramientas y el bucle, y LangGraph, el runtime de grafos con estado, puntos de control e interrupciones; Deep Agents se construye sobre ambos y su resultado es un grafo de LangGraph; a la derecha LangSmith, la plataforma de trazas, evaluaciones y despliegue, que no es una dependencia de LangGraph">
+  <defs>
+    <marker id="d61-m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker>
+  </defs>
+  <text x="20" y="26" class="t t-xs t-b t-m">BIBLIOTECAS (CÓDIGO ABIERTO, MIT)</text>
+  <rect x="20" y="36" width="580" height="104" rx="12" class="c-red"/>
+  <text x="310" y="62" class="t t-b k-red" text-anchor="middle">Deep Agents (deepagents): el harness</text>
+  <text x="310" y="84" class="t t-s" text-anchor="middle">archivos virtuales · subagentes con la herramienta task · skills · memoria</text>
+  <text x="310" y="104" class="t t-s" text-anchor="middle">aprobación con interrupt_on · planificación opcional (todo list)</text>
+  <text x="310" y="126" class="t t-s t-m" text-anchor="middle">create_deep_agent(...) devuelve un grafo de LangGraph</text>
+
+  <rect x="20" y="170" width="280" height="130" rx="12" class="c-apl"/>
+  <text x="160" y="196" class="t t-b k-apl" text-anchor="middle">LangChain: el framework</text>
+  <text x="160" y="220" class="t t-s" text-anchor="middle">modelos y proveedores</text>
+  <text x="160" y="238" class="t t-s" text-anchor="middle">herramientas · middleware</text>
+  <text x="160" y="256" class="t t-s t-mono" text-anchor="middle">create_agent(...)</text>
+  <text x="160" y="282" class="t t-s t-m" text-anchor="middle">el bucle de un agente, ya armado</text>
+
+  <rect x="320" y="170" width="280" height="130" rx="12" class="d-sis"/>
+  <text x="460" y="196" class="t t-b k-sis" text-anchor="middle">LangGraph: el runtime</text>
+  <text x="460" y="220" class="t t-s" text-anchor="middle">grafo de estado: nodos y aristas</text>
+  <text x="460" y="238" class="t t-s" text-anchor="middle">puntos de control (checkpointers)</text>
+  <text x="460" y="256" class="t t-s" text-anchor="middle">interrupciones y reanudación</text>
+  <text x="460" y="282" class="t t-s t-m" text-anchor="middle">no exige LangChain</text>
+  <line x1="300" y1="235" x2="318" y2="235" class="ln" marker-end="url(#d61-m)"/>
+  <line x1="160" y1="168" x2="160" y2="142" class="ln" marker-end="url(#d61-m)"/>
+  <line x1="460" y1="168" x2="460" y2="142" class="ln" marker-end="url(#d61-m)"/>
+
+  <text x="640" y="26" class="t t-xs t-b t-m">PLATAFORMA</text>
+  <rect x="640" y="36" width="200" height="264" rx="12" class="d-oper"/>
+  <text x="740" y="62" class="t t-b k-oper" text-anchor="middle">LangSmith</text>
+  <text x="740" y="84" class="t t-s t-m" text-anchor="middle">plataforma de LangChain</text>
+  <text x="740" y="116" class="t t-s" text-anchor="middle">trazas</text>
+  <text x="740" y="136" class="t t-s" text-anchor="middle">evaluaciones</text>
+  <text x="740" y="156" class="t t-s" text-anchor="middle">prompts</text>
+  <text x="740" y="176" class="t t-s" text-anchor="middle">despliegue</text>
+  <text x="740" y="212" class="t t-s t-b" text-anchor="middle">No es dependencia</text>
+  <text x="740" y="230" class="t t-s t-b" text-anchor="middle">de LangGraph.</text>
+  <text x="740" y="266" class="t t-s t-m" text-anchor="middle">Un servicio aparte.</text>
+
+  <rect x="20" y="326" width="820" height="72" rx="10" class="caja"/>
+  <text x="430" y="352" class="t t-b" text-anchor="middle">Cuatro nombres, cuatro capas del capítulo 1:</text>
+  <text x="430" y="372" class="t t-s" text-anchor="middle">LangChain es framework · LangGraph es runtime con modelo de grafo · Deep Agents es harness</text>
+  <text x="430" y="388" class="t t-s" text-anchor="middle">LangSmith es plataforma de observabilidad. Se pueden usar por separado.</text>
+</svg></div><figcaption><b>Quién hace qué en la familia LangChain.</b> Arriba, Deep Agents (el harness); debajo, LangChain (el framework de agentes) y LangGraph (el runtime de grafos), de los que Deep Agents depende; a la derecha, LangSmith, la plataforma de observabilidad, que es un servicio aparte. Abajo, el mismo mapa con las cuatro capas del capítulo 1.</figcaption></figure><div class="prose"><p>En la práctica, se pueden usar por separado: un grafo de LangGraph sin ningún modelo (como en este capítulo), un agente de LangChain sin dibujar un grafo, o Deep Agents sin saber que debajo hay un grafo. Pero hay un dato que ordena todo: la función <code>create_deep_agent</code> devuelve un objeto de tipo <code>CompiledStateGraph</code>, un grafo de LangGraph. Todo lo que se aprende de grafos, puntos de control e interrupciones aplica también al harness.</p></div></section>
+<section><h2>StateGraph: estado, nodos, aristas y condiciones</h2><div class="prose"><p>Un <b>grafo de estados</b> (<i>state graph</i>) se arma con tres cosas. Primero, el <b>estado</b> (<i>state</i>): un diccionario tipado que todos los nodos comparten. Segundo, los <b>nodos</b> (<i>nodes</i>): funciones que reciben el estado y devuelven un pedacito de actualización, no el estado entero. Tercero, las <b>aristas</b> (<i>edges</i>): las flechas que dicen qué nodo sigue, fijas o condicionales.</p></div><div class="analogia"><b>Imagínalo así</b><p>Piensa en un formulario que pasa de escritorio en escritorio. Cada escritorio (nodo) lee lo que ya está escrito, agrega su sello y lo pasa. Una flecha fija dice «después de revisión, va a corrección»; una flecha condicional dice «si faltan sellos, vuelve a revisión; si no, sigue a aprobación». El formulario es el estado: lo único que viaja.</p></div><div class="prose"><p>Con las dos tareas del curso, el grafo de la página de ayuda se dibuja así:</p></div><figure class="fig fig-flujo" id="06-diagrama-2"><div class="lienzo"><svg viewBox="0 0 860 440" role="img" aria-label="El grafo de la tarea de la página web: desde el inicio, el nodo revisar; si hay hallazgos y quedan intentos, sigue el nodo corregir, que vuelve a revisar; sin hallazgos, el nodo aprobación espera a Celia; si aprueba, el nodo publicar escribe el cambio y termina; si no aprueba, termina; si se agotan los intentos, termina; a la derecha, el estado compartido con ruta, hallazgos, intentos y bitácora">
+  <defs>
+    <marker id="d62-m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker>
+    <marker id="d62-r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-red"/></marker>
+    <marker id="d62-s" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-sis"/></marker>
+  </defs>
+  <circle cx="45" cy="130" r="22" class="caja"/>
+  <text x="45" y="134" class="t t-s t-b" text-anchor="middle">START</text>
+  <line x1="67" y1="130" x2="108" y2="130" class="ln" style="stroke-width:2" marker-end="url(#d62-m)"/>
+
+  <rect x="110" y="105" width="120" height="50" rx="10" class="c-enl"/>
+  <text x="170" y="128" class="t t-b k-enl" text-anchor="middle">revisar</text>
+  <text x="170" y="145" class="t t-s t-m" text-anchor="middle">código</text>
+
+  <rect x="330" y="30" width="120" height="50" rx="10" class="c-red"/>
+  <text x="390" y="53" class="t t-b k-red" text-anchor="middle">corregir</text>
+  <text x="390" y="70" class="t t-s t-m" text-anchor="middle">modelo o regla</text>
+  <line x1="230" y1="115" x2="328" y2="62" class="ln s-red" style="stroke-width:2" marker-end="url(#d62-r)"/>
+  <text x="150" y="60" class="t t-xs t-m">hay hallazgos</text>
+  <text x="150" y="72" class="t t-xs t-m">e intentos &lt; 3</text>
+  <path d="M390 30 V12 H170 V103" class="ln s-red" style="stroke-width:2" marker-end="url(#d62-r)"/>
+  <text x="280" y="8" class="t t-xs t-m" text-anchor="middle">el borrador vuelve a revisarse</text>
+
+  <rect x="330" y="195" width="140" height="56" rx="10" class="d-casa"/>
+  <text x="400" y="218" class="t t-b k-casa" text-anchor="middle">aprobación</text>
+  <text x="400" y="237" class="t t-s t-m" text-anchor="middle">interrupt(): espera</text>
+  <line x1="230" y1="145" x2="328" y2="213" class="ln s-sis" style="stroke-width:2" marker-end="url(#d62-s)"/>
+  <text x="228" y="195" class="t t-xs t-m">cero</text>
+  <text x="228" y="207" class="t t-xs t-m">hallazgos</text>
+
+  <rect x="560" y="195" width="120" height="56" rx="10" class="c-enl"/>
+  <text x="620" y="218" class="t t-b k-enl" text-anchor="middle">publicar</text>
+  <text x="620" y="237" class="t t-s t-m" text-anchor="middle">escribe el cambio</text>
+  <line x1="470" y1="223" x2="558" y2="223" class="ln s-sis" style="stroke-width:2" marker-end="url(#d62-s)"/>
+  <text x="514" y="215" class="t t-xs t-m" text-anchor="middle">aprueba</text>
+
+  <circle cx="620" cy="330" r="22" class="caja"/>
+  <text x="620" y="334" class="t t-s t-b" text-anchor="middle">END</text>
+  <line x1="620" y1="251" x2="620" y2="306" class="ln" style="stroke-width:2" marker-end="url(#d62-m)"/>
+  <path d="M400 251 V330 H596" class="ln ln-d" marker-end="url(#d62-m)"/>
+  <text x="408" y="298" class="t t-xs t-m">rechaza</text>
+  <path d="M170 155 V330 H596" class="ln ln-d" marker-end="url(#d62-m)"/>
+  <text x="176" y="320" class="t t-xs t-m">3 intentos sin lograr cero</text>
+
+  <rect x="710" y="30" width="135" height="170" rx="10" class="caja"/>
+  <text x="777" y="52" class="t t-xs t-b t-m" text-anchor="middle">ESTADO COMPARTIDO</text>
+  <text x="722" y="80" class="t t-s t-mono">ruta</text>
+  <text x="722" y="102" class="t t-s t-mono">hallazgos</text>
+  <text x="722" y="124" class="t t-s t-mono">intentos</text>
+  <text x="722" y="146" class="t t-s t-mono">bitacora</text>
+  <text x="722" y="172" class="t t-s t-m">+ reductor: agrega</text>
+  <text x="722" y="188" class="t t-s t-m">en vez de sobrescribir</text>
+</svg></div><figcaption><b>El grafo de la tarea de la página web.</b> Desde el inicio, el nodo «revisar» (código). Si hay hallazgos y quedan intentos, sigue «corregir», que escribe un borrador y vuelve a «revisar». Con cero hallazgos, el nodo «aprobación» se detiene y espera a Celia; si aprueba, «publicar» escribe el cambio y termina; si rechaza, termina sin publicar. Si se agotan los tres intentos, también termina. A la derecha, el estado compartido: la bitácora usa un <b>reductor</b> (<i>reducer</i>: la regla que combina las actualizaciones de una clave) que agrega en vez de sobrescribir.</figcaption></figure><div class="prose"><p>Tres ideas que conviene tener claras antes de escribir código:</p><ol class="steps"><li><span><b>Los nodos devuelven actualizaciones, no el estado.</b> Si un nodo devuelve <code>{"hallazgos": [...]}</code>, LangGraph actualiza solo esa clave.</span></li><li><span><b>El reductor decide cómo se combinan las actualizaciones.</b> Sin él, una clave se sobrescribe. Con <code>Annotated[list, operator.add]</code>, cada nodo agrega al final: así se arma una bitácora.</span></li><li><span><b>Las condiciones son funciones de Python.</b> <code>add_conditional_edges</code> recibe una función que lee el estado y devuelve el nombre del siguiente nodo. El tope de reintentos de la figura está en esa función, es decir, en el código y no en las instrucciones de un modelo.</span></li></ol><p>El grafo se <b>compila</b> (<code>compile()</code>) antes de usarse: ahí se revisa su estructura y se le entrega el checkpointer. El límite de pasos de una ejecución se controla con <code>recursion_limit</code>, que lanza una excepción al excederse (<code>GraphRecursionError</code>).</p></div></section>
+<section><h2>Puntos de control y reanudación: seguir donde quedó</h2><div class="prose"><p>Un <b>punto de control</b> es una fotografía del estado del grafo que se guarda después de cada paso. Quien la guarda es el checkpointer. Todas las fotografías de una misma ejecución se agrupan en un <b>hilo</b> (<i>thread</i>), identificado por un <code>thread_id</code> que el programador elige. Con ese identificador se pueden hacer cuatro cosas: reanudar una ejecución cortada, esperar a una persona, mirar el historial de estados y volver a un punto anterior.</p><p>La documentación distingue los almacenes por su durabilidad: <code>InMemorySaver</code> guarda en la memoria del proceso y se pierde al reiniciarlo, y es para desarrollar y probar; <code>SqliteSaver</code> es un archivo local, y <code>PostgresSaver</code> es la opción que recomienda para producción. El modo de persistencia también se elige (<code>durability</code>: <code>"sync"</code>, <code>"async"</code> o <code>"exit"</code>), con un compromiso entre seguridad y velocidad.</p></div><figure class="fig fig-flujo" id="06-diagrama-3"><div class="lienzo"><svg viewBox="0 0 860 400" role="img" aria-label="Puntos de control en el tiempo: una ejecución con el hilo informe-1 avanza por tres pasos, leer, calcular y avisar; después de cada paso se guarda un punto de control; el nodo avisar envía el aviso y el servicio se cae antes de terminar; al reanudar con el mismo hilo, el grafo continúa desde el último punto de control: no repite leer ni calcular, pero sí vuelve a ejecutar avisar desde su inicio, por lo que el aviso se envía dos veces">
+  <defs>
+    <marker id="d63-m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker>
+  </defs>
+  <text x="20" y="26" class="t t-b">Hilo: <tspan class="t-mono">thread_id = "informe-1"</tspan></text>
+
+  <text x="20" y="62" class="t t-xs t-b t-m">PRIMERA EJECUCIÓN</text>
+  <rect x="20" y="72" width="150" height="46" rx="8" class="c-enl"/>
+  <text x="95" y="100" class="t t-b k-enl" text-anchor="middle">leer</text>
+  <rect x="210" y="72" width="150" height="46" rx="8" class="c-enl"/>
+  <text x="285" y="100" class="t t-b k-enl" text-anchor="middle">calcular</text>
+  <rect x="400" y="72" width="150" height="46" rx="8" class="c-red"/>
+  <text x="475" y="100" class="t t-b k-red" text-anchor="middle">avisar</text>
+  <line x1="170" y1="95" x2="208" y2="95" class="ln" marker-end="url(#d63-m)"/>
+  <line x1="360" y1="95" x2="398" y2="95" class="ln" marker-end="url(#d63-m)"/>
+  <rect x="570" y="72" width="270" height="46" rx="8" class="d-sis"/>
+  <text x="705" y="92" class="t t-b k-sis" text-anchor="middle">aviso enviado a Celia</text>
+  <text x="705" y="108" class="t t-s t-m" text-anchor="middle">y luego: se cae el servicio de correo</text>
+  <line x1="550" y1="95" x2="568" y2="95" class="ln" marker-end="url(#d63-m)"/>
+
+  <circle cx="190" cy="150" r="12" class="c-tra"/><text x="190" y="154" class="t t-xs t-b" text-anchor="middle">1</text>
+  <circle cx="380" cy="150" r="12" class="c-tra"/><text x="380" y="154" class="t t-xs t-b" text-anchor="middle">2</text>
+  <line x1="190" y1="118" x2="190" y2="136" class="ln ln-d"/>
+  <line x1="380" y1="118" x2="380" y2="136" class="ln ln-d"/>
+  <text x="206" y="154" class="t t-s t-m">punto de control tras «leer»</text>
+  <text x="396" y="154" class="t t-s t-m">tras «calcular» (último guardado)</text>
+
+  <text x="20" y="214" class="t t-xs t-b t-m">REANUDAR CON EL MISMO HILO: invoke(None, hilo)</text>
+  <rect x="20" y="224" width="150" height="46" rx="8" class="apagado c-enl" style="stroke-dasharray:4 4"/>
+  <text x="95" y="252" class="t t-b t-m" text-anchor="middle">leer</text>
+  <rect x="210" y="224" width="150" height="46" rx="8" class="apagado c-enl" style="stroke-dasharray:4 4"/>
+  <text x="285" y="252" class="t t-b t-m" text-anchor="middle">calcular</text>
+  <rect x="400" y="224" width="150" height="46" rx="8" class="c-red"/>
+  <text x="475" y="252" class="t t-b k-red" text-anchor="middle">avisar</text>
+  <rect x="570" y="224" width="270" height="46" rx="8" class="d-sis"/>
+  <text x="705" y="244" class="t t-b k-sis" text-anchor="middle">aviso enviado otra vez</text>
+  <text x="705" y="260" class="t t-s t-m" text-anchor="middle">el nodo corre desde su primera línea</text>
+  <line x1="550" y1="247" x2="568" y2="247" class="ln" marker-end="url(#d63-m)"/>
+  <text x="95" y="290" class="t t-s t-m" text-anchor="middle">no se repite</text>
+  <text x="285" y="290" class="t t-s t-m" text-anchor="middle">no se repite</text>
+  <text x="475" y="290" class="t t-s t-b k-red" text-anchor="middle">se repite entero</text>
+
+  <rect x="20" y="318" width="820" height="62" rx="10" class="caja"/>
+  <text x="430" y="342" class="t t-b" text-anchor="middle">Un punto de control guarda el estado entre pasos, no lo que hizo el mundo exterior.</text>
+  <text x="430" y="362" class="t t-s t-m" text-anchor="middle">Lo que un nodo hizo afuera antes de caerse (enviar, cobrar, escribir) vuelve a ocurrir al reanudar. Cómo evitarlo: capítulo 11.</text>
+</svg></div><figcaption><b>Puntos de control en el tiempo.</b> Arriba, una primera ejecución del hilo «informe-1»: leer, calcular y avisar; se guarda un punto de control tras cada nodo. El nodo «avisar» envía el aviso a Celia y luego se cae el servicio de correo. Abajo, la reanudación con el mismo hilo: no repite «leer» ni «calcular», pero sí vuelve a correr «avisar» desde su primera línea, así que el aviso sale dos veces.</figcaption></figure><div class="prose"><p>El diagrama enseña la lección más importante del capítulo, y la fuente de errores más caros: <b>un punto de control guarda el estado, no lo que el nodo hizo en el mundo exterior</b>. Si un nodo envía un correo y se cae antes de terminar, al reanudar el nodo corre entero otra vez y el correo sale dos veces. Es un riesgo de los puntos de control, no un defecto de LangGraph. Cómo se evita (la <b>idempotencia</b>, <i>idempotency</i>) y la ejecución durable de procesos son del capítulo 11; aquí basta con la regla: <b>los efectos externos van en nodos propios y nunca antes de una pausa</b>.</p><p>Compruébalo moviendo dónde se corta la ejecución:</p></div><div class="lab" id="06-lab-1"><div class="lab-title"><span class="tag">Laboratorio</span><h3>Grafo con puntos de control: corta la ejecución en un nodo, reanúdala y mira qué se repite y qué no</h3></div><p class="hint">Elige en qué nodo se corta y qué checkpointer hay. Mira qué nodos se repiten, cuántos avisos recibe Celia y cuántos puntos de control hay de dónde reanudar.</p><style>
+[id="06-lab-1"] .readout.texto{display:block}
+[id="06-lab-1"] .c6l1-nodos{display:grid;grid-template-columns:repeat(5,minmax(96px,1fr));gap:8px;margin:12px 0;overflow-x:auto}
+[id="06-lab-1"] .c6l1-n{border:2px solid var(--line);border-radius:10px;padding:8px;background:var(--card);font:600 .78rem var(--f-display);min-width:96px}
+[id="06-lab-1"] .c6l1-n b{display:block;font-size:.84rem;color:var(--ink)}
+[id="06-lab-1"] .c6l1-n small{display:block;color:var(--muted);font-weight:500;margin-top:2px}
+[id="06-lab-1"] .c6l1-n .est{display:block;margin-top:6px;font-weight:700}
+[id="06-lab-1"] .c6l1-n.ok{border-color:var(--good);background:var(--good-soft)}
+[id="06-lab-1"] .c6l1-n.corte{border-color:var(--warm);background:var(--warm-soft)}
+[id="06-lab-1"] .c6l1-n.rep{border-color:var(--accent);background:var(--accent-soft)}
+[id="06-lab-1"] .c6l1-n.nada{opacity:.55}
+[id="06-lab-1"] .c6l1-fila{display:flex;flex-wrap:wrap;gap:6px 18px;font:600 .86rem var(--f-display);margin-bottom:6px}
+[id="06-lab-1"] .c6l1-fila label{display:flex;align-items:center;gap:6px}
+[id="06-lab-1"] .c6l1-cuadro{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px;font:600 .8rem var(--f-display)}
+[id="06-lab-1"] .c6l1-cuadro div{border:1px solid var(--line);border-radius:8px;padding:6px 8px;background:var(--card)}
+[id="06-lab-1"] .c6l1-cuadro output{display:block;font:700 1.1rem var(--f-mono);color:var(--ink)}
+</style>
+<div class="c6l1-fila">
+  <label>Se corta durante el nodo
+    <select id="c6l1-k"><option value="0">1 · revisar</option><option value="1">2 · corregir</option><option value="2">3 · revisar</option><option value="3">4 · aprobación</option><option value="4" selected>5 · publicar</option></select></label>
+  <label>Persistencia
+    <select id="c6l1-p"><option value="no">Sin checkpointer</option><option value="mem">InMemorySaver (el proceso murió)</option><option value="dur" selected>Checkpointer durable (SQLite o Postgres)</option></select></label>
+</div>
+<div class="c6l1-nodos" id="c6l1-nodos"></div>
+<div class="c6l1-cuadro">
+  <div>Nodos que se vuelven a ejecutar<output id="c6l1-a">0</output></div>
+  <div>Avisos que reciben (efecto externo)<output id="c6l1-b">0</output></div>
+  <div>Puntos de control disponibles<output id="c6l1-c">0</output></div>
+</div>
+<div class="readout texto" id="c6l1-out" aria-live="polite"></div></div><div class="practica"><div class="practica-title"><span class="tag">En la terminal</span><h3>Corta un grafo a mitad, reanúdalo y cuenta cuántas veces corrió cada nodo</h3></div><p>Es una demostración de los puntos de control y de su límite: al reanudar, el nodo que se cortó vuelve a correr desde su primera línea. No usa ningún modelo, clave ni red. Prepara una carpeta con su entorno virtual y guarda en ella <code>herramientas_empresa.py</code>, el archivo del capítulo 2 (esta práctica no lo importa, pero las siguientes sí).</p><div class="cmds"><div class="cmd-tabs" role="tablist" aria-label="Sistema operativo"><button type="button" role="tab" data-so="win">Windows</button><button type="button" role="tab" data-so="mac linux">macOS y Linux</button></div><div class="cmd-panel" role="tabpanel" data-so="win"><p class="cmd-nota">Windows (PowerShell)</p><div class="cmd-l"><code>mkdir fwag-langgraph</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>cd fwag-langgraph</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>python -m venv .venv</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>.venv\Scripts\Activate.ps1</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>python -m pip install langgraph</code><button type="button" class="copiar">Copiar</button></div></div><div class="cmd-panel" role="tabpanel" data-so="mac linux"><div class="cmd-l"><code>mkdir fwag-langgraph</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>cd fwag-langgraph</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>python3 -m venv .venv</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>source .venv/bin/activate</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>python -m pip install langgraph</code><button type="button" class="copiar">Copiar</button></div></div></div><p>Si PowerShell no deja activar el entorno (la política de ejecución bloquea <code>Activate.ps1</code>), usa <code>.venv\Scripts\python</code> en lugar de <code>python</code> en los comandos siguientes.</p><p>Crea <code>corte_y_reanuda.py</code>:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">import operator</span>
+<span class="ln">from typing import Annotated</span>
+<span class="ln">from typing_extensions import TypedDict</span>
+<span class="ln">from langgraph.graph import StateGraph, START, END</span>
+<span class="ln">from langgraph.checkpoint.memory import InMemorySaver</span>
+<span class="ln"></span>
+<span class="ln">VECES = {"leer": 0, "calcular": 0, "avisar": 0}   # cuántas veces corrió cada nodo</span>
+<span class="ln">FALLA = {"activa": True}                           # simula una caída dentro de «avisar»</span>
+<span class="ln">AVISOS = []                                        # el efecto externo: avisos enviados</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">class Estado(TypedDict):</span>
+<span class="ln">    cifras: dict</span>
+<span class="ln">    bitacora: Annotated[list, operator.add]</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">def leer(estado: Estado):</span>
+<span class="ln">    VECES["leer"] += 1</span>
+<span class="ln">    return {"cifras": {"2026-10": 72.0, "2026-11": 66.0}, "bitacora": ["leer: cifras de dos meses"]}</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">def calcular(estado: Estado):</span>
+<span class="ln">    VECES["calcular"] += 1</span>
+<span class="ln">    c = estado["cifras"]</span>
+<span class="ln">    return {"bitacora": [f"calcular: variación {round(c['2026-11'] - c['2026-10'], 1)} puntos"]}</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">def avisar(estado: Estado):</span>
+<span class="ln">    VECES["avisar"] += 1</span>
+<span class="ln">    AVISOS.append("aviso a Celia")                 # efecto externo, ANTES de la caída</span>
+<span class="ln">    if FALLA["activa"]:</span>
+<span class="ln">        raise RuntimeError("se cayó el servicio de correo")</span>
+<span class="ln">    return {"bitacora": ["avisar: enviado"]}</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">g = StateGraph(Estado)</span>
+<span class="ln">g.add_node("leer", leer)</span>
+<span class="ln">g.add_node("calcular", calcular)</span>
+<span class="ln">g.add_node("avisar", avisar)</span>
+<span class="ln">g.add_edge(START, "leer")</span>
+<span class="ln">g.add_edge("leer", "calcular")</span>
+<span class="ln">g.add_edge("calcular", "avisar")</span>
+<span class="ln">g.add_edge("avisar", END)</span>
+<span class="ln">app = g.compile(checkpointer=InMemorySaver())</span>
+<span class="ln"></span>
+<span class="ln">hilo = {"configurable": {"thread_id": "informe-1"}}</span>
+<span class="ln">try:</span>
+<span class="ln">    app.invoke({"cifras": {}, "bitacora": []}, hilo)</span>
+<span class="ln">except RuntimeError as e:</span>
+<span class="ln">    print("CAÍDA:", e)</span>
+<span class="ln"></span>
+<span class="ln">print("guardado hasta:", app.get_state(hilo).values["bitacora"])</span>
+<span class="ln">print("siguiente nodo:", app.get_state(hilo).next)</span>
+<span class="ln"></span>
+<span class="ln">FALLA["activa"] = False</span>
+<span class="ln">resultado = app.invoke(None, hilo)                 # None = «sigue donde quedó»</span>
+<span class="ln">print("bitácora final:", resultado["bitacora"])</span>
+<span class="ln">print("veces que corrió cada nodo:", VECES)</span>
+<span class="ln">print("avisos enviados:", AVISOS)</span></code></pre><button type="button" class="ver-todo" aria-expanded="false">Ver las 59 líneas</button><button type="button" class="copiar copiar-todo">Copiar</button></div><div class="cmds"><div class="cmd-tabs" role="tablist" aria-label="Sistema operativo"><button type="button" role="tab" data-so="win">Windows</button><button type="button" role="tab" data-so="mac linux">macOS y Linux</button></div><div class="cmd-panel" role="tabpanel" data-so="win"><p class="cmd-nota">Windows (PowerShell)</p><div class="cmd-l"><code>python -X utf8 corte_y_reanuda.py</code><button type="button" class="copiar">Copiar</button></div></div><div class="cmd-panel" role="tabpanel" data-so="mac linux"><div class="cmd-l"><code>python3 corte_y_reanuda.py</code><button type="button" class="copiar">Copiar</button></div></div></div><ol class="steps"><li><span>Mira lo que quedó guardado tras la caída: dos entradas de la bitácora y el siguiente nodo, <code>avisar</code>.</span></li><li><span>Mira cuántas veces corrió cada nodo. Debe decir <code>leer</code> 1, <code>calcular</code> 1 y <code>avisar</code> 2.</span></li><li><span>Mira cuántos avisos se enviaron. ¿Por qué dos, si el aviso «se envió» una sola vez con éxito?</span></li><li><span>Mueve <code>AVISOS.append(...)</code> después del <code>if FALLA["activa"]:</code> y vuelve a correrlo. ¿Cuántos avisos salen ahora? Solo cambió <i>cuándo</i> sale el aviso: si el correo se cayera justo después de enviarse, el riesgo seguiría ahí.</span></li></ol><p><b>Qué observar:</b> el punto de control evitó rehacer <code>leer</code> y <code>calcular</code>, pero no pudo deshacer el aviso que <code>avisar</code> ya había enviado antes de caerse. Es un riesgo, y cómo evitarlo es del capítulo 11, donde la «sesión persistente» no se confunde con un «proceso durable»: guardar el estado no es lo mismo que garantizar que cada efecto ocurra una sola vez. Con <code>InMemorySaver</code>, esto solo funciona mientras el proceso siga vivo; si el proceso muere, se pierde también el punto de control.</p></div></section>
+<section><h2>Interrupciones: esperar a una persona</h2><div class="prose"><p>Una <b>interrupción</b> (<i>interrupt</i>) detiene el grafo en medio de un nodo, guarda su estado y devuelve el control a la aplicación con un mensaje. La ejecución queda <b>en pausa</b> sin ocupar el proceso: la persona puede responder a los cinco minutos o a los cinco días. Cuando responde, se invoca el grafo otra vez con el mismo hilo y un <code>Command(resume=...)</code>: el valor de la respuesta se convierte en lo que devuelve <code>interrupt()</code> dentro del nodo.</p></div><figure class="fig fig-flujo" id="06-diagrama-4"><div class="lienzo"><svg viewBox="0 0 860 470" role="img" aria-label="Interrupción y reanudación: la aplicación invoca el grafo con un hilo; el grafo llega al nodo aprobación y llama a interrupt con la pregunta; el grafo guarda el estado en el checkpointer y devuelve el control a la aplicación con la pregunta; la aplicación se la muestra a Celia, que puede responder minutos o días después; la aplicación vuelve a invocar el grafo con el mismo hilo y un Command con la respuesta; el grafo lee el estado guardado, reanuda el nodo aprobación, donde interrupt devuelve la respuesta, y sigue con publicar o termina">
+  <defs>
+    <marker id="d64-m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker>
+    <marker id="d64-r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-red"/></marker>
+    <marker id="d64-s" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-sis"/></marker>
+  </defs>
+  <rect x="20" y="14" width="140" height="44" rx="10" class="c-apl"/><text x="90" y="41" class="t t-b k-apl" text-anchor="middle">Aplicación</text>
+  <rect x="270" y="14" width="140" height="44" rx="10" class="c-red"/><text x="340" y="41" class="t t-b k-red" text-anchor="middle">Grafo</text>
+  <rect x="510" y="14" width="140" height="44" rx="10" class="d-sis"/><text x="580" y="41" class="t t-b k-sis" text-anchor="middle">Checkpointer</text>
+  <rect x="720" y="14" width="120" height="44" rx="10" class="d-casa"/><text x="780" y="41" class="t t-b k-casa" text-anchor="middle">Celia</text>
+  <line x1="90" y1="58" x2="90" y2="450" class="vida"/>
+  <line x1="340" y1="58" x2="340" y2="450" class="vida"/>
+  <line x1="580" y1="58" x2="580" y2="450" class="vida"/>
+  <line x1="780" y1="58" x2="780" y2="450" class="vida"/>
+
+  <text x="100" y="92" class="t t-s t-b">① invoke(entrada, hilo)</text>
+  <line x1="90" y1="100" x2="338" y2="100" class="ln s-red" style="stroke-width:2" marker-end="url(#d64-r)"/>
+  <rect x="348" y="112" width="190" height="32" rx="6" class="c-red"/>
+  <text x="358" y="132" class="t t-s">② el nodo llama interrupt(...)</text>
+  <line x1="340" y1="168" x2="578" y2="168" class="ln s-sis" style="stroke-width:2" marker-end="url(#d64-s)"/>
+  <text x="350" y="160" class="t t-s t-b">③ guarda el estado</text>
+  <line x1="338" y1="206" x2="92" y2="206" class="ln s-red" style="stroke-width:2" marker-end="url(#d64-r)"/>
+  <text x="100" y="198" class="t t-s t-b">④ devuelve la pregunta (__interrupt__)</text>
+  <line x1="90" y1="248" x2="778" y2="248" class="ln ln-d" style="stroke-width:2" marker-end="url(#d64-m)"/>
+  <text x="400" y="240" class="t t-s t-b" text-anchor="middle">⑤ «¿apruebas publicar?»</text>
+  <rect x="120" y="268" width="640" height="30" rx="6" class="caja" style="stroke-dasharray:5 4"/>
+  <text x="440" y="288" class="t t-s t-m" text-anchor="middle">el grafo no corre y no ocupa memoria: pasan minutos, horas o días</text>
+  <line x1="778" y1="326" x2="92" y2="326" class="ln ln-d" style="stroke-width:2" marker-end="url(#d64-m)"/>
+  <text x="440" y="318" class="t t-s t-b" text-anchor="middle">⑥ «sí»</text>
+  <line x1="90" y1="360" x2="338" y2="360" class="ln s-red" style="stroke-width:2" marker-end="url(#d64-r)"/>
+  <text x="100" y="352" class="t t-s t-b">⑦ invoke(Command(resume="sí"), mismo hilo)</text>
+  <line x1="578" y1="392" x2="342" y2="392" class="ln s-sis" style="stroke-width:2" marker-end="url(#d64-s)"/>
+  <text x="560" y="384" class="t t-s t-b" text-anchor="end">⑧ recupera el estado</text>
+  <rect x="348" y="404" width="300" height="36" rx="6" class="c-red"/>
+  <text x="358" y="420" class="t t-s">⑨ el nodo corre desde su inicio; interrupt()</text>
+  <text x="358" y="434" class="t t-s">devuelve «sí» y el grafo sigue</text>
+</svg></div><figcaption><b>Interrupción y reanudación.</b> Cuatro participantes: la aplicación, el grafo, el checkpointer y Celia. La aplicación invoca el grafo (①); el nodo «aprobación» llama a <code>interrupt()</code> (②); el grafo guarda el estado (③) y devuelve la pregunta (④), que la aplicación muestra a Celia (⑤). Pasa el tiempo; el grafo no corre. Celia responde (⑥); la aplicación invoca de nuevo con el mismo hilo y <code>Command(resume=...)</code> (⑦); el grafo recupera el estado (⑧) y el nodo corre desde su inicio, donde <code>interrupt()</code> devuelve la respuesta (⑨).</figcaption></figure><div class="prose"><p>Las reglas de la documentación oficial son el punto donde la mayoría se equivoca:</p><ul><li><b>Se necesita un checkpointer y un <code>thread_id</code>.</b> Sin ellos no hay dónde guardar la pausa ni cómo reanudarla.</li><li><b>El nodo se repite desde su primera línea al reanudar.</b> Todo lo que esté antes de <code>interrupt()</code> corre dos veces: ahí no van los efectos externos. Se ponen después, o en un nodo aparte.</li><li><b>No se envuelve <code>interrupt()</code> en un <code>try/except</code> general.</b> La pausa funciona lanzando una excepción especial; un manejador amplio la traga.</li><li><b>El valor que se pasa a <code>interrupt()</code> debe poder serializarse</b> (JSON): nada de funciones ni objetos propios.</li><li><b>Los resultados se emparejan por orden.</b> No se saltan ni se reordenan interrupciones condicionalmente, y no se llama <code>interrupt()</code> en un <code>while True</code>; para volver a preguntar se usa una arista condicional.</li></ul><p>El laboratorio de aprobación muestra qué se guarda y qué pasa si el servicio se reinicia mientras se espera:</p></div><div class="lab" id="06-lab-2"><div class="lab-title"><span class="tag">Laboratorio</span><h3>Aprobación humana: sube el monto de la compra y mira dónde se detiene el grafo y qué queda guardado</h3></div><p class="hint">Mueve el monto y el umbral: la arista condicional decide si el grafo se detiene. Pulsa «Aprobar» o «Rechazar» para reanudarlo. Activa «el servicio se reinicia mientras se espera» y cambia de checkpointer para ver cuándo se pierde la espera.</p><style>
+[id="06-lab-2"] .readout.texto{display:block}
+[id="06-lab-2"] .c6l2-flujo{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:12px 0;font:600 .8rem var(--f-display)}
+[id="06-lab-2"] .c6l2-n{border:2px solid var(--line);border-radius:10px;padding:8px 12px;background:var(--card);min-width:88px;text-align:center}
+[id="06-lab-2"] .c6l2-n.hecho{border-color:var(--good);background:var(--good-soft)}
+[id="06-lab-2"] .c6l2-n.pausa{border-color:var(--warm);background:var(--warm-soft)}
+[id="06-lab-2"] .c6l2-n.nada{opacity:.45}
+[id="06-lab-2"] .c6l2-f{color:var(--muted)}
+[id="06-lab-2"] .c6l2-btn{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+[id="06-lab-2"] .c6l2-btn button{font:700 .85rem var(--f-display);padding:6px 14px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+[id="06-lab-2"] .c6l2-btn button:disabled{opacity:.4;cursor:default}
+[id="06-lab-2"] .c6l2-btn button:not(:disabled):hover{background:var(--accent-soft)}
+[id="06-lab-2"] .c6l2-est{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 10px;font:500 .8rem var(--f-mono);white-space:pre-wrap;margin:8px 0}
+[id="06-lab-2"] .c6l2-fila{display:flex;flex-wrap:wrap;gap:6px 18px;font:600 .86rem var(--f-display)}
+</style>
+<div class="ctls">
+  <label class="ctl">Monto de la compra (USD) <output id="c6l2-vm"></output><input type="range" id="c6l2-m" min="100" max="5000" step="50" value="400"></label>
+  <label class="ctl">Umbral que pide aprobación (USD) <output id="c6l2-vu"></output><input type="range" id="c6l2-u" min="500" max="3000" step="100" value="1000"></label>
+</div>
+<div class="c6l2-fila">
+  <label>Checkpointer <select id="c6l2-p"><option value="mem">InMemorySaver</option><option value="dur" selected>Durable (SQLite o Postgres)</option></select></label>
+  <label><input type="checkbox" id="c6l2-r"> El servicio se reinicia mientras se espera</label>
+</div>
+<div class="c6l2-flujo" id="c6l2-flujo"></div>
+<div class="c6l2-btn"><button type="button" id="c6l2-ini">Empezar la ejecución</button><button type="button" id="c6l2-ap" disabled>Aprobar</button><button type="button" id="c6l2-re" disabled>Rechazar</button></div>
+<div class="c6l2-est" id="c6l2-est" aria-label="Estado guardado"></div>
+<div class="readout texto" id="c6l2-out" aria-live="polite"></div></div><div class="practica"><div class="practica-title"><span class="tag">En la terminal</span><h3>Arma el grafo de la tarea de la página con una pausa para Celia</h3></div><p>Usa el mismo entorno de la práctica anterior (con <code>herramientas_empresa.py</code> en la carpeta). Es el grafo de la figura: revisa, corrige un <b>borrador</b> (nunca el original), vuelve a revisar y, con cero hallazgos, se detiene a esperar la aprobación. Todo es código determinista, sin modelo: en un agente real, el nodo «corregir» llamaría a un modelo. Crea <code>grafo_pagina.py</code>:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">import operator</span>
+<span class="ln">from typing import Annotated</span>
+<span class="ln">from typing_extensions import TypedDict</span>
+<span class="ln">from langgraph.graph import StateGraph, START, END</span>
+<span class="ln">from langgraph.checkpoint.memory import InMemorySaver</span>
+<span class="ln">from langgraph.types import interrupt, Command</span>
+<span class="ln">import herramientas_empresa as h</span>
+<span class="ln"></span>
+<span class="ln">ORIGINAL = "ayuda/factura-nueva.html"</span>
+<span class="ln">BORRADOR = "ayuda/factura-nueva.borrador.html"</span>
+<span class="ln">CORRIDAS = {"revisar": 0, "publicar": 0}   # para ver qué se repite al reanudar</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">class Estado(TypedDict):</span>
+<span class="ln">    ruta: str</span>
+<span class="ln">    hallazgos: list</span>
+<span class="ln">    intentos: int</span>
+<span class="ln">    bitacora: Annotated[list, operator.add]   # el reductor agrega; sin él, sobrescribiría</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">def revisar(estado: Estado):</span>
+<span class="ln">    CORRIDAS["revisar"] += 1</span>
+<span class="ln">    hallazgos = h.revisar_html(estado["ruta"])</span>
+<span class="ln">    return {"hallazgos": hallazgos, "bitacora": [f"revisar {estado['ruta']}: {len(hallazgos)} hallazgos"]}</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">def corregir(estado: Estado):</span>
+<span class="ln">    # En un agente real aquí propondría el arreglo un modelo; en esta práctica es una regla fija.</span>
+<span class="ln">    html = h.leer_archivo(estado["ruta"])</span>
+<span class="ln">    html = html.replace("&lt;html&gt;", '&lt;html lang="es"&gt;')</span>
+<span class="ln">    html = html.replace('&lt;img src="factura-ejemplo.png"&gt;',</span>
+<span class="ln">                        '&lt;img src="factura-ejemplo.png" alt="Ejemplo de factura nueva: el total a pagar aparece primero"&gt;')</span>
+<span class="ln">    html = html.replace('&lt;p&gt;&lt;a href="formato-anterior.html"&gt;Compárala con el formato anterior&lt;/a&gt;&lt;/p&gt;\n', "")</span>
+<span class="ln">    h.escribir_archivo(BORRADOR, html)          # solo la copia; el original no se toca</span>
+<span class="ln">    return {"ruta": BORRADOR, "intentos": estado["intentos"] + 1,</span>
+<span class="ln">            "bitacora": ["corregir: borrador guardado"]}</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">def decidir(estado: Estado):</span>
+<span class="ln">    if not estado["hallazgos"]:</span>
+<span class="ln">        return "aprobacion"</span>
+<span class="ln">    return "corregir" if estado["intentos"] &lt; 3 else END   # tope de reintentos: lo fija el código</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">def aprobacion(estado: Estado):</span>
+<span class="ln">    decision = interrupt({"pregunta": "¿Celia aprueba publicar la página corregida?",</span>
+<span class="ln">                          "borrador": estado["ruta"]})</span>
+<span class="ln">    return {"bitacora": [f"aprobacion: {decision}"]}</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">def despues_de_aprobar(estado: Estado):</span>
+<span class="ln">    return "publicar" if estado["bitacora"][-1].endswith("True") else END</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">def publicar(estado: Estado):</span>
+<span class="ln">    CORRIDAS["publicar"] += 1</span>
+<span class="ln">    msg = h.escribir_archivo(ORIGINAL, h.leer_archivo(BORRADOR))</span>
+<span class="ln">    return {"bitacora": [msg]}</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">g = StateGraph(Estado)</span>
+<span class="ln">for nombre, f in [("revisar", revisar), ("corregir", corregir),</span>
+<span class="ln">                  ("aprobacion", aprobacion), ("publicar", publicar)]:</span>
+<span class="ln">    g.add_node(nombre, f)</span>
+<span class="ln">g.add_edge(START, "revisar")</span>
+<span class="ln">g.add_conditional_edges("revisar", decidir, ["corregir", "aprobacion", END])</span>
+<span class="ln">g.add_edge("corregir", "revisar")</span>
+<span class="ln">g.add_conditional_edges("aprobacion", despues_de_aprobar, ["publicar", END])</span>
+<span class="ln">g.add_edge("publicar", END)</span>
+<span class="ln">app = g.compile(checkpointer=InMemorySaver())</span>
+<span class="ln"></span>
+<span class="ln">hilo = {"configurable": {"thread_id": "pagina-1"}}</span>
+<span class="ln">r = app.invoke({"ruta": ORIGINAL, "hallazgos": [], "intentos": 0, "bitacora": []}, hilo)</span>
+<span class="ln">print("PAUSA:", r["__interrupt__"][0].value)</span>
+<span class="ln">print("siguiente nodo:", app.get_state(hilo).next)</span>
+<span class="ln">print("original sin tocar:", len(h.revisar_html(ORIGINAL)), "hallazgos")</span>
+<span class="ln">r = app.invoke(Command(resume=True), hilo)</span>
+<span class="ln">print("\n".join(r["bitacora"]))</span>
+<span class="ln">print("hallazgos del original ahora:", h.revisar_html(ORIGINAL))</span>
+<span class="ln">print("corridas:", CORRIDAS)</span>
+<span class="ln"></span>
+<span class="ln">print("pasos guardados:", [e.metadata.get("step") for e in app.get_state_history(hilo)][::-1])</span></code></pre><button type="button" class="ver-todo" aria-expanded="false">Ver las 82 líneas</button><button type="button" class="copiar copiar-todo">Copiar</button></div><div class="cmds"><div class="cmd-tabs" role="tablist" aria-label="Sistema operativo"><button type="button" role="tab" data-so="win">Windows</button><button type="button" role="tab" data-so="mac linux">macOS y Linux</button></div><div class="cmd-panel" role="tabpanel" data-so="win"><p class="cmd-nota">Windows (PowerShell)</p><div class="cmd-l"><code>python -X utf8 grafo_pagina.py</code><button type="button" class="copiar">Copiar</button></div></div><div class="cmd-panel" role="tabpanel" data-so="mac linux"><div class="cmd-l"><code>python3 grafo_pagina.py</code><button type="button" class="copiar">Copiar</button></div></div></div><ol class="steps"><li><span>Mira la línea <code>PAUSA</code>: la pregunta para Celia sale de <code>interrupt()</code>. Mira también cuántos hallazgos tiene el <b>original</b> mientras espera: sigue con los tres.</span></li><li><span>Cuenta las corridas: <code>revisar</code> corrió dos veces (la página original y el borrador) y <code>publicar</code>, una.</span></li><li><span>Cambia <code>Command(resume=True)</code> por <code>Command(resume=False)</code> y vuelve a correrlo. ¿Qué dice la bitácora? ¿Cuántos hallazgos tiene ahora el original?</span></li><li><span>Sube <code>intentos &lt; 3</code> a <code>intentos &lt; 0</code> en <code>decidir</code> y mira cómo cambia el recorrido. ¿Dónde está el tope: en el código o en un prompt?</span></li></ol><p><b>Qué observar:</b> el grafo se detuvo antes de publicar por construcción, no porque alguien le haya pedido «ten cuidado» a un modelo. La aprobación es un nodo con una arista condicional; si Celia rechaza, <code>publicar</code> nunca corre. Compara con el gancho del capítulo 5: allá la pausa estaba en un punto de intervención antes de cada herramienta; aquí es un nodo del proceso.</p></div></section>
+<section><h2>Deep Agents: planificación, archivos, skills y subagentes</h2><div class="prose"><p>LangGraph exige dibujar el proceso. Cuando la tarea es larga y abierta (investigar, programar, redactar un informe de muchas partes), dibujarlo todo es impráctico. Para eso existe <b>Deep Agents</b> (<code>pip install deepagents</code>): un harness que entrega, ya armados, los recursos que suelen necesitar los agentes de tareas largas.</p><ul><li><b>Archivos virtuales</b> (<i>virtual filesystem</i>): herramientas <code>ls</code>, <code>read_file</code>, <code>write_file</code>, <code>edit_file</code>, <code>delete</code>, <code>glob</code> y <code>grep</code>. El agente guarda en archivos lo que no cabe en su contexto. Un <code>execute</code> de shell existe solo con un backend de aislamiento (<i>sandbox</i>).</li><li><b>Subagentes</b> (<i>subagents</i>): una herramienta <code>task</code> que lanza otro agente con su propio contexto aislado. Al agente principal solo le vuelve el resumen, no todas las llamadas intermedias. Un subagente <code>general-purpose</code> viene por omisión.</li><li><b>Skills</b>: carpetas con un archivo <code>SKILL.md</code>; el agente lee su encabezado al arrancar y el contenido completo solo cuando la tarea lo pide.</li><li><b>Memoria y permisos</b>, y <b>aprobación humana</b> con el parámetro <code>interrupt_on</code>, que exige un checkpointer.</li><li><b>Planificación</b> con una lista de tareas (<code>write_todos</code>): según la documentación, desde la versión 0.7 es <b>opcional</b> y se agrega con un middleware. En la versión 0.7.53 que se probó, la herramienta no aparece entre las del agente base.</li></ul></div><figure class="fig fig-arquitectura" id="06-diagrama-5"><div class="lienzo"><svg viewBox="0 0 860 440" role="img" aria-label="Anatomía de un agente profundo: la llamada create_deep_agent arma un grafo de LangGraph con el modelo, las herramientas propias del equipo, herramientas de archivos virtuales (ls, read_file, write_file, edit_file, delete, glob y grep), la herramienta task que lanza subagentes con contexto aislado, skills cargadas bajo demanda, memoria, aprobación humana con interrupt_on y un checkpointer; la planificación con lista de tareas es opcional mediante un middleware">
+  <defs>
+    <marker id="d65-m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker>
+  </defs>
+  <rect x="20" y="20" width="560" height="400" rx="14" class="caja" style="stroke-width:2"/>
+  <text x="36" y="44" class="t t-xs t-b t-m">create_deep_agent(...) → UN GRAFO DE LANGGRAPH</text>
+
+  <rect x="40" y="58" width="250" height="56" rx="8" class="c-tra"/>
+  <text x="165" y="82" class="t t-b k-tra" text-anchor="middle">Modelo + instrucciones</text>
+  <text x="165" y="100" class="t t-s t-m" text-anchor="middle">model, system_prompt</text>
+
+  <rect x="310" y="58" width="250" height="56" rx="8" class="c-enl"/>
+  <text x="435" y="82" class="t t-b k-enl" text-anchor="middle">Herramientas del equipo</text>
+  <text x="435" y="100" class="t t-s t-mono t-m" text-anchor="middle">revisar_html, escribir_archivo</text>
+
+  <rect x="40" y="134" width="250" height="86" rx="8" class="c-red"/>
+  <text x="165" y="158" class="t t-b k-red" text-anchor="middle">Archivos virtuales</text>
+  <text x="165" y="178" class="t t-s t-mono" text-anchor="middle">ls · read_file · write_file</text>
+  <text x="165" y="194" class="t t-s t-mono" text-anchor="middle">edit_file · delete · glob · grep</text>
+  <text x="165" y="212" class="t t-s t-m" text-anchor="middle">el contexto vive en archivos</text>
+
+  <rect x="310" y="134" width="250" height="86" rx="8" class="c-apl"/>
+  <text x="435" y="158" class="t t-b k-apl" text-anchor="middle">Subagentes</text>
+  <text x="435" y="178" class="t t-s t-mono" text-anchor="middle">task(nombre, descripción)</text>
+  <text x="435" y="196" class="t t-s t-m" text-anchor="middle">cada uno con su contexto aislado;</text>
+  <text x="435" y="212" class="t t-s t-m" text-anchor="middle">al padre solo vuelve el resumen</text>
+
+  <rect x="40" y="240" width="250" height="70" rx="8" class="d-sis"/>
+  <text x="165" y="264" class="t t-b k-sis" text-anchor="middle">Skills y memoria</text>
+  <text x="165" y="282" class="t t-s t-m" text-anchor="middle">carpetas con SKILL.md; se carga el</text>
+  <text x="165" y="298" class="t t-s t-m" text-anchor="middle">contenido solo cuando hace falta</text>
+
+  <rect x="310" y="240" width="250" height="70" rx="8" class="d-casa"/>
+  <text x="435" y="264" class="t t-b k-casa" text-anchor="middle">Aprobación humana</text>
+  <text x="435" y="282" class="t t-s t-mono" text-anchor="middle">interrupt_on={"escribir_archivo": ...}</text>
+  <text x="435" y="298" class="t t-s t-m" text-anchor="middle">exige un checkpointer</text>
+
+  <rect x="40" y="330" width="520" height="70" rx="8" class="caja" style="stroke-dasharray:5 4"/>
+  <text x="300" y="354" class="t t-b" text-anchor="middle">Opcional: planificación (lista de tareas) mediante un middleware</text>
+  <text x="300" y="374" class="t t-s t-m" text-anchor="middle">desde la versión 0.7 no viene activada por defecto: se agrega con TodoListMiddleware</text>
+  <text x="300" y="390" class="t t-s t-m" text-anchor="middle">la herramienta write_todos aparece solo si se agrega ese middleware</text>
+
+  <rect x="620" y="60" width="220" height="200" rx="12" class="c-red"/>
+  <text x="730" y="88" class="t t-b k-red" text-anchor="middle">Lo que hereda de</text>
+  <text x="730" y="106" class="t t-b k-red" text-anchor="middle">LangGraph</text>
+  <text x="730" y="136" class="t t-s" text-anchor="middle">ejecución durable</text>
+  <text x="730" y="156" class="t t-s" text-anchor="middle">puntos de control</text>
+  <text x="730" y="176" class="t t-s" text-anchor="middle">interrupciones</text>
+  <text x="730" y="196" class="t t-s" text-anchor="middle">transmisión de eventos</text>
+  <text x="730" y="230" class="t t-s t-m" text-anchor="middle">igual que cualquier grafo</text>
+  <line x1="582" y1="150" x2="618" y2="150" class="ln" marker-end="url(#d65-m)"/>
+</svg></div><figcaption><b>Anatomía de un agente profundo.</b> <code>create_deep_agent(...)</code> arma un grafo de LangGraph. Dentro: el modelo y las instrucciones, las herramientas del equipo, los archivos virtuales, los subagentes con contexto aislado, las skills y la memoria, y la aprobación humana con <code>interrupt_on</code>. La planificación con lista de tareas es opcional. A la derecha, lo que hereda de LangGraph: ejecución durable, puntos de control, interrupciones y transmisión de eventos.</figcaption></figure><div class="prose"><p>Un detalle de diseño que conecta con el capítulo 3: Deep Agents pone la autonomía <b>dentro</b> de cada nodo y el control <b>entre</b> nodos. El agente decide cómo usar sus archivos y subagentes, pero la aprobación, el checkpointer y los límites son piezas del grafo que lo envuelve. Eso es lo que la frase del capítulo resume.</p></div><div class="practica"><div class="practica-title"><span class="tag">En la terminal</span><h3>Mira un agente profundo con un modelo falso y detén su escritura con <code>interrupt_on</code></h3></div><p>Esta práctica instala bastante más (<code>deepagents</code> trae LangChain y otras dependencias: unos cientos de megabytes). Usa un entorno aparte y guarda en la carpeta <code>herramientas_empresa.py</code>.</p><div class="cmds"><div class="cmd-tabs" role="tablist" aria-label="Sistema operativo"><button type="button" role="tab" data-so="win">Windows</button><button type="button" role="tab" data-so="mac linux">macOS y Linux</button></div><div class="cmd-panel" role="tabpanel" data-so="win"><p class="cmd-nota">Windows (PowerShell)</p><div class="cmd-l"><code>mkdir fwag-deepagents</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>cd fwag-deepagents</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>python -m venv .venv</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>.venv\Scripts\Activate.ps1</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>python -m pip install deepagents</code><button type="button" class="copiar">Copiar</button></div></div><div class="cmd-panel" role="tabpanel" data-so="mac linux"><div class="cmd-l"><code>mkdir fwag-deepagents</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>cd fwag-deepagents</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>python3 -m venv .venv</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>source .venv/bin/activate</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>python -m pip install deepagents</code><button type="button" class="copiar">Copiar</button></div></div></div><p>Si PowerShell no deja activar el entorno (la política de ejecución bloquea <code>Activate.ps1</code>), usa <code>.venv\Scripts\python</code> en lugar de <code>python</code> en los comandos siguientes.</p><p>Crea <code>agente_profundo.py</code>. El «modelo» es un guion: revisa la página, intenta escribirla y cierra.</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">from langchain_core.language_models.fake_chat_models import GenericFakeChatModel</span>
+<span class="ln">from langchain_core.messages import AIMessage</span>
+<span class="ln">from langchain_core.tools import tool</span>
+<span class="ln">from langgraph.checkpoint.memory import InMemorySaver</span>
+<span class="ln">from langgraph.types import Command</span>
+<span class="ln">from deepagents import create_deep_agent</span>
+<span class="ln">import herramientas_empresa as h</span>
+<span class="ln"></span>
+<span class="ln">RUTA = "ayuda/factura-nueva.html"</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">@tool</span>
+<span class="ln">def revisar_html(ruta: str) -&gt; list:</span>
+<span class="ln">    """Hallazgos de una revisión simple: idioma, texto alternativo y enlaces rotos."""</span>
+<span class="ln">    return h.revisar_html(ruta)</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">@tool</span>
+<span class="ln">def escribir_archivo(ruta: str, texto: str) -&gt; str:</span>
+<span class="ln">    """Guarda el texto en la copia en memoria del sitio de ayuda."""</span>
+<span class="ln">    return h.escribir_archivo(ruta, texto)</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">class ModeloGuionado(GenericFakeChatModel):</span>
+<span class="ln">    """Modelo falso: responde el guion y acepta que le conecten herramientas."""</span>
+<span class="ln"></span>
+<span class="ln">    def bind_tools(self, tools, **kwargs):</span>
+<span class="ln">        return self</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">def llamada(nombre, args, ident):</span>
+<span class="ln">    return AIMessage(content="", tool_calls=[{"name": nombre, "args": args, "id": ident}])</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">html = h.leer_archivo(RUTA).replace("&lt;html&gt;", '&lt;html lang="es"&gt;')</span>
+<span class="ln">guion = iter([llamada("revisar_html", {"ruta": RUTA}, "t1"),</span>
+<span class="ln">              llamada("escribir_archivo", {"ruta": RUTA, "texto": html}, "t2"),</span>
+<span class="ln">              AIMessage(content="Cambio aplicado.")])</span>
+<span class="ln"></span>
+<span class="ln">agente = create_deep_agent(</span>
+<span class="ln">    model=ModeloGuionado(messages=guion),</span>
+<span class="ln">    tools=[revisar_html, escribir_archivo],</span>
+<span class="ln">    system_prompt="Revisas y corriges la página de ayuda. Nunca publicas sin aprobación.",</span>
+<span class="ln">    interrupt_on={"escribir_archivo": {"allowed_decisions": ["approve", "reject"]}},</span>
+<span class="ln">    checkpointer=InMemorySaver(),          # obligatorio para poder pausar</span>
+<span class="ln">)</span>
+<span class="ln">print("¿es un grafo de LangGraph?", type(agente).__name__)</span>
+<span class="ln"></span>
+<span class="ln">hilo = {"configurable": {"thread_id": "pagina-1"}}</span>
+<span class="ln">r = agente.invoke({"messages": [{"role": "user", "content": "Corrige la página"}]}, hilo)</span>
+<span class="ln">pedido = r["__interrupt__"][0].value["action_requests"][0]</span>
+<span class="ln">print("PAUSA antes de:", pedido["name"], "| hallazgos hoy:", len(h.revisar_html(RUTA)))</span>
+<span class="ln"></span>
+<span class="ln">r = agente.invoke(Command(resume={"decisions": [{"type": "approve"}]}), hilo)</span>
+<span class="ln">print("tras aprobar:", r["messages"][-1].content, "| hallazgos:", len(h.revisar_html(RUTA)))</span></code></pre><button type="button" class="ver-todo" aria-expanded="false">Ver las 55 líneas</button><button type="button" class="copiar copiar-todo">Copiar</button></div><div class="cmds"><div class="cmd-tabs" role="tablist" aria-label="Sistema operativo"><button type="button" role="tab" data-so="win">Windows</button><button type="button" role="tab" data-so="mac linux">macOS y Linux</button></div><div class="cmd-panel" role="tabpanel" data-so="win"><p class="cmd-nota">Windows (PowerShell)</p><div class="cmd-l"><code>python -X utf8 agente_profundo.py</code><button type="button" class="copiar">Copiar</button></div></div><div class="cmd-panel" role="tabpanel" data-so="mac linux"><div class="cmd-l"><code>python3 agente_profundo.py</code><button type="button" class="copiar">Copiar</button></div></div></div><ol class="steps"><li><span>Mira el tipo que imprime la primera línea: es un grafo de LangGraph.</span></li><li><span>Mira la línea <code>PAUSA</code>: el agente se detuvo <b>antes</b> de <code>escribir_archivo</code>. ¿Cuántos hallazgos tiene la página en ese momento?</span></li><li><span>Cambia <code>{"type": "approve"}</code> por <code>{"type": "reject", "message": "No se aprueba."}</code> y vuelve a correrlo. ¿Qué queda en la página?</span></li><li><span>Quita <code>"escribir_archivo"</code> de <code>interrupt_on</code> y ejecútalo otra vez. ¿Se detiene? El script falla en la línea de <code>PAUSA</code> con <code>KeyError: '__interrupt__'</code>: la corrida terminó sola, sin pausa, y la página quedó escrita sin que nadie la aprobara.</span></li></ol><p><b>Qué observar:</b> la aprobación de un agente profundo usa las mismas piezas que el grafo de la práctica anterior (un checkpointer, un hilo y <code>Command(resume=...)</code>), solo con otra forma de pedirla. Lo que el guion no demuestra es que un modelo real corrija bien la página: eso se mide con el banco de pruebas del capítulo 13.</p></div></section>
+<section><h2>Las dos tareas del curso escritas con LangGraph</h2><div class="prose"><p><b>Tarea 2: la página de ayuda.</b> Ya está arriba: es el grafo de la figura 2, ejecutado de verdad, con una pausa para Celia. Corrige como lo fijó el curso: pone <code>lang="es"</code>, agrega el texto alternativo de la imagen y quita el enlace roto (no crea la página que faltaba). Lo que en un agente real pondría un modelo es solo el nodo «corregir»; el resto (revisar, el tope de intentos, la aprobación y la publicación) es código.</p><p><b>Tarea 1: el agente de indicadores.</b> Con LangGraph se escribe como tres nodos: uno de código reúne las cifras, uno con modelo las redacta y otro de código verifica que la explicación cite las cifras reales. Así las cifras nunca pasan por el modelo. Este ejemplo se ejecutó con un modelo falso; con uno real, el modelo sería el alias de la puerta de la empresa ficticia:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">from typing_extensions import TypedDict</span>
+<span class="ln">from langchain_core.language_models.fake_chat_models import GenericFakeChatModel</span>
+<span class="ln">from langchain_core.messages import AIMessage</span>
+<span class="ln">from langgraph.graph import StateGraph, START, END</span>
+<span class="ln">import herramientas_empresa as h</span>
+<span class="ln"></span>
+<span class="ln"># Con un modelo real: modelo = ChatOpenAI(model="enterprise-reasoning",</span>
+<span class="ln">#     base_url="https://llm.empresa.ejemplo/v1", api_key=CLAVE_VIRTUAL)</span>
+<span class="ln">modelo = GenericFakeChatModel(messages=iter([AIMessage(</span>
+<span class="ln">    content="La tasa bajó de 72,0 a 66,0 %. Facturación cayó de 70,0 a 50,0 % tras el nuevo formato "</span>
+<span class="ln">            "de la factura (2026-11-01); el resto subió de 72,7 a 74,0 %.")]))</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">class Estado(TypedDict):</span>
+<span class="ln">    cifras: dict</span>
+<span class="ln">    explicacion: str</span>
+<span class="ln">    valida: bool</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">def reunir(estado: Estado):                      # código: las cifras no pasan por el modelo</span>
+<span class="ln">    return {"cifras": {</span>
+<span class="ln">        "octubre": h.leer_indicador("2026-10"), "noviembre": h.leer_indicador("2026-11"),</span>
+<span class="ln">        "motivos": h.desglose_por_motivo("2026-11"), "cambios": h.cambios_del_mes("2026-11")}}</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">def redactar(estado: Estado):                    # el modelo solo redacta con esas cifras</span>
+<span class="ln">    pedido = f"Explica por qué bajó la resolución en el primer contacto. Datos: {estado['cifras']}"</span>
+<span class="ln">    return {"explicacion": modelo.invoke(pedido).content}</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">def verificar(estado: Estado):                   # código: ¿la explicación cita las cifras reales?</span>
+<span class="ln">    texto = estado["explicacion"]</span>
+<span class="ln">    return {"valida": "66,0" in texto and "50,0" in texto}</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">g = StateGraph(Estado)</span>
+<span class="ln">g.add_node("reunir", reunir)</span>
+<span class="ln">g.add_node("redactar", redactar)</span>
+<span class="ln">g.add_node("verificar", verificar)</span>
+<span class="ln">g.add_edge(START, "reunir")</span>
+<span class="ln">g.add_edge("reunir", "redactar")</span>
+<span class="ln">g.add_edge("redactar", "verificar")</span>
+<span class="ln">g.add_edge("verificar", END)</span>
+<span class="ln">app = g.compile()</span>
+<span class="ln"></span>
+<span class="ln">r = app.invoke({})</span>
+<span class="ln">print(r["explicacion"])</span>
+<span class="ln">print("cifras verificadas:", r["valida"])</span></code></pre><button type="button" class="ver-todo" aria-expanded="false">Ver las 48 líneas</button><button type="button" class="copiar copiar-todo">Copiar</button></div><p>El modelo real se arma con <code>ChatOpenAI</code> (paquete <code>langchain-openai</code>), apuntando a la puerta de modelos como a cualquier servicio compatible con la API de OpenAI. Es un <b>ejemplo de referencia; necesita un modelo</b>: la verificación solo comprueba que las cifras estén en el texto, no que la explicación sea buena. Para un agente que escoge sus propias herramientas sin dibujar el grafo, LangChain ofrece <code>create_agent(model=..., tools=[...], system_prompt=...)</code>, que también se ejecutó con un modelo falso. La salida estructurada (<code>ExplicacionIndicador</code>) es del capítulo 7.</p><p>La equivalencia con el diccionario del capítulo 2:</p><div class="tbl"><table><thead><tr><th>Pieza (cap. 2)</th><th>En LangGraph y Deep Agents</th></tr></thead><tbody><tr><td>Modelo y proveedor</td><td>modelos de LangChain (<code>ChatOpenAI</code>, <code>init_chat_model</code>...)</td></tr><tr><td>Instrucciones</td><td><code>system_prompt</code>; las skills, en Deep Agents (<code>SKILL.md</code>)</td></tr><tr><td>Herramienta</td><td>funciones con <code>@tool</code> de LangChain; las de archivos, de Deep Agents</td></tr><tr><td>Bucle del agente</td><td><code>create_agent</code>; o un ciclo de aristas en un grafo</td></tr><tr><td>Estado, sesión y memoria</td><td>el estado del grafo; el hilo y sus puntos de control; el almacén de memoria (<code>store</code>)</td></tr><tr><td>Ganchos y barreras</td><td>middleware de LangChain; nodos de verificación en el grafo</td></tr><tr><td>Interrupción humana</td><td><code>interrupt()</code> y <code>Command(resume=...)</code>; <code>interrupt_on</code> en Deep Agents</td></tr><tr><td>Trazas</td><td>LangSmith, o OpenTelemetry</td></tr></tbody></table></div></div></section>
+<section><h2>Riesgos: curva de aprendizaje, grafos difíciles de mantener e idempotencia en los reintentos</h2><div class="prose"><ul><li><b>Curva de aprendizaje.</b> El modelo mental (estado, reductores, aristas, hilos, puntos de control) es más largo que el de un agente que se llama como una función. Un equipo nuevo tarda en tenerlo claro.</li><li><b>Grafos difíciles de mantener.</b> Un grafo con veinte nodos y aristas condicionales cruzadas se vuelve un diagrama que nadie se atreve a tocar. Se mitiga con subgrafos, pruebas por nodo y la regla de no meter lógica de negocio en los prompts.</li><li><b>Idempotencia en los reintentos.</b> Es el riesgo del diagrama 3: el nodo vuelve a correr desde su inicio al reanudar. Los efectos externos no se protegen solos: cómo hacerlo es del capítulo 11.</li><li><b>El estado crece.</b> Los puntos de control se acumulan; la documentación sugiere podarlos con una tarea programada.</li><li><b>Dos mundos de nombres.</b> Entre LangChain, LangGraph y Deep Agents, un artículo puede mezclar capas. Anota en tus documentos el paquete exacto.</li><li><b>Deep Agents es 0.x.</b> El propio cambio de la planificación (de activa a opcional en 0.7) muestra que su contrato se mueve.</li><li><b>Una plataforma aparte.</b> LangSmith es un servicio de LangChain; revisa sus condiciones en su sitio antes de contar con él. LangGraph funciona sin él.</li></ul></div><div class="quiz"><h3>Pruébate</h3><details><summary>¿Qué es un reductor en un grafo de estados?</summary><p>Una regla que dice cómo se combinan las actualizaciones de una clave del estado. Sin reductor, la clave se sobrescribe; con <code>operator.add</code> sobre una lista, cada nodo agrega al final.</p></details><details><summary>¿Qué guarda un punto de control y qué no?</summary><p>Guarda el estado del grafo después de cada paso, dentro de un hilo. No guarda lo que el nodo hizo en el mundo exterior: si un nodo envió un correo y se cayó, el correo no se «deshace».</p></details><details><summary>¿Por qué un efecto externo no debe ir antes de <code>interrupt()</code> en un nodo?</summary><p>Porque al reanudar el nodo corre desde su primera línea: lo que esté antes de <code>interrupt()</code> se ejecuta dos veces.</p></details><details><summary>¿Qué necesita una interrupción para poder reanudarse?</summary><p>Un checkpointer y el mismo <code>thread_id</code>; se reanuda invocando con <code>Command(resume=...)</code>.</p></details><details><summary>¿Qué pasa con un <code>InMemorySaver</code> si el proceso se reinicia mientras se espera la aprobación?</summary><p>Se pierde el estado: no hay nada que reanudar. Para producción se usa un checkpointer durable, como el de Postgres.</p></details><details><summary>¿Qué es Deep Agents respecto a LangGraph?</summary><p>Un harness construido encima: <code>create_deep_agent</code> devuelve un grafo de LangGraph con archivos virtuales, subagentes, skills y aprobación humana ya armados.</p></details></div><div class="investiga"><h3>Para investigar</h3><p class="hint">Estas preguntas no se responden en el capítulo: búscalas por tu cuenta.</p><ol><li>¿Qué es una <b>transacción</b> de base de datos y por qué importa que guardar un punto de control sea atómico (todo o nada)?<small>Pista: busca «ACID transactions».</small></li><li>¿Qué es un <b>grafo acíclico dirigido</b> (<i>DAG</i>) y en qué se diferencia de un grafo con ciclos como el de la tarea de la página?</li><li>¿Cómo se serializa un estado en JSON y por qué un objeto con funciones no se puede guardar?</li><li>¿Qué diferencia hay entre una base de datos SQLite y una PostgreSQL, y por qué PostgreSQL se recomienda cuando varios procesos escriben a la vez?</li><li>¿Qué es el <b>estándar de skills</b> (<code>SKILL.md</code>) y quién lo mantiene?</li></ol></div><div class="vids"><span>Para saber más</span><a class="vid" href="https://docs.langchain.com/oss/python/langgraph/overview" target="_blank" rel="noopener">LangGraph: visión general <small>documentación, en inglés</small></a><a class="vid" href="https://docs.langchain.com/oss/python/langgraph/interrupts" target="_blank" rel="noopener">LangGraph: interrupciones <small>documentación, en inglés</small></a><a class="vid" href="https://docs.langchain.com/oss/python/langgraph/persistence" target="_blank" rel="noopener">LangGraph: persistencia <small>documentación, en inglés</small></a><a class="vid" href="https://docs.langchain.com/oss/python/langgraph/graph-api" target="_blank" rel="noopener">LangGraph: API de grafos <small>documentación, en inglés</small></a><a class="vid" href="https://docs.langchain.com/oss/python/deepagents/overview" target="_blank" rel="noopener">Deep Agents: visión general <small>documentación, en inglés</small></a><a class="vid" href="https://docs.langchain.com/oss/python/deepagents/human-in-the-loop" target="_blank" rel="noopener">Deep Agents: aprobación humana <small>documentación, en inglés</small></a></div><div class="prose"><p>La idea que se lleva este capítulo cabe en una línea.</p><p><b>El grafo pone el control; el agente pone la autonomía dentro de cada nodo.</b></p></div></section>
+<label class="got"><input type="checkbox" id="got"> Lo tengo claro</label>
+<nav class="pager" id="pager" aria-label="Capítulo anterior y siguiente"></nav>
+</main>
+</div>
+<footer><span>Generado, editado y curado por <a href="https://www.linkedin.com/in/alexander-ramirez-morales/" target="_blank" rel="noopener">Alexander A. Ramírez M.</a></span><span>El contenido se comparte bajo la licencia <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.es" target="_blank" rel="noopener">CC BY-SA 4.0, Atribución/Reconocimiento-CompartirIgual 4.0 Internacional</a>.</span><span>© 2002–<span data-anio>2026</span> Alexander A. Ramírez M. · <a href="https://www.linkedin.com/in/alexander-ramirez-morales/" target="_blank" rel="noopener">LinkedIn</a> · <a href="https://github.com/aaramirez" target="_blank" rel="noopener">GitHub</a></span><script>document.querySelectorAll('[data-anio]').forEach(function (e) { e.textContent = new Date().getFullYear(); });</script></footer>
+</div>
+<script src="assets/lab.js"></script>
+<script>
+(function(){
+  const N=[['revisar','lee la página','lectura'],['corregir','escribe un borrador','repetible'],['revisar','lee el borrador','lectura'],['aprobación','espera a Celia','pausa'],['publicar','escribe y envía el aviso','efecto externo']];
+  const $=s=>document.querySelector(s);
+  function pintar(){
+    const k=+$('#c6l1-k').value,p=$('#c6l1-p').value;
+    const dur=p==='dur';
+    let html='';
+    N.forEach((n,i)=>{
+      let cls='nada',est='pendiente';
+      if(i<k){ if(dur){cls='ok';est='guardado: no se repite';} else {cls='rep';est='se repite entero';} }
+      else if(i===k){ cls=dur?'corte':'rep'; est=dur?'se repite desde su inicio':'se repite desde cero'; }
+      html+='<div class="c6l1-n '+cls+'"><b>'+(i+1)+' · '+n[0]+'</b><small>'+n[1]+'</small><span class="est">'+est+'</span></div>';
+    });
+    const rep=dur?1:k+1;
+    // El aviso lo envía «publicar». Si el corte es dentro de «publicar», ya salió una vez antes de caerse.
+    const avisos=(k===4)?2:1;
+    $('#c6l1-nodos').innerHTML=html;
+    $('#c6l1-a').textContent=rep;
+    $('#c6l1-b').textContent=avisos;
+    $('#c6l1-c').textContent=dur?k:0;
+    let txt;
+    if(dur){
+      txt='Con un checkpointer durable el hilo recuerda el estado tras cada nodo. Al reanudar con el mismo <code>thread_id</code> el grafo empieza en el nodo '+(k+1)+' <b>desde su primera línea</b>: los '+k+' nodos anteriores no se repiten, y ese nodo sí. ';
+      if(k===4)txt+='El aviso ya había salido antes del corte, y al repetir el nodo sale <b>otra vez</b>. Es un riesgo de los puntos de control. Cómo evitarlo: capítulo 11.';
+      else txt+='Ese nodo no envía nada afuera, así que repetirlo solo cuesta tiempo (y, si llamara a un modelo, tokens).';
+    } else if(p==='mem'){
+      txt='<code>InMemorySaver</code> guarda los puntos de control en la memoria del proceso. Si el proceso murió, se perdieron con él: no hay de dónde reanudar y la ejecución empieza de nuevo, repitiendo los '+(k+1)+' nodos.';
+    } else {
+      txt='Sin checkpointer no hay historia que recuperar: la ejecución empieza de cero y repite los '+(k+1)+' nodos que ya había corrido o intentado.';
+    }
+    if(!dur&&k===4)txt+=' Además, el aviso del primer intento ya había salido: la repetición lo envía otra vez. Cómo evitarlo: capítulo 11.';
+    $('#c6l1-out').innerHTML=txt;
+  }
+  ['k','p'].forEach(x=>$('#c6l1-'+x).addEventListener('input',pintar));
+  pintar();
+})();
+</script>
+<script>
+(function(){
+  const $=s=>document.querySelector(s);
+  const NODOS=['recibir pedido','validar (código)','aprobación','comprar','fin'];
+  let fase='ini',conResultado=false; // ini, pausa
+  let resultado='';
+  const usd=n=>'$ '+String(n).replace(/\B(?=(\d{3})+(?!\d))/g,'.');
+  function pintarFlujo(estado){ // estado por nodo: hecho/pausa/nada
+    $('#c6l2-flujo').innerHTML=NODOS.map((n,i)=>'<span class="c6l2-n '+estado[i]+'">'+n+'</span>').join('<span class="c6l2-f">→</span>');
+  }
+  function mostrar(){
+    const m=+$('#c6l2-m').value,u=+$('#c6l2-u').value;
+    $('#c6l2-vm').textContent=usd(m);$('#c6l2-vu').textContent=usd(u);
+    const pide=m>u;
+    const ini=$('#c6l2-ini'),ap=$('#c6l2-ap'),re=$('#c6l2-re');
+    ini.disabled=fase==='pausa';ap.disabled=re.disabled=fase!=='pausa';
+    if(fase==='ini'&&!conResultado){
+      pintarFlujo(['nada','nada','nada','nada','nada']);
+      $('#c6l2-est').textContent='(sin ejecución todavía)';
+      $('#c6l2-out').innerHTML=pide?'Con este monto el grafo <b>se detendrá</b> en «aprobación»: '+usd(m)+' supera el umbral de '+usd(u)+'. Pulsa «Empezar la ejecución».':'Con este monto el grafo <b>no se detiene</b>: '+usd(m)+' no supera el umbral de '+usd(u)+'. Pulsa «Empezar la ejecución».';
+    }
+  }
+  function empezar(){
+    conResultado=false;
+    const m=+$('#c6l2-m').value,u=+$('#c6l2-u').value;
+    if(m<=u){
+      fase='ini';
+      pintarFlujo(['hecho','hecho','nada','hecho','hecho']);
+      $('#c6l2-est').textContent='thread_id: compra-1\nnext: ()\nvalues: {monto: '+m+', aprobada: "automática"}';
+      $('#c6l2-out').innerHTML='El monto no supera el umbral: la arista condicional salta «aprobación» y el grafo termina sin esperar a nadie. <b>Sube el monto</b> por encima del umbral y vuelve a empezar.';
+      return;
+    }
+    fase='pausa';
+    pintarFlujo(['hecho','hecho','pausa','nada','nada']);
+    $('#c6l2-est').textContent='thread_id: compra-1\nnext: (\'aprobacion\',)\nvalues: {monto: '+m+', umbral: '+u+'}\n__interrupt__: {"pregunta": "¿Aprueba una compra de '+usd(m)+'?"}';
+    $('#c6l2-out').innerHTML='El grafo se detuvo <b>dentro</b> del nodo «aprobación» al llegar a <code>interrupt()</code>. Quedó guardado el estado del hilo y devolvió la pregunta a la aplicación. «Comprar» <b>todavía no ocurrió</b>.'+
+      ($('#c6l2-r').checked?' (El servicio se reinicia mientras se espera: mira qué pasa al responder.)':'');
+    mostrar();
+  }
+  function responder(ok){
+    const reinicio=$('#c6l2-r').checked,dur=$('#c6l2-p').value==='dur';
+    fase='ini';conResultado=true;
+    if(reinicio&&!dur){
+      pintarFlujo(['nada','nada','nada','nada','nada']);
+      $('#c6l2-est').textContent='thread_id: compra-1\n(sin estado: el InMemorySaver se perdió con el proceso)';
+      $('#c6l2-out').innerHTML='Respondes, pero <b>no hay nada que reanudar</b>: el <code>InMemorySaver</code> vivía en la memoria del proceso que se reinició. La compra tendría que pedirse de nuevo. Cambia a un checkpointer durable y repite.';
+    } else if(ok){
+      pintarFlujo(['hecho','hecho','hecho','hecho','hecho']);
+      $('#c6l2-est').textContent='thread_id: compra-1\nnext: ()\nCommand(resume=True) → interrupt() devolvió True';
+      $('#c6l2-out').innerHTML='Se invocó el grafo con el mismo <code>thread_id</code> y <code>Command(resume=True)</code>. El nodo «aprobación» volvió a correr desde su inicio, <code>interrupt()</code> devolvió <code>True</code> y el grafo siguió con «comprar». '+(reinicio?'Aunque el servicio se reinició, el checkpointer durable conservó el estado.':'')+' Todo lo que estuviera antes de <code>interrupt()</code> en ese nodo se ejecutó dos veces.';
+    } else {
+      pintarFlujo(['hecho','hecho','hecho','nada','hecho']);
+      $('#c6l2-est').textContent='thread_id: compra-1\nnext: ()\nCommand(resume=False) → interrupt() devolvió False';
+      $('#c6l2-out').innerHTML='La persona rechazó. El nodo «aprobación» devolvió <code>False</code>, la arista condicional llevó directo al final y <b>«comprar» nunca corrió</b>. El rechazo es parte del grafo, no un error.';
+    }
+    mostrar();
+  }
+  $('#c6l2-ini').addEventListener('click',empezar);
+  $('#c6l2-ap').addEventListener('click',()=>responder(true));
+  $('#c6l2-re').addEventListener('click',()=>responder(false));
+  ['m','u'].forEach(x=>$('#c6l2-'+x).addEventListener('input',()=>{fase='ini';conResultado=false;mostrar();}));
+  ['p','r'].forEach(x=>$('#c6l2-'+x).addEventListener('input',()=>{if(fase==='pausa')empezar();else mostrar();}));
+  mostrar();
+})();
+</script>
+</body>
+</html>

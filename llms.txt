@@ -9,3 +9,26 @@ Cada página tiene su versión en Markdown (el mismo nombre con .md). El curso e
 ## Tabla de contenido
 
 - [Tabla de contenido](https://aaramirez.github.io/frameworks-de-agentes/temario.md)
+
+## Parte 1 · Las preguntas que valen para cualquier framework
+
+- [01. Cuatro capas](https://aaramirez.github.io/frameworks-de-agentes/01-cuatro-capas.md)
+- [02. Lo que todos tienen](https://aaramirez.github.io/frameworks-de-agentes/02-anatomia-comun.md)
+- [03. Dos filosofías](https://aaramirez.github.io/frameworks-de-agentes/03-dos-filosofias.md)
+- [04. Patrones multiagente](https://aaramirez.github.io/frameworks-de-agentes/04-patrones-multiagente.md)
+
+## Parte 2 · Ocho frameworks del mercado
+
+- [05. Strands](https://aaramirez.github.io/frameworks-de-agentes/05-strands.md)
+- [06. LangGraph](https://aaramirez.github.io/frameworks-de-agentes/06-langgraph.md)
+- [07. Pydantic AI](https://aaramirez.github.io/frameworks-de-agentes/07-pydantic-ai.md)
+- [08. Mastra](https://aaramirez.github.io/frameworks-de-agentes/08-mastra.md)
+- [09. Microsoft y Google](https://aaramirez.github.io/frameworks-de-agentes/09-frameworks-de-las-nubes.md)
+- [10. OpenAI SDK y CrewAI](https://aaramirez.github.io/frameworks-de-agentes/10-ligeros-y-por-roles.md)
+
+## Parte 3 · Decidir sin casarse
+
+- [11. Lo que ninguno trae](https://aaramirez.github.io/frameworks-de-agentes/11-lo-que-ninguno-trae.md)
+- [12. Matriz ponderada](https://aaramirez.github.io/frameworks-de-agentes/12-matriz-ponderada.md)
+- [13. Prueba de concepto](https://aaramirez.github.io/frameworks-de-agentes/13-prueba-de-concepto.md)
+- [14. No casarse](https://aaramirez.github.io/frameworks-de-agentes/14-contrato-comun.md)
